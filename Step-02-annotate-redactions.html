@@ -1,0 +1,4367 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DIMTSINA - audio annotation</title>
+    <!--
+  DIMTSINA - Step 02, config-driven audio annotator (single page, works offline, nothing leaves this browser).
+
+  WHAT IS SHOWN comes from a config file (JSON or CSV, same content). Without one, built-in defaults are used:
+  a "Transcription" card (no tags) and a "Redaction" card (the 9 default types).
+  Load a config with Config > Load config file, or put "annotation-config.json|csv" inside the folder you open.
+
+  CONFIG (JSON):
+    { "name": "...", "tasks": [
+        { "annotation_type": "transcription", "label": "Transcription", "kind": "text", "description": "...",
+          "fields": [ { "id": "medical_content", "label": "Medical content", "description": "...",
+                        "required": true, "select": "single",
+                        "options": [ { "value": "...", "label": "...", "description": "...", "exclusive": false } ] } ] },
+        { "annotation_type": "redaction", "label": "Redaction", "kind": "regions", "fields": [ ... scope "item" ... ] },
+        { "fields": [ ... ] }            <- no annotation_type: COMMON fields, shown in every view
+    ] }
+  CONFIG (CSV, one row per option; task/field columns may repeat or be left blank after the first row):
+    annotation_type, task_label, task_kind, task_description, field_id, field_label, field_description,
+    field_scope, required, select, field_default, option_value, option_label, option_description, option_exclusive
+  kind:  "text"    = text box + file-level tags            (e.g. transcription)
+         "regions" = time spans marked on the waveform     (e.g. redaction)
+  scope: "file" = one value per audio file;  "item" = one value per marked span (regions tasks only).
+  select: how many options can be chosen - "single" (= 1), "multiple" or "all" (any number, up to all),
+         or a number 1..number of options (at most that many). Default "single". A field without options is free text.
+  default: option value preselected until the annotator chooses something else (several: a list in JSON,
+           "a;b" in CSV). It is also written to the export for files nobody changed.
+
+  ANNOTATIONS (saved as <folder>-annotations.csv / .json, one format for every annotation type):
+    folder, audio_id, audio_file_name, annotation_type, reviewed, item_index, start_sec, end_sec,
+    duration_sec, text, values, note, annotated_at, audio_duration_sec, last_position_sec
+  One row per file and annotation type (item_index empty) plus one row per marked span.
+  "values" holds the chosen options as JSON, e.g. {"pii_type":"person_name"} or {"medical_content":["local_terminology"]}.
+  annotation_type is empty for the common fields.
+
+  Show only some annotation types: open the page as ...html?annotation_type=redaction  (comma-separate several).
+  Without that parameter every type is available, plus an "All" view.
+-->
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --panel: #ffffff;
+        --text: #1d2330;
+        --muted: #667085;
+        --border: #d8dce3;
+        --accent: #2f6fdb;
+        --accent-text: #ffffff;
+        --wave: #8aa4cf;
+        --wave-bg: #eef1f6;
+        --clip: rgba(220, 53, 69, 0.28);
+        --clip-border: #dc3545;
+        --sel: rgba(47, 111, 219, 0.22);
+        --playhead: #111827;
+        --ok: #1f9d55;
+        --warn: #b7791f;
+        --row-hover: #f2f5fa;
+        --warn-bg: #fff4e0;
+        --chip-on: rgba(47, 111, 219, 0.14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #12151b;
+          --panel: #1b2029;
+          --text: #e5e9f0;
+          --muted: #98a2b3;
+          --border: #2f3644;
+          --accent: #5b8ff0;
+          --accent-text: #0b1020;
+          --wave: #5f7bb0;
+          --wave-bg: #151a22;
+          --clip: rgba(240, 82, 98, 0.3);
+          --clip-border: #f05262;
+          --sel: rgba(91, 143, 240, 0.25);
+          --playhead: #f5f7fa;
+          --ok: #3ccf7a;
+          --warn: #e0a640;
+          --row-hover: #222936;
+          --warn-bg: #3a2c12;
+          --chip-on: rgba(91, 143, 240, 0.22);
+        }
+      }
+      :root {
+        --sb-track: #eef1f6;
+        --sb-thumb: #b9c3d4;
+        --sb-thumb-hover: #2f6fdb;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --sb-track: #151a22;
+          --sb-thumb: #3a4558;
+          --sb-thumb-hover: #5b8ff0;
+        }
+      }
+      /* Custom scrollbars (Chrome/Edge/Safari) */
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--sb-track);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--sb-thumb);
+        border-radius: 8px;
+        border: 2px solid var(--sb-track);
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--sb-thumb-hover);
+      }
+      ::-webkit-scrollbar-thumb:active {
+        background: var(--accent);
+      }
+      ::-webkit-scrollbar-corner {
+        background: var(--sb-track);
+      }
+      @supports not selector(::-webkit-scrollbar) {
+        * {
+          scrollbar-width: thin;
+          scrollbar-color: var(--sb-thumb) var(--sb-track);
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.45 system-ui,
+          -apple-system,
+          "Segoe UI",
+          "Noto Sans Ethiopic",
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 16px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      header h1 {
+        font-size: 16px;
+        margin: 0 12px 0 0;
+      }
+      .spacer {
+        flex: 1;
+      }
+      #saveStatus {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #saveStatus.ok {
+        color: var(--ok);
+      }
+      #saveStatus.err {
+        color: var(--clip-border);
+        font-weight: 700;
+      }
+      .banner {
+        display: none;
+        padding: 8px 16px;
+        background: var(--warn-bg);
+        color: var(--text);
+        border-bottom: 1px solid var(--warn);
+      }
+      .banner.show {
+        display: block;
+      }
+      button,
+      .btn {
+        font: inherit;
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button:hover,
+      .btn:hover {
+        border-color: var(--accent);
+      }
+      button.primary {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+      }
+      button.danger {
+        color: var(--clip-border);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      input[type="file"] {
+        display: none;
+      }
+      input[type="number"],
+      input[type="text"],
+      select,
+      textarea {
+        font: inherit;
+        padding: 4px 6px;
+        border-radius: 5px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+      }
+      /* config menu */
+      details.menu {
+        position: relative;
+      }
+      details.menu > summary {
+        list-style: none;
+      }
+      details.menu > summary::-webkit-details-marker {
+        display: none;
+      }
+      details.menu .menu-body {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px;
+        min-width: 250px;
+        z-index: 20;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      details.menu.left .menu-body {
+        left: 0;
+        right: auto;
+      }
+      details.menu .menu-body hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 3px 0;
+        width: 100%;
+      }
+      details.menu .primary-sum {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+      }
+      details.menu .menu-body .btn,
+      details.menu .menu-body button {
+        text-align: left;
+        border-color: transparent;
+      }
+      details.menu .menu-body .btn:hover,
+      details.menu .menu-body button:hover {
+        background: var(--row-hover);
+      }
+      #cfgName {
+        font-size: 12px;
+        color: var(--muted);
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: calc(100vh - 54px);
+      }
+      aside {
+        border-right: 1px solid var(--border);
+        background: var(--panel);
+        overflow-y: auto;
+        max-height: calc(100vh - 54px);
+        position: sticky;
+        top: 54px;
+      }
+      aside .summary {
+        padding: 10px 12px;
+        color: var(--muted);
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+      }
+      #fileList {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      #fileList li {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        padding: 7px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid var(--border);
+      }
+      #fileList li:hover {
+        background: var(--row-hover);
+      }
+      #fileList li.active {
+        background: var(--sel);
+      }
+      #fileList .name {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #fileList .pos {
+        font-size: 11px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .badge {
+        font-size: 12px;
+        padding: 0 7px;
+        border-radius: 10px;
+        background: var(--clip);
+        color: var(--text);
+      }
+      .badge.txt {
+        background: var(--chip-on);
+      }
+      .done {
+        color: var(--ok);
+        font-weight: 700;
+      }
+      .part {
+        font-size: 11px;
+        color: var(--warn);
+        font-weight: 700;
+      }
+      main {
+        padding: 16px;
+        min-width: 0;
+      }
+      .empty {
+        max-width: 680px;
+        margin: 40px auto;
+        color: var(--muted);
+      }
+      .empty h2 {
+        color: var(--text);
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 14px;
+      }
+      .title-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: baseline;
+      }
+      .title-row h2 {
+        margin: 0;
+        font-size: 18px;
+        word-break: break-all;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      /* view tabs */
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 12px;
+        align-items: center;
+      }
+      .tabs button {
+        border-radius: 18px;
+        padding: 5px 14px;
+      }
+      .tabs button.on {
+        background: var(--accent);
+        color: var(--accent-text);
+        border-color: var(--accent);
+      }
+      .tabs .cnt {
+        font-size: 12px;
+        opacity: 0.8;
+        margin-left: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      /* waveform */
+      #waveWrap {
+        position: relative;
+        overflow-x: auto;
+        overflow-y: hidden;
+        background: var(--wave-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin: 12px 0;
+        user-select: none;
+      }
+      #waveInner {
+        position: relative;
+        height: 150px;
+        cursor: crosshair;
+        touch-action: none;
+      }
+      #wave {
+        display: block;
+        height: 150px;
+      }
+      .clip {
+        position: absolute;
+        top: 18px;
+        bottom: 0;
+        background: var(--clip);
+        border-left: 2px solid var(--clip-border);
+        border-right: 2px solid var(--clip-border);
+        pointer-events: none;
+      }
+      .clip span {
+        position: absolute;
+        top: 2px;
+        left: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--clip-border);
+      }
+      #sel {
+        position: absolute;
+        top: 18px;
+        bottom: 0;
+        background: var(--sel);
+        border-left: 2px dashed var(--accent);
+        border-right: 2px dashed var(--accent);
+        pointer-events: none;
+        display: none;
+      }
+      #playhead {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--playhead);
+        pointer-events: none;
+      }
+      #hoverLine {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: var(--accent);
+        opacity: 0.7;
+        pointer-events: none;
+        display: none;
+      }
+      #hoverLabel {
+        position: absolute;
+        top: 20px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: var(--text);
+        color: var(--bg);
+        font:
+          12px ui-monospace,
+          Consolas,
+          monospace;
+        white-space: nowrap;
+        pointer-events: none;
+        display: none;
+        z-index: 2;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .ppkey {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 4px 3px 8px;
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        background: var(--chip-on);
+      }
+      .ppkey kbd {
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .ppkey select {
+        padding: 2px 4px;
+        font-size: 12px;
+      }
+      .ppkey-icon {
+        color: var(--accent);
+      }
+      .time {
+        font-variant-numeric: tabular-nums;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 15px;
+        min-width: 190px;
+      }
+      .marks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      .mark-val {
+        font-family: ui-monospace, Consolas, monospace;
+        min-width: 80px;
+        display: inline-block;
+      }
+      /* task cards */
+      .task-hdr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .task-hdr h3 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .task-hdr .cnt {
+        margin-left: 6px;
+        font-weight: 600;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .task-hdr .kind {
+        font-size: 12px;
+      }
+      .newclip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .fields {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 14px 40px;
+        margin-top: 12px;
+      }
+      .fields:empty {
+        display: none;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .flabel {
+        font-weight: 600;
+      }
+      .flabel .req {
+        color: var(--clip-border);
+        margin-left: 2px;
+      }
+      .flabel[data-tip] {
+        text-decoration: underline dotted var(--muted);
+        text-underline-offset: 3px;
+        cursor: help;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        border-radius: 16px;
+        padding: 4px 12px;
+      }
+      .chip.on {
+        background: var(--chip-on);
+        border-color: var(--accent);
+        color: var(--text);
+        font-weight: 600;
+      }
+      .chip.on::before {
+        content: "✓ ";
+        color: var(--accent);
+      }
+      .chip.unknown {
+        border-style: dashed;
+      }
+      .ftext {
+        min-width: 260px;
+      }
+      textarea.transcript {
+        width: 100%;
+        min-height: 140px;
+        resize: vertical;
+        font-size: 18px;
+        line-height: 1.6;
+        font-family:
+          "Noto Sans Ethiopic", "Abyssinica SIL", "Nyala", "Ebrima", system-ui,
+          sans-serif;
+        padding: 10px;
+      }
+      .text-meta {
+        display: flex;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .picker-btn {
+        min-width: 150px;
+        text-align: left;
+        padding: 4px 26px 4px 8px;
+        position: relative;
+      }
+      .picker-btn::after {
+        content: "▾";
+        position: absolute;
+        right: 8px;
+        color: var(--muted);
+      }
+      .picker-btn.missing {
+        border-color: var(--warn);
+        color: var(--warn);
+      }
+      .picker {
+        position: fixed;
+        z-index: 30;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+        padding: 4px;
+        max-height: 320px;
+        overflow-y: auto;
+      }
+      .picker .opt {
+        padding: 6px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        white-space: nowrap;
+      }
+      .picker .opt.hi {
+        background: var(--row-hover);
+      }
+      .picker .opt .tick {
+        width: 14px;
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .picker .opt.on .tick::before {
+        content: "✓";
+      }
+      .picker .opt .info {
+        color: var(--muted);
+        font-size: 11px;
+        margin-left: auto;
+        padding-left: 10px;
+      }
+      #tip {
+        position: fixed;
+        z-index: 40;
+        max-width: 360px;
+        background: var(--text);
+        color: var(--bg);
+        padding: 7px 10px;
+        border-radius: 7px;
+        font-size: 13px;
+        line-height: 1.4;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.12s;
+        white-space: pre-line;
+      }
+      #tip.show {
+        opacity: 0.97;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 6px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+      th {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      th[data-tip] {
+        cursor: help;
+        text-decoration: underline dotted;
+        text-underline-offset: 3px;
+      }
+      td input[type="number"] {
+        width: 92px;
+      }
+      td input[type="text"] {
+        width: 100%;
+        min-width: 120px;
+      }
+      td .acts {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      td .acts button {
+        padding: 3px 8px;
+        font-size: 12px;
+      }
+      tr.overlap td {
+        background: color-mix(in srgb, var(--warn) 14%, transparent);
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      .footer-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+      .keys {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      kbd {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12px;
+        padding: 1px 5px;
+        border: 1px solid var(--border);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        background: var(--bg);
+        color: var(--text);
+      }
+      #toast {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--text);
+        color: var(--bg);
+        padding: 8px 14px;
+        border-radius: 8px;
+        opacity: 0;
+        transition: opacity 0.2s;
+        pointer-events: none;
+        z-index: 50;
+      }
+      #toast.show {
+        opacity: 0.95;
+      }
+      @media (max-width: 760px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          max-height: 220px;
+          border-right: 0;
+          border-bottom: 1px solid var(--border);
+          position: static;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>DIMTSINA</h1>
+      <details class="menu left">
+        <summary class="btn">Open ▾</summary>
+        <div class="menu-body">
+          <label class="btn" data-tip="Select one or more audio files"
+            >Audio files…
+            <input
+              type="file"
+              id="pickFiles"
+              multiple
+              accept="audio/*,video/mp4,.wav,.mp3,.m4a,.flac,.ogg,.mp4"
+          /></label>
+          <label
+            class="btn"
+            data-tip="Select a whole folder, e.g. cta-part-01. A task/config JSON inside the folder is loaded automatically."
+            >Folder…
+            <input type="file" id="pickFolder" webkitdirectory multiple
+          /></label>
+        </div>
+      </details>
+      <details class="menu left">
+        <summary class="btn">Import ▾</summary>
+        <div class="menu-body">
+          <label
+            class="btn"
+            data-tip="<folder>-annotations.csv saved by this page (older redactions.csv / review_status.csv also work)"
+            >Annotations CSV…
+            <input type="file" id="pickImport" accept=".csv,text/csv"
+          /></label>
+          <label
+            class="btn"
+            data-tip="<folder>-annotations.json, or a task file such as human-transcription.json (config + rows)"
+            >Annotations / task JSON…
+            <input
+              type="file"
+              id="pickImportJson"
+              accept=".json,application/json"
+          /></label>
+          <label
+            class="btn"
+            data-tip="A CSV with file_name and transcription columns, e.g. lesan_transcriptions.csv. Fills empty texts; nothing is marked reviewed."
+            >Draft transcriptions CSV…
+            <input type="file" id="pickDraft" accept=".csv,text/csv"
+          /></label>
+          <hr />
+          <label
+            class="btn"
+            data-tip="Which annotation types, tags and options are shown (JSON or CSV)"
+            >Config file (JSON / CSV)…
+            <input
+              type="file"
+              id="pickConfig"
+              accept=".csv,.json,text/csv,application/json"
+          /></label>
+          <button
+            id="resetCfg"
+            data-tip="Transcription (no tags) and Redaction (9 default types). Annotations are kept."
+          >
+            Use built-in config
+          </button>
+        </div>
+      </details>
+      <details class="menu left">
+        <summary class="btn primary-sum">Export ▾</summary>
+        <div class="menu-body">
+          <button
+            id="exportCsv"
+            data-tip="All annotation types in one file: <folder>-annotations.csv"
+          >
+            Annotations CSV
+          </button>
+          <button
+            id="exportJson"
+            data-tip="Same rows as the CSV, together with the current config, so the file can be reopened anywhere"
+          >
+            Annotations JSON
+          </button>
+          <hr />
+          <button id="saveCfgJson">Config JSON</button>
+          <button id="saveCfgCsv">Config CSV</button>
+        </div>
+      </details>
+      <span id="cfgName"></span>
+      <span class="spacer"></span>
+      <span
+        id="saveStatus"
+        title="Your work is saved in this browser automatically"
+      ></span>
+      <button
+        class="danger"
+        id="clearAll"
+        title="Delete every annotation stored in this browser"
+      >
+        Clear all
+      </button>
+    </header>
+    <div class="banner" id="storageBanner">
+      ⚠ This browser isn't letting the page save (private window, or site data
+      blocked), so your work
+      <b>will be lost</b> if the tab closes. Use a normal window, or use
+      <b>Export ▾ → Annotations CSV</b> often.
+    </div>
+
+    <div class="layout">
+      <aside>
+        <div class="summary" id="summary">No files loaded</div>
+        <ul id="fileList"></ul>
+      </aside>
+
+      <main>
+        <div class="empty" id="emptyState">
+          <h2>Annotate audio recordings</h2>
+          <p id="resumeHint" hidden></p>
+          <ol>
+            <li>
+              Optional: <b>Import ▾ → Config file</b> to choose the annotation
+              types, tags and options (without one, built-in defaults are used).
+              The config is remembered in this browser. A task file such as
+              <code>human-transcription.json</code> inside the opened folder is
+              loaded automatically.
+            </li>
+            <li>
+              Click <b>Open ▾ → Folder</b> and choose the audio folder (e.g.
+              <code>data/Tigrinya/cta-part-01</code>), or
+              <b>Open ▾ → Audio files</b>.
+            </li>
+            <li>
+              Pick a view at the top: <b>All</b>, or one annotation type. Each
+              type has its own card and its own <b>Reviewed</b> tick.
+            </li>
+            <li>
+              <b>Regions</b> cards (e.g. Redaction): press <kbd>I</kbd> at the
+              start of a part, <kbd>O</kbd> at its end, then <kbd>Enter</kbd>,
+              or drag across the waveform. <b>Text</b> cards (e.g.
+              Transcription): type the text and choose the tags.
+            </li>
+            <li>
+              Click <b>Export ▾ → Annotations CSV</b> and save it next to the
+              audio folder (<code>&lt;folder&gt;-annotations.csv</code>).
+            </li>
+          </ol>
+          <p>
+            Everything is saved in this browser as you work, under each audio's
+            ID (its file name without the extension). Open the same folder again
+            to carry on, even after the browser or PC shuts down. Keep the saved
+            CSV as a backup; <b>Import</b> restores it anywhere. Hover a tag,
+            option or card title to see what it means.
+          </p>
+        </div>
+
+        <div id="workspace" hidden>
+          <div class="tabs" id="tabs"></div>
+
+          <div class="card" id="playerCard">
+            <div class="title-row">
+              <h2 id="curName"></h2>
+              <span class="muted" id="curMeta"></span>
+            </div>
+
+            <div id="waveWrap">
+              <div id="waveInner">
+                <canvas id="wave"></canvas>
+                <div id="clipsLayer"></div>
+                <div id="sel"></div>
+                <div id="playhead"></div>
+                <div id="hoverLine"></div>
+                <div id="hoverLabel"></div>
+              </div>
+            </div>
+
+            <div class="controls">
+              <button
+                id="toStart"
+                title="Go to the start (Home)"
+                aria-label="Go to the start"
+              >
+                ⏮
+              </button>
+              <button id="back5" title="Back 5 s (Shift+←)">−5s</button>
+              <button id="back1" title="Back 1 s (←)">−1s</button>
+              <button class="primary" id="playBtn">Play</button>
+              <button id="fwd1" title="Forward 1 s (→)">+1s</button>
+              <button id="fwd5" title="Forward 5 s (Shift+→)">+5s</button>
+              <button
+                id="toEnd"
+                title="Go to the end (End)"
+                aria-label="Go to the end"
+              >
+                ⏭
+              </button>
+              <span class="time" id="timeDisp">00:00.000 / 00:00.000</span>
+              <label
+                >Speed
+                <select id="speed">
+                  <option value="0.5">0.5×</option>
+                  <option value="0.75">0.75×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.25">1.25×</option>
+                  <option value="1.5">1.5×</option>
+                </select></label
+              >
+              <label
+                >Zoom
+                <input type="range" id="zoom" min="10" max="300" value="40"
+              /></label>
+              <label
+                class="ppkey"
+                data-tip="Play / pause key. It works everywhere, also while typing in a text box, so you can stop and resume the audio without leaving the transcription."
+              >
+                <span class="ppkey-icon">⏯</span>
+                <kbd id="ppKeyShown">Ctrl+Space</kbd>
+                <select id="ppKey" aria-label="Play / pause key"></select
+              ></label>
+              <label
+                id="previewMuteWrap"
+                title="Silence the marked parts while playing, to check the result (M)"
+              >
+                <input type="checkbox" id="previewMute" /> Preview with marked
+                parts muted</label
+              >
+            </div>
+
+            <div class="marks" id="marksRow">
+              <button id="markIn" title="I">Mark start (I)</button>
+              <span>start <span class="mark-val" id="inVal">—</span></span>
+              <button id="markOut" title="O">Mark end (O)</button>
+              <span>end <span class="mark-val" id="outVal">—</span></span>
+              <button id="clearMarks" title="Esc">Clear marks (Esc)</button>
+              <span class="hint"
+                >then <b>Add</b> it in the card below (<kbd>Enter</kbd>)</span
+              >
+            </div>
+          </div>
+
+          <div id="taskCards"></div>
+
+          <div class="card" id="commonCard">
+            <div class="task-hdr" id="commonHdr">
+              <h3
+                data-tip="Fields that apply to the whole file, whatever annotation type you work on"
+              >
+                Common
+              </h3>
+            </div>
+            <div class="fields" id="commonFields" style="margin-top: 0"></div>
+            <div class="footer-row" id="navRow">
+              <span class="muted" id="navInfo"></span>
+              <span class="spacer"></span>
+              <button id="prevFile" title="P">← Previous file (P)</button>
+              <button id="nextFile" title="N">Next file (N) →</button>
+            </div>
+          </div>
+
+          <p class="keys">
+            <b
+              ><kbd id="ppKeyHelp">Ctrl+Space</kbd> play/pause anywhere, also
+              while typing</b
+            >
+            · <kbd>Space</kbd> play/pause ·<kbd>←</kbd>/<kbd>→</kbd> ±1 s ·
+            <kbd>Shift</kbd>+arrows ±5 s · <kbd>Home</kbd>/<kbd>End</kbd>
+            start/end · <kbd>,</kbd>/<kbd>.</kbd> ±0.1 s · <kbd>I</kbd> start ·
+            <kbd>O</kbd> end · <kbd>Enter</kbd> add span · <kbd>Esc</kbd> clear
+            marks · <kbd>M</kbd> preview muted · <kbd>N</kbd>/<kbd>P</kbd>
+            next/previous file · <kbd>0</kbd> All · <kbd>1</kbd>–<kbd>9</kbd>
+            annotation type · click the waveform to jump, drag to select.
+          </p>
+        </div>
+      </main>
+    </div>
+    <div id="toast"></div>
+    <div id="tip" role="tooltip"></div>
+    <audio id="audio" preload="auto"></audio>
+
+    <script>
+      (() => {
+        // ---------------------------------------------------------------- built-in defaults
+        // Used until a config file is loaded. Same structure as annotation-config.json.
+        const DEFAULT_CONFIG = {
+          name: "Built-in defaults",
+          tasks: [
+            {
+              annotation_type: "transcription",
+              label: "Transcription",
+              kind: "text",
+              description:
+                "Write exactly what is said. Tags come from the config file.",
+              fields: [],
+            },
+            {
+              annotation_type: "redaction",
+              label: "Redaction",
+              kind: "regions",
+              description:
+                "Mark every part of the audio that must be removed before the audio is shared.",
+              fields: [
+                {
+                  id: "pii_type",
+                  label: "Type",
+                  scope: "item",
+                  required: true,
+                  select: "single",
+                  description: "Why this part must be removed",
+                  options: [
+                    {
+                      value: "person_name",
+                      label: "Person name",
+                      description:
+                        "A first name, surname or nickname of a real person (patient, relative, caller, health worker).",
+                    },
+                    {
+                      value: "phone_number",
+                      label: "Phone number",
+                      description: "Any phone number, or part of one.",
+                    },
+                    {
+                      value: "address_location",
+                      label: "Address / location",
+                      description:
+                        "Home address, village, kebele, street, workplace or another place that can identify a person.",
+                    },
+                    {
+                      value: "id_or_record_number",
+                      label: "ID / record number",
+                      description:
+                        "ID card, medical record, insurance, bank or any other identifying number.",
+                    },
+                    {
+                      value: "date_of_birth_age",
+                      label: "Date of birth / age",
+                      description:
+                        "A date of birth or exact age that, with other details, can identify a person.",
+                    },
+                    {
+                      value: "health_detail_identifiable",
+                      label: "Identifiable health detail",
+                      description:
+                        "A health detail that, together with the context, points to a specific person.",
+                    },
+                    {
+                      value: "music_empty_noise",
+                      label: "Music / empty / noise",
+                      description:
+                        "Music, silence or noise with no useful speech.",
+                    },
+                    {
+                      value: "no_medical_content",
+                      label: "No medical content",
+                      description:
+                        "Speech that is not about health or medicine (ads, greetings, unrelated talk).",
+                    },
+                    {
+                      value: "other",
+                      label: "Other",
+                      description:
+                        "Anything else that must be removed. Explain it in the note.",
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        };
+
+        const LS_KEY = "audio-annotator-v3";
+        const OLD_V2_KEY = "redaction-annotator-v2"; // previous page version; read once and upgraded, never deleted
+        const OLD_V1_KEY = "redaction-annotator-v1";
+        const CONFIG_KEY = "audio-annotator-config-v1";
+        const COMMON = "_common"; // internal key of the common fields (annotation_type "" in files)
+        const ALL = "_all";
+        const PEAKS_PER_SEC = 100;
+        const MAX_CANVAS = 30000;
+        const POSITION_SAVE_MS = 1000;
+        const AUDIO_EXT = /\.(wav|mp3|m4a|flac|ogg|oga|opus|aac|mp4|webm)$/i;
+        const CONFIG_FILE_RE =
+          /(^|[-_ ])annotation[-_ ]config(\s*\(\d+\))?\.(json|csv)$/i;
+        const ANN_COLS = [
+          "folder",
+          "audio_id",
+          "audio_file_name",
+          "annotation_type",
+          "reviewed",
+          "item_index",
+          "start_sec",
+          "end_sec",
+          "duration_sec",
+          "text",
+          "values",
+          "note",
+          "annotated_at",
+          "audio_duration_sec",
+          "last_position_sec",
+        ];
+        const CFG_COLS = [
+          "annotation_type",
+          "task_label",
+          "task_kind",
+          "task_description",
+          "field_id",
+          "field_label",
+          "field_description",
+          "field_scope",
+          "required",
+          "select",
+          "field_default",
+          "option_value",
+          "option_label",
+          "option_description",
+          "option_exclusive",
+        ];
+
+        const $ = (id) => document.getElementById(id);
+        const audio = $("audio");
+        const wrap = $("waveWrap"),
+          inner = $("waveInner"),
+          canvas = $("wave");
+
+        const audioId = (fileName) =>
+          String(fileName)
+            .trim()
+            .replace(/\.[^./\\]+$/, "");
+        const folderOf = (file) => {
+          const p = file.webkitRelativePath || "";
+          const i = p.lastIndexOf("/");
+          return i > 0 ? p.slice(0, i) : "";
+        };
+        const makeKey = (folder, id) => (folder ? `${folder}/${id}` : id);
+        const baseOf = (folder) =>
+          String(folder || "")
+            .split("/")
+            .filter(Boolean)
+            .pop() || "";
+        const sameFolder = (a, b) => !a || !b || baseOf(a) === baseOf(b);
+        const str = (v) => (v == null ? "" : String(v));
+        const truthy = (v) =>
+          v === true || /^(yes|true|1|y)$/i.test(str(v).trim());
+        const nonEmpty = (v) =>
+          Array.isArray(v) ? v.length > 0 : str(v).trim() !== "";
+        const num = (v) => (str(v).trim() === "" ? NaN : Number(v));
+
+        // ---------------------------------------------------------------- config
+        const ID_RE = /^[A-Za-z0-9_.-]+$/;
+        const KINDS = {
+          text: "text",
+          transcription: "text",
+          regions: "regions",
+          region: "regions",
+          redaction: "regions",
+          segments: "regions",
+        };
+
+        function normField(f, where, defScope, allowItem) {
+          const id = str(f.id ?? f.field_id).trim();
+          if (!ID_RE.test(id))
+            throw new Error(
+              `${where}: field id "${id}" may only use letters, digits, _ . -`,
+            );
+          const scope =
+            str(f.scope ?? f.field_scope)
+              .trim()
+              .toLowerCase() || defScope;
+          if (!["file", "item"].includes(scope))
+            throw new Error(
+              `${where}, field "${id}": scope must be "file" or "item"`,
+            );
+          if (scope === "item" && !allowItem)
+            throw new Error(
+              `${where}, field "${id}": scope "item" is only for regions tasks`,
+            );
+          const options = [];
+          for (const o of f.options || []) {
+            const value = str(o.value ?? o.option_value).trim();
+            if (!value)
+              throw new Error(
+                `${where}, field "${id}": an option has no value`,
+              );
+            if (options.some((x) => x.value === value))
+              throw new Error(
+                `${where}, field "${id}": option "${value}" appears twice`,
+              );
+            options.push({
+              value,
+              label: str(o.label ?? o.option_label).trim() || value,
+              description: str(o.description ?? o.option_description).trim(),
+              exclusive: truthy(o.exclusive ?? o.option_exclusive),
+            });
+          }
+          // How many options may be chosen: "single", "multiple", "all" or a number 1..options. (Old configs: multiple yes/no.)
+          let select = str(f.select ?? f.values_to_select)
+            .trim()
+            .toLowerCase();
+          if (!select) select = truthy(f.multiple) ? "multiple" : "single";
+          let max;
+          if (select === "single") max = 1;
+          else if (select === "multiple" || select === "all") max = Infinity;
+          else if (
+            /^\d+$/.test(select) &&
+            +select >= 1 &&
+            +select <= Math.max(1, options.length)
+          ) {
+            max = +select;
+            select = String(max);
+          } else
+            throw new Error(
+              `${where}, field "${id}": select must be "single", "multiple", "all" or a number from 1 to ` +
+                `${Math.max(1, options.length)} (got "${select}")`,
+            );
+          if (!options.length) {
+            max = 1;
+            select = "single";
+          }
+          // Optional default: preselected value(s), used until the annotator changes it.
+          const defRaw = f.default ?? f.field_default;
+          let def;
+          if (Array.isArray(defRaw) || str(defRaw).trim() !== "") {
+            if (!options.length) def = str(defRaw).trim();
+            else {
+              const list = (
+                Array.isArray(defRaw) ? defRaw : str(defRaw).split(/[;|]/)
+              )
+                .map((x) => str(x).trim())
+                .filter(Boolean);
+              const bad = list.filter(
+                (x) => !options.some((o) => o.value === x),
+              );
+              if (bad.length)
+                throw new Error(
+                  `${where}, field "${id}": default "${bad.join(", ")}" is not one of its option values`,
+                );
+              if (list.length > max)
+                throw new Error(
+                  `${where}, field "${id}": default has ${list.length} values but select allows ${max}`,
+                );
+              def = max === 1 ? list[0] || "" : list;
+            }
+          }
+          return {
+            id,
+            label: str(f.label ?? f.field_label).trim() || id,
+            description: str(f.description ?? f.field_description).trim(),
+            scope,
+            required: truthy(f.required),
+            select,
+            max,
+            multiple: max > 1,
+            options,
+            default: def,
+          };
+        }
+
+        // Raw JSON-style config -> validated config { name, tasks:[{type,label,kind,description,fields}], common:[fields] }.
+        function normalizeConfig(raw) {
+          if (!raw || typeof raw !== "object" || Array.isArray(raw))
+            throw new Error(
+              'The config must be a JSON object with a "tasks" list',
+            );
+          const list = [...(Array.isArray(raw.tasks) ? raw.tasks : [])];
+          if (Array.isArray(raw.common_fields))
+            list.push({ fields: raw.common_fields });
+          const tasks = [],
+            common = [];
+          for (const t of list) {
+            const type = str(t.annotation_type ?? t.type).trim();
+            if (!type) {
+              for (const f of t.fields || [])
+                common.push(normField(f, "Common fields", "file", false));
+              continue;
+            }
+            if (!ID_RE.test(type) || type.startsWith("_"))
+              throw new Error(
+                `annotation_type "${type}" may only use letters, digits, _ . - (and not start with _)`,
+              );
+            if (tasks.some((x) => x.type === type))
+              throw new Error(`annotation_type "${type}" appears twice`);
+            let kindRaw = str(t.kind ?? t.task_kind)
+              .trim()
+              .toLowerCase();
+            if (!kindRaw)
+              kindRaw = (t.fields || []).some(
+                (f) => str(f.scope ?? f.field_scope).toLowerCase() === "item",
+              )
+                ? "regions"
+                : "text";
+            const kind = KINDS[kindRaw];
+            if (!kind)
+              throw new Error(
+                `Task "${type}": kind must be "text" or "regions" (got "${kindRaw}")`,
+              );
+            const fields = (t.fields || []).map((f) =>
+              normField(
+                f,
+                `Task "${type}"`,
+                kind === "regions" ? "item" : "file",
+                kind === "regions",
+              ),
+            );
+            const dup = fields.find(
+              (f, i) => fields.findIndex((g) => g.id === f.id) !== i,
+            );
+            if (dup)
+              throw new Error(
+                `Task "${type}": field "${dup.id}" appears twice`,
+              );
+            tasks.push({
+              type,
+              label: str(t.label ?? t.task_label).trim() || type,
+              kind,
+              description: str(t.description ?? t.task_description).trim(),
+              fields,
+            });
+          }
+          const dupC = common.find(
+            (f, i) => common.findIndex((g) => g.id === f.id) !== i,
+          );
+          if (dupC) throw new Error(`Common field "${dupC.id}" appears twice`);
+          if (!tasks.length && !common.length)
+            throw new Error(
+              "The config defines no annotation types and no fields",
+            );
+          // Optional top-level "annotation_type": show only these types (string, "a,b" or a list). Absent/empty = all.
+          const showRaw = raw.annotation_type ?? raw.show;
+          let show = (
+            Array.isArray(showRaw) ? showRaw : str(showRaw).split(",")
+          )
+            .map((x) => str(x).trim())
+            .filter(Boolean);
+          const unknown = show.filter((x) => !tasks.some((t) => t.type === x));
+          if (unknown.length)
+            throw new Error(
+              `Top-level annotation_type "${unknown.join(", ")}" is not one of the tasks`,
+            );
+          if (!show.length) show = null;
+          return { name: str(raw.name).trim(), tasks, common, show };
+        }
+
+        // Config CSV rows (objects) -> raw JSON-style config.
+        function configFromRows(rows) {
+          const tasks = new Map();
+          for (const r of rows) {
+            const type = str(r.annotation_type).trim();
+            if (!tasks.has(type))
+              tasks.set(type, {
+                annotation_type: type,
+                fields: [],
+                _f: new Map(),
+              });
+            const t = tasks.get(type);
+            for (const [k, c] of [
+              ["label", "task_label"],
+              ["kind", "task_kind"],
+              ["description", "task_description"],
+            ]) {
+              if (!t[k] && str(r[c]).trim()) t[k] = str(r[c]).trim();
+            }
+            const fid = str(r.field_id).trim();
+            if (!fid) continue;
+            let f = t._f.get(fid);
+            if (!f) {
+              f = { id: fid, options: [] };
+              t._f.set(fid, f);
+              t.fields.push(f);
+            }
+            for (const [k, c] of [
+              ["label", "field_label"],
+              ["description", "field_description"],
+              ["scope", "field_scope"],
+              ["required", "required"],
+              ["select", "select"],
+              ["default", "field_default"],
+              ["multiple", "multiple"],
+            ]) {
+              if (f[k] == null && str(r[c]).trim()) f[k] = str(r[c]).trim();
+            }
+            if (str(r.option_value).trim()) {
+              f.options.push({
+                value: r.option_value,
+                label: r.option_label,
+                description: r.option_description,
+                exclusive: r.option_exclusive,
+              });
+            }
+          }
+          return { tasks: [...tasks.values()].map(({ _f, ...t }) => t) };
+        }
+
+        const fieldToJson = (f) => ({
+          id: f.id,
+          label: f.label,
+          description: f.description,
+          scope: f.scope,
+          required: f.required,
+          select: f.select,
+          ...(f.default !== undefined ? { default: f.default } : {}),
+          options: f.options.map((o) => ({
+            value: o.value,
+            label: o.label,
+            description: o.description,
+            ...(o.exclusive ? { exclusive: true } : {}),
+          })),
+        });
+        function configToJson(c) {
+          return {
+            name: c.name,
+            version: 1,
+            ...(c.show
+              ? { annotation_type: c.show.length === 1 ? c.show[0] : c.show }
+              : {}),
+            tasks: [
+              ...c.tasks.map((t) => ({
+                annotation_type: t.type,
+                label: t.label,
+                kind: t.kind,
+                description: t.description,
+                fields: t.fields.map(fieldToJson),
+              })),
+              ...(c.common.length
+                ? [
+                    {
+                      annotation_type: "",
+                      label: "Common",
+                      fields: c.common.map(fieldToJson),
+                    },
+                  ]
+                : []),
+            ],
+          };
+        }
+        function configToCsvRows(c) {
+          const rows = [];
+          const groups = [
+            ...c.tasks,
+            ...(c.common.length
+              ? [
+                  {
+                    type: "",
+                    label: "",
+                    kind: "",
+                    description: "",
+                    fields: c.common,
+                  },
+                ]
+              : []),
+          ];
+          for (const t of groups) {
+            const tcols = [t.type, t.label, t.kind, t.description];
+            if (!t.fields.length) {
+              rows.push([...tcols, "", "", "", "", "", "", "", "", "", "", ""]);
+              continue;
+            }
+            for (const f of t.fields) {
+              const fcols = [
+                f.id,
+                f.label,
+                f.description,
+                f.scope,
+                f.required ? "yes" : "no",
+                f.select,
+                f.default === undefined
+                  ? ""
+                  : Array.isArray(f.default)
+                    ? f.default.join(";")
+                    : f.default,
+              ];
+              if (!f.options.length)
+                rows.push([...tcols, ...fcols, "", "", "", ""]);
+              for (const o of f.options)
+                rows.push([
+                  ...tcols,
+                  ...fcols,
+                  o.value,
+                  o.label,
+                  o.description,
+                  o.exclusive ? "yes" : "",
+                ]);
+            }
+          }
+          return rows;
+        }
+
+        let config,
+          configSource = "";
+        function loadSavedConfig() {
+          try {
+            const saved = JSON.parse(
+              localStorage.getItem(CONFIG_KEY) || "null",
+            );
+            if (saved && saved.config) {
+              config = normalizeConfig(saved.config);
+              configSource = saved.source || "";
+              return;
+            }
+          } catch (err) {
+            console.warn("Saved config ignored:", err);
+          }
+          config = normalizeConfig(DEFAULT_CONFIG);
+          configSource = "";
+        }
+        loadSavedConfig();
+
+        // Optional URL filter: ...html?annotation_type=redaction,transcription  (also accepted after #)
+        const lockTypes = (() => {
+          const q =
+            new URLSearchParams(location.search).get("annotation_type") ||
+            new URLSearchParams(location.hash.replace(/^#/, "")).get(
+              "annotation_type",
+            ) ||
+            "";
+          const list = q
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          return list.length ? list : null;
+        })();
+        const taskByType = (type) =>
+          config.tasks.find((t) => t.type === type) || null;
+        // Shown types: the page address (?annotation_type=) wins, then the config's top-level annotation_type, else all.
+        function allowedTasks() {
+          const want = lockTypes || config.show;
+          if (!want) return config.tasks;
+          const l = config.tasks.filter((t) => want.includes(t.type));
+          return l.length ? l : config.tasks;
+        }
+
+        // ---------------------------------------------------------------- saved state
+        /* { version: 3,
+       files: { <folder/audioId>: { folder, audioId, fileName, duration, size, position, markIn, markOut, updatedAt,
+                 tasks: { <annotation_type | _common>: { reviewed, text, values:{field:value}, updatedAt,
+                                                          items:[{id,start,end,values,note,created}] } } } },
+       ui: { lastId, lastByFolder, zoom, speed, previewMute, view, itemDefaults:{type:{field:value}} } } */
+        let storageOk = true;
+        let state = loadState();
+        let ann = state.files;
+
+        let files = [];
+        let cur = -1;
+        let scale = 40;
+        let markIn = null,
+          markOut = null;
+        let stopAt = null;
+        let audioCtx = null;
+        let lastPosSave = 0;
+        let pendingRestore = null;
+        let view = ALL;
+
+        function emptyState() {
+          return {
+            version: 3,
+            files: {},
+            ui: { lastByFolder: {}, itemDefaults: {} },
+          };
+        }
+
+        function upgradeV2(s2) {
+          const s = emptyState();
+          for (const [k, e] of Object.entries(s2.files || {})) {
+            const items = (e.regions || []).map((r) => ({
+              id: r.id || uid(),
+              start: r.start,
+              end: r.end,
+              values: { pii_type: r.type || "other" },
+              note: r.note || "",
+              created: r.created || "",
+            }));
+            s.files[k] = {
+              folder: e.folder || "",
+              audioId: e.audioId || k,
+              fileName: e.fileName || k,
+              duration: e.duration,
+              size: e.size,
+              position: e.position,
+              markIn: e.markIn ?? null,
+              markOut: e.markOut ?? null,
+              updatedAt: e.updatedAt,
+              legacy: e.legacy,
+              tasks: {},
+            };
+            if (items.length || e.reviewed) {
+              s.files[k].tasks.redaction = {
+                reviewed: !!e.reviewed,
+                text: "",
+                values: {},
+                items,
+                updatedAt: e.updatedAt || "",
+              };
+            }
+          }
+          const u = s2.ui || {};
+          Object.assign(s.ui, {
+            lastId: u.lastId,
+            lastByFolder: u.lastByFolder || {},
+            zoom: u.zoom,
+            speed: u.speed,
+            previewMute: u.previewMute,
+          });
+          if (u.defaultType)
+            s.ui.itemDefaults = { redaction: { pii_type: u.defaultType } };
+          return s;
+        }
+
+        function loadState() {
+          try {
+            const raw = localStorage.getItem(LS_KEY);
+            if (raw) {
+              const s = JSON.parse(raw);
+              s.files = s.files || {};
+              s.ui = s.ui || {};
+              s.ui.lastByFolder = s.ui.lastByFolder || {};
+              s.ui.itemDefaults = s.ui.itemDefaults || {};
+              for (const e of Object.values(s.files)) {
+                e.tasks = e.tasks || {};
+                for (const d of Object.values(e.tasks)) {
+                  d.items = d.items || [];
+                  d.values = d.values || {};
+                  d.text = d.text || "";
+                }
+              }
+              return s;
+            }
+            let v2 = JSON.parse(localStorage.getItem(OLD_V2_KEY) || "null");
+            if (!v2) {
+              const v1 = JSON.parse(localStorage.getItem(OLD_V1_KEY) || "null");
+              if (v1) {
+                v2 = { files: {} };
+                for (const [name, e] of Object.entries(v1)) {
+                  v2.files[audioId(name)] = {
+                    folder: "",
+                    audioId: audioId(name),
+                    fileName: name,
+                    regions: e.regions || [],
+                    reviewed: !!e.reviewed,
+                    legacy: true,
+                  };
+                }
+              }
+            }
+            if (!v2) return emptyState();
+            const s = upgradeV2(v2);
+            localStorage.setItem(LS_KEY, JSON.stringify(s));
+            return s;
+          } catch (err) {
+            storageOk = false;
+            return emptyState();
+          }
+        }
+
+        function persist() {
+          const f = curFile();
+          if (f) {
+            const e = entryFor(f);
+            e.position = Math.round((audio.currentTime || 0) * 1000) / 1000;
+            e.markIn = markIn;
+            e.markOut = markOut;
+            state.ui.lastId = f.key;
+            state.ui.lastByFolder[f.folder] = f.key;
+          }
+          state.ui.zoom = parseFloat($("zoom").value);
+          state.ui.speed = parseFloat($("speed").value);
+          state.ui.previewMute = $("previewMute").checked;
+          state.ui.view = view;
+          try {
+            localStorage.setItem(LS_KEY, JSON.stringify(state));
+            storageOk = true;
+            setStatus("ok", "Saved " + new Date().toLocaleTimeString());
+          } catch (err) {
+            storageOk = false;
+            setStatus("err", "NOT saved: browser storage unavailable");
+          }
+          $("storageBanner").classList.toggle("show", !storageOk);
+        }
+        let persistTimer = null;
+        function persistSoon() {
+          clearTimeout(persistTimer);
+          persistTimer = setTimeout(persist, 250);
+        }
+
+        function setStatus(cls, text) {
+          const el = $("saveStatus");
+          el.className = cls;
+          el.textContent = text;
+        }
+
+        function entry(key, fileName, folder, id) {
+          if (!ann[key])
+            ann[key] = {
+              folder: folder || "",
+              audioId: id || key,
+              fileName: fileName || key,
+              tasks: {},
+            };
+          const e = ann[key];
+          e.tasks = e.tasks || {};
+          if (fileName) e.fileName = fileName;
+          if (folder != null) e.folder = folder;
+          if (id) e.audioId = id;
+          return e;
+        }
+        const entryFor = (f) => entry(f.key, f.name, f.folder, f.id);
+        function taskData(e, type) {
+          if (!e.tasks[type])
+            e.tasks[type] = {
+              reviewed: false,
+              text: "",
+              values: {},
+              items: [],
+              updatedAt: "",
+            };
+          return e.tasks[type];
+        }
+        const peek = (key, type) =>
+          (ann[key] && ann[key].tasks && ann[key].tasks[type]) || null;
+        const hasData = (d) =>
+          !!d &&
+          (d.reviewed ||
+            nonEmpty(d.text) ||
+            d.items.length > 0 ||
+            Object.values(d.values || {}).some(nonEmpty));
+        function touchTask(e, d) {
+          const now = new Date().toISOString();
+          d.updatedAt = now;
+          e.updatedAt = now;
+        }
+
+        if (navigator.storage && navigator.storage.persist)
+          navigator.storage.persist().catch(() => {});
+
+        // ---------------------------------------------------------------- helpers
+        function fmt(t) {
+          if (t == null || !isFinite(t)) return "—";
+          const m = Math.floor(t / 60),
+            s = t - m * 60;
+          return (
+            String(m).padStart(2, "0") + ":" + s.toFixed(3).padStart(6, "0")
+          );
+        }
+        const r3 = (x) => Math.round(x * 1000) / 1000;
+        function uid() {
+          return Math.random().toString(36).slice(2, 10);
+        }
+        function toast(msg) {
+          const el = $("toast");
+          el.textContent = msg;
+          el.classList.add("show");
+          clearTimeout(toast.t);
+          toast.t = setTimeout(() => el.classList.remove("show"), 2600);
+        }
+        const curFile = () => (cur >= 0 ? files[cur] : null);
+        const duration = () => {
+          const f = curFile();
+          return (f && f.duration) || audio.duration || 0;
+        };
+        const byName = (a, b) =>
+          String(a).localeCompare(String(b), undefined, { numeric: true });
+        const loadedFolders = () => [...new Set(files.map((f) => f.folder))];
+        const visibleTasks = () =>
+          view === ALL
+            ? allowedTasks()
+            : allowedTasks().filter((t) => t.type === view);
+        const visibleRegionTasks = () =>
+          visibleTasks().filter((t) => t.kind === "regions");
+
+        function h(tag, attrs, ...kids) {
+          const el = document.createElement(tag);
+          for (const [k, v] of Object.entries(attrs || {})) {
+            if (v == null || v === false) continue;
+            if (k === "class") el.className = v;
+            else if (k === "text") el.textContent = v;
+            else if (k.startsWith("on")) el[k] = v;
+            else el.setAttribute(k, v === true ? "" : v);
+          }
+          for (const c of kids.flat())
+            if (c != null && c !== false)
+              el.append(c instanceof Node ? c : String(c));
+          return el;
+        }
+
+        // ---------------------------------------------------------------- tooltips
+        const tip = $("tip");
+        let tipFor = null;
+        function showTip(t) {
+          tipFor = t;
+          tip.textContent = t.getAttribute("data-tip");
+          tip.classList.add("show");
+          const r = t.getBoundingClientRect(),
+            w = tip.offsetWidth,
+            hh = tip.offsetHeight;
+          let left, top;
+          const pk = t.closest(".picker");
+          if (pk) {
+            // options: show beside the open list
+            const pr = pk.getBoundingClientRect();
+            left =
+              pr.right + 8 + w <= innerWidth ? pr.right + 8 : pr.left - w - 8;
+            top = r.top;
+          } else {
+            left = r.left;
+            top = r.bottom + 6;
+            if (top + hh > innerHeight - 6) top = r.top - hh - 6;
+          }
+          tip.style.left =
+            Math.max(6, Math.min(left, innerWidth - w - 6)) + "px";
+          tip.style.top =
+            Math.max(6, Math.min(top, innerHeight - hh - 6)) + "px";
+        }
+        function hideTip() {
+          tipFor = null;
+          tip.classList.remove("show");
+        }
+        function tipTarget(e) {
+          return e.target && e.target.closest
+            ? e.target.closest("[data-tip]")
+            : null;
+        }
+        document.addEventListener("mouseover", (e) => {
+          const t = tipTarget(e);
+          if (t === tipFor) return;
+          if (t && t.getAttribute("data-tip")) showTip(t);
+          else hideTip();
+        });
+        document.addEventListener("focusin", (e) => {
+          const t = tipTarget(e);
+          if (t && t.getAttribute("data-tip")) showTip(t);
+        });
+        document.addEventListener("focusout", hideTip);
+        window.addEventListener("scroll", hideTip, true);
+
+        // ---------------------------------------------------------------- field widgets
+        const optionOf = (f, v) => f.options.find((o) => o.value === v);
+        // Value shown/used for a field: the annotator's choice, else the config default (never stored until changed).
+        const fieldValue = (fl, vals) =>
+          vals && vals[fl.id] !== undefined ? vals[fl.id] : fl.default;
+        function withDefaults(type, vals) {
+          const fields =
+            type === COMMON
+              ? config.common
+              : ((taskByType(type) || {}).fields || []).filter(
+                  (x) => x.scope === "file",
+                );
+          const out = { ...(vals || {}) };
+          for (const fl of fields)
+            if (out[fl.id] === undefined && fl.default !== undefined)
+              out[fl.id] = fl.default;
+          return out;
+        }
+        const asList = (v) => (Array.isArray(v) ? v : nonEmpty(v) ? [v] : []);
+        const labelsOf = (f, v) =>
+          asList(v).map((x) =>
+            optionOf(f, x) ? optionOf(f, x).label : `${x} (not in config)`,
+          );
+        function describeValue(f, v) {
+          return asList(v)
+            .map((x) => {
+              const o = optionOf(f, x);
+              return o
+                ? o.description
+                  ? `${o.label}: ${o.description}`
+                  : ""
+                : `"${x}" is not in the current config`;
+            })
+            .filter(Boolean)
+            .join("\n");
+        }
+        function fieldTip(f) {
+          const how = !f.options.length
+            ? ""
+            : f.max === 1
+              ? "choose one"
+              : f.max === Infinity
+                ? "choose any number"
+                : `choose up to ${f.max}`;
+          const def =
+            f.default === undefined
+              ? ""
+              : "default: " + labelsOf(f, f.default).join(", ");
+          return [f.description, f.required ? "Required" : "Optional", how, def]
+            .filter(Boolean)
+            .join(" · ");
+        }
+        function fieldLabel(f) {
+          return h(
+            "span",
+            { class: "flabel", "data-tip": fieldTip(f) },
+            f.label,
+            f.required ? h("span", { class: "req" }, "*") : null,
+          );
+        }
+        function toggleValue(f, curV, val) {
+          if (!f.multiple) return curV === val ? "" : val;
+          const arr = asList(curV);
+          if (arr.includes(val)) return arr.filter((x) => x !== val);
+          const o = optionOf(f, val);
+          if (o && o.exclusive) return [val];
+          const excl = new Set(
+            f.options.filter((x) => x.exclusive).map((x) => x.value),
+          );
+          const next = [...arr.filter((x) => !excl.has(x)), val];
+          if (next.length > f.max) {
+            toast(`${f.label}: choose at most ${f.max}. Unselect one first.`);
+            return arr;
+          }
+          return next;
+        }
+
+        // File-level field: chips (or a text box when the field has no options).
+        function chipField(f, getV, setV) {
+          const box = h("div", { class: "field" }, fieldLabel(f));
+          const v = getV();
+          if (!f.options.length) {
+            const inp = h("input", {
+              type: "text",
+              class: "ftext",
+              placeholder: f.required ? "required" : "optional",
+            });
+            inp.value = str(v);
+            inp.oninput = () => setV(inp.value, true);
+            box.append(inp);
+            return box;
+          }
+          const chips = h("div", {
+            class: "chips",
+            role: f.multiple ? "group" : "radiogroup",
+            "aria-label": f.label,
+          });
+          for (const o of f.options) {
+            const on = asList(v).includes(o.value);
+            chips.append(
+              h(
+                "button",
+                {
+                  type: "button",
+                  class: "chip" + (on ? " on" : ""),
+                  "aria-pressed": String(on),
+                  "data-tip": o.description || null,
+                  onclick: () => setV(toggleValue(f, getV(), o.value)),
+                },
+                o.label,
+              ),
+            );
+          }
+          for (const x of asList(v).filter((x) => !optionOf(f, x))) {
+            chips.append(
+              h(
+                "button",
+                {
+                  type: "button",
+                  class: "chip on unknown",
+                  "data-tip": `"${x}" is not in the current config. Click to remove it.`,
+                  onclick: () =>
+                    setV(
+                      f.multiple ? asList(getV()).filter((y) => y !== x) : "",
+                    ),
+                },
+                x,
+              ),
+            );
+          }
+          box.append(chips);
+          return box;
+        }
+
+        // Span-level field: dropdown with a description on hover for every option.
+        let picker = null,
+          pickerClosedFor = null;
+        function pickerField(f, getV, setV) {
+          if (!f.options.length) {
+            const inp = h("input", {
+              type: "text",
+              placeholder: f.required ? "required" : "optional",
+            });
+            inp.value = str(getV());
+            inp.onchange = () => setV(inp.value);
+            return inp;
+          }
+          const btn = h("button", {
+            type: "button",
+            class: "picker-btn",
+            "aria-haspopup": "listbox",
+          });
+          const paint = () => {
+            const v = getV(),
+              labs = labelsOf(f, v);
+            btn.textContent = labs.length ? labs.join(", ") : "— choose —";
+            btn.classList.toggle("missing", f.required && !labs.length);
+            const d = describeValue(f, v);
+            if (d) btn.setAttribute("data-tip", d);
+            else btn.removeAttribute("data-tip");
+          };
+          paint();
+          btn.onclick = (ev) => {
+            ev.stopPropagation();
+            if (pickerClosedFor === btn) {
+              pickerClosedFor = null;
+              return;
+            } // second click on the same button closes it
+            openPicker(btn, f, getV, (nv) => {
+              setV(nv);
+              paint();
+            });
+          };
+          return btn;
+        }
+        function openPicker(anchor, f, getV, setV) {
+          closePicker();
+          const opts =
+            f.multiple || f.required
+              ? f.options.slice()
+              : [
+                  { value: "", label: "— none —", description: "" },
+                  ...f.options,
+                ];
+          const el = h("div", {
+            class: "picker",
+            role: "listbox",
+            "aria-multiselectable": f.multiple ? "true" : null,
+          });
+          const rows = [];
+          let hi = 0;
+          const isOn = (o) =>
+            f.multiple
+              ? asList(getV()).includes(o.value)
+              : str(getV()) === o.value;
+          const paint = () =>
+            rows.forEach((r, i) => {
+              r.classList.toggle("on", isOn(opts[i]));
+              r.classList.toggle("hi", i === hi);
+              r.setAttribute("aria-selected", String(isOn(opts[i])));
+            });
+          const choose = (i) => {
+            const o = opts[i];
+            if (f.multiple) {
+              setV(toggleValue(f, getV(), o.value));
+              paint();
+            } else {
+              setV(o.value);
+              closePicker();
+              anchor.focus();
+            }
+          };
+          opts.forEach((o, i) => {
+            const r = h(
+              "div",
+              {
+                class: "opt",
+                role: "option",
+                "data-tip": o.description || null,
+                onclick: (e) => {
+                  e.stopPropagation();
+                  choose(i);
+                },
+                onmouseenter: () => {
+                  hi = i;
+                  paint();
+                },
+              },
+              h("span", { class: "tick" }),
+              o.label,
+              o.description ? h("span", { class: "info" }, "ⓘ") : null,
+            );
+            rows.push(r);
+            el.append(r);
+          });
+          document.body.append(el);
+          const r = anchor.getBoundingClientRect();
+          el.style.minWidth = r.width + "px";
+          let top = r.bottom + 4;
+          if (top + el.offsetHeight > innerHeight - 8)
+            top = Math.max(8, r.top - el.offsetHeight - 4);
+          el.style.top = top + "px";
+          el.style.left =
+            Math.max(8, Math.min(r.left, innerWidth - el.offsetWidth - 8)) +
+            "px";
+          hi = Math.max(0, opts.findIndex(isOn));
+          paint();
+          const onKey = (e) => {
+            if (e.key === "ArrowDown") hi = Math.min(opts.length - 1, hi + 1);
+            else if (e.key === "ArrowUp") hi = Math.max(0, hi - 1);
+            else if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              e.stopPropagation();
+              choose(hi);
+              return;
+            } else if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              closePicker();
+              anchor.focus();
+              return;
+            } else if (e.key === "Tab") {
+              closePicker();
+              return;
+            } else {
+              e.stopPropagation();
+              return;
+            } // no page shortcuts while the list is open
+            e.preventDefault();
+            e.stopPropagation();
+            paint();
+            rows[hi].scrollIntoView({ block: "nearest" });
+            showTip(rows[hi]);
+          };
+          const onDown = (e) => {
+            if (el.contains(e.target)) return;
+            if (anchor.contains(e.target)) pickerClosedFor = anchor;
+            closePicker();
+          };
+          document.addEventListener("keydown", onKey, true);
+          document.addEventListener("pointerdown", onDown, true);
+          picker = {
+            close: () => {
+              document.removeEventListener("keydown", onKey, true);
+              document.removeEventListener("pointerdown", onDown, true);
+              el.remove();
+              hideTip();
+            },
+          };
+        }
+        function closePicker() {
+          if (picker) {
+            const p = picker;
+            picker = null;
+            p.close();
+          }
+        }
+        window.addEventListener("resize", closePicker);
+        wrap.addEventListener("scroll", closePicker);
+
+        // ---------------------------------------------------------------- files
+        function addFiles(list) {
+          const incoming = [...list].filter(
+            (f) =>
+              AUDIO_EXT.test(f.name) || (f.type || "").startsWith("audio/"),
+          );
+          if (!incoming.length) {
+            toast("No audio files found in that selection");
+            return;
+          }
+          const prev = curFile();
+          let resumed = 0,
+            adopted = false;
+          const changed = [];
+          for (const f of incoming) {
+            const id = audioId(f.name),
+              folder = folderOf(f),
+              key = makeKey(folder, id);
+            if (files.some((x) => x.key === key)) continue;
+            // No work under this exact path? Adopt work for the same audio ID from a matching folder
+            // (imported from a CSV made on another PC, a different parent folder, or files opened one by one).
+            if (!ann[key]) {
+              const alt = Object.keys(ann).find(
+                (k) =>
+                  k !== key &&
+                  ann[k].audioId === id &&
+                  sameFolder(ann[k].folder, folder) &&
+                  !files.some((x) => x.key === k),
+              );
+              if (alt) {
+                ann[key] = ann[alt];
+                delete ann[alt];
+                delete ann[key].legacy;
+                ann[key].folder = folder;
+                ann[key].audioId = id;
+                for (const fk in state.ui.lastByFolder)
+                  if (state.ui.lastByFolder[fk] === alt)
+                    state.ui.lastByFolder[fk] = key;
+                adopted = true;
+              }
+            }
+            files.push({
+              key,
+              folder,
+              id,
+              name: f.name,
+              file: f,
+              url: URL.createObjectURL(f),
+              duration: null,
+              peaks: null,
+            });
+            const e = ann[key];
+            if (e) {
+              resumed++;
+              const spans = Object.values(e.tasks || {}).reduce(
+                (s, d) => s + d.items.length,
+                0,
+              );
+              if (e.size && e.size !== f.size && spans)
+                changed.push(makeKey(folder, f.name));
+              e.fileName = f.name;
+            }
+          }
+          files.sort(
+            (a, b) => byName(a.folder, b.folder) || byName(a.name, b.name),
+          );
+          if (adopted) persist();
+          renderFileList();
+
+          let target;
+          if (prev) target = files.indexOf(prev);
+          else {
+            const folder = folderOf(incoming[0]);
+            const lastKey = (state.ui.lastByFolder || {})[folder];
+            target = files.findIndex((f) => f.key === lastKey);
+            if (target < 0) target = files.findIndex((f) => !fileDone(f.key));
+            if (target < 0) target = 0;
+          }
+          select(target);
+
+          let msg = `${incoming.length} file(s) loaded`;
+          if (resumed) msg += ` · saved work found for ${resumed}`;
+          toast(msg);
+          if (changed.length) {
+            alert(
+              "These files have a different size than when you annotated them, so the saved spans may not line up:\n\n" +
+                changed.join("\n"),
+            );
+          }
+        }
+
+        // A config or task file (JSON with "tasks", or annotation-config.csv) at the top of an opened folder is
+        // loaded automatically; rows it carries (e.g. draft transcriptions) only fill files that have no work yet.
+        async function onPicked(list) {
+          const arr = [...list];
+          let bundle = null,
+            bundleName = "";
+          for (const f of arr) {
+            if ((f.webkitRelativePath || f.name).split("/").length > 2)
+              continue;
+            if (CONFIG_FILE_RE.test(f.name) && /\.csv$/i.test(f.name)) {
+              await importFile(f, { configOnly: true });
+              continue;
+            }
+            if (!/\.json$/i.test(f.name) || f.size > 50e6 || bundle) continue;
+            try {
+              const d = JSON.parse((await f.text()).replace(/^\uFEFF/, ""));
+              if (d && !Array.isArray(d) && Array.isArray(d.tasks)) {
+                bundle = d;
+                bundleName = f.name;
+              }
+            } catch (err) {
+              /* not a task file */
+            }
+          }
+          if (bundle && !applyConfig(bundle, bundleName)) bundle = null;
+          addFiles(arr);
+          if (bundle && Array.isArray(bundle.rows) && bundle.rows.length)
+            importRows(lowerKeys(bundle.rows), bundleName, null, {
+              fillOnly: true,
+            });
+        }
+
+        const reviewedFor = (key, t) =>
+          !!(peek(key, t.type) && peek(key, t.type).reviewed);
+        const fileDone = (key) =>
+          visibleTasks().length > 0 &&
+          visibleTasks().every((t) => reviewedFor(key, t));
+
+        function renderFileList() {
+          const ul = $("fileList");
+          ul.innerHTML = "";
+          const shown = visibleTasks();
+          files.forEach((f, i) => {
+            const e = ann[f.key];
+            const done = shown.filter((t) => reviewedFor(f.key, t)).length;
+            const spans = shown
+              .filter((t) => t.kind === "regions")
+              .reduce(
+                (s, t) =>
+                  s +
+                  (peek(f.key, t.type) ? peek(f.key, t.type).items.length : 0),
+                0,
+              );
+            const texts = shown.filter(
+              (t) =>
+                t.kind === "text" &&
+                nonEmpty(peek(f.key, t.type) && peek(f.key, t.type).text),
+            ).length;
+            const li = h(
+              "li",
+              {
+                class: i === cur ? "active" : null,
+                title: f.name,
+                onclick: () => select(i),
+              },
+              h("span", { class: "name" }, f.name),
+              e && e.position > 0 && done < shown.length
+                ? h(
+                    "span",
+                    { class: "pos", title: "Where you stopped" },
+                    fmt(e.position).slice(0, 5),
+                  )
+                : null,
+              spans
+                ? h("span", { class: "badge", title: "Marked spans" }, spans)
+                : null,
+              texts
+                ? h("span", { class: "badge txt", title: "Has text" }, "✎")
+                : null,
+              shown.length && done === shown.length
+                ? h("span", { class: "done", title: "Reviewed" }, "✓")
+                : done
+                  ? h(
+                      "span",
+                      {
+                        class: "part",
+                        title: "Reviewed for some annotation types",
+                      },
+                      `${done}/${shown.length}`,
+                    )
+                  : null,
+            );
+            ul.appendChild(li);
+          });
+          const folders = loadedFolders()
+            .map((x) => x || "(single files)")
+            .join(", ");
+          $("summary").textContent = files.length
+            ? `${folders}: ${files.length} files · ` +
+              (shown
+                .map(
+                  (t) =>
+                    `${t.label} ${files.filter((f) => reviewedFor(f.key, t)).length} reviewed`,
+                )
+                .join(" · ") || "no annotation types")
+            : "No files loaded";
+          renderTabs();
+        }
+
+        function renderTabs() {
+          const box = $("tabs");
+          box.innerHTML = "";
+          const list = allowedTasks();
+          if (list.length > 1) {
+            box.append(
+              h(
+                "button",
+                {
+                  type: "button",
+                  class: view === ALL ? "on" : null,
+                  "data-tip": "Show every annotation type at once (key 0)",
+                  onclick: () => setView(ALL),
+                },
+                "All",
+              ),
+            );
+          }
+          list.forEach((t, i) =>
+            box.append(
+              h(
+                "button",
+                {
+                  type: "button",
+                  class: view === t.type ? "on" : null,
+                  "data-tip": [
+                    t.description,
+                    `${t.kind === "regions" ? "Time spans" : "Text and tags"} · key ${i + 1}`,
+                  ]
+                    .filter(Boolean)
+                    .join("\n"),
+                  onclick: () => setView(t.type),
+                },
+                t.label,
+              ),
+            ),
+          );
+          box.hidden = list.length <= 1; // one annotation type: nothing to switch
+          renderCardCounts();
+          if (lockTypes)
+            box.append(
+              h(
+                "span",
+                { class: "hint" },
+                "Limited by the page address (?annotation_type=…)",
+              ),
+            );
+          else if (config.show && config.show.length < config.tasks.length)
+            box.append(
+              h(
+                "span",
+                {
+                  class: "hint",
+                  "data-tip":
+                    "The config's annotation_type setting hides the other annotation types",
+                },
+                "Limited by the config",
+              ),
+            );
+        }
+
+        // Progress next to each card's Reviewed tick: "Reviewed 12/123" = files reviewed / files open.
+        function renderCardCounts() {
+          document
+            .querySelectorAll("#taskCards [data-type]")
+            .forEach((card) => {
+              const t = taskByType(card.dataset.type),
+                el = card.querySelector(".task-hdr .cnt"); // "Reviewed 5/123"
+              if (!t || !el) return;
+              const done = files.filter((f) => reviewedFor(f.key, t)).length;
+              el.textContent = files.length ? `${done}/${files.length}` : "";
+              el.title = `${done} of ${files.length} open file(s) reviewed for ${t.label}`;
+            });
+        }
+
+        function fixView() {
+          const list = allowedTasks();
+          if (list.length === 1) view = list[0].type;
+          else if (view !== ALL && !list.some((t) => t.type === view))
+            view = ALL;
+        }
+        function setView(v) {
+          closePicker();
+          view = v;
+          fixView();
+          persist();
+          renderFileList();
+          renderWorkspace();
+          renderAll();
+        }
+
+        async function select(i) {
+          if (i < 0 || i >= files.length) return;
+          closePicker();
+          if (curFile()) persist();
+          audio.pause();
+          stopAt = null;
+          cur = i;
+          const f = files[i];
+          const e = ann[f.key];
+          markIn = e && e.markIn != null ? e.markIn : null;
+          markOut = e && e.markOut != null ? e.markOut : null;
+          pendingRestore = e && e.position > 0 ? e.position : null;
+          audio.src = f.url;
+          audio.playbackRate = parseFloat($("speed").value);
+          $("emptyState").hidden = true;
+          $("workspace").hidden = false;
+          $("curName").textContent = f.name;
+          wrap.scrollLeft = 0;
+          state.ui.lastId = f.key;
+          persist();
+          renderFileList();
+          renderWorkspace();
+          renderAll();
+          await ensurePeaks(f);
+          if (cur === i) {
+            drawWave();
+            renderAll();
+            scrollTo(audio.currentTime);
+          }
+        }
+
+        async function ensurePeaks(f) {
+          if (f.peaks || f.decodeError) return;
+          try {
+            audioCtx =
+              audioCtx ||
+              new (window.AudioContext || window.webkitAudioContext)();
+            const buf = await audioCtx.decodeAudioData(
+              await f.file.arrayBuffer(),
+            );
+            const sr = buf.sampleRate,
+              bucket = Math.max(1, Math.floor(sr / PEAKS_PER_SEC));
+            const n = Math.ceil(buf.length / bucket);
+            const peaks = new Float32Array(n);
+            for (let c = 0; c < buf.numberOfChannels; c++) {
+              const d = buf.getChannelData(c);
+              for (let b = 0; b < n; b++) {
+                let m = peaks[b];
+                const end = Math.min(d.length, (b + 1) * bucket);
+                for (let k = b * bucket; k < end; k++) {
+                  const v = d[k] < 0 ? -d[k] : d[k];
+                  if (v > m) m = v;
+                }
+                peaks[b] = m;
+              }
+            }
+            f.peaks = peaks;
+            f.duration = buf.duration;
+            const e = entryFor(f);
+            e.duration = r3(buf.duration);
+            e.size = f.file.size;
+          } catch (err) {
+            f.decodeError = true;
+            toast(
+              "Couldn't draw the waveform for this file; playback still works",
+            );
+          }
+        }
+
+        // ---------------------------------------------------------------- waveform
+        function drawWave() {
+          const f = curFile();
+          const dur = duration();
+          if (!f || !dur) return;
+          const width = Math.max(
+            wrap.clientWidth - 2,
+            Math.min(Math.round(dur * parseFloat($("zoom").value)), MAX_CANVAS),
+          );
+          scale = width / dur;
+          const dpr =
+            width * (window.devicePixelRatio || 1) <= 32000
+              ? window.devicePixelRatio || 1
+              : 1;
+          const hgt = 150;
+          canvas.width = Math.round(width * dpr);
+          canvas.height = hgt * dpr;
+          canvas.style.width = width + "px";
+          inner.style.width = width + "px";
+          const ctx = canvas.getContext("2d");
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, width, hgt);
+          const css = getComputedStyle(document.documentElement);
+          const waveColor = css.getPropertyValue("--wave").trim();
+          const muted = css.getPropertyValue("--muted").trim();
+          const border = css.getPropertyValue("--border").trim();
+
+          const steps = [0.5, 1, 2, 5, 10, 15, 30, 60, 120];
+          const step = steps.find((s) => s * scale >= 70) || 300;
+          ctx.fillStyle = muted;
+          ctx.strokeStyle = border;
+          ctx.font = "11px system-ui, sans-serif";
+          ctx.textBaseline = "top";
+          for (let t = 0; t <= dur; t += step) {
+            const x = Math.round(t * scale) + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, hgt);
+            ctx.stroke();
+            ctx.fillText(fmt(t).slice(0, step < 1 ? 7 : 5), x + 3, 3);
+          }
+
+          const top = 18,
+            mid = top + (hgt - top) / 2,
+            amp = (hgt - top) / 2 - 4;
+          ctx.fillStyle = waveColor;
+          if (f.peaks) {
+            let maxPeak = 0;
+            for (const p of f.peaks) if (p > maxPeak) maxPeak = p;
+            const norm = maxPeak > 0 ? 1 / maxPeak : 1;
+            for (let x = 0; x < width; x++) {
+              const a = Math.floor((x / scale) * PEAKS_PER_SEC),
+                b = Math.max(
+                  a + 1,
+                  Math.ceil(((x + 1) / scale) * PEAKS_PER_SEC),
+                );
+              let m = 0;
+              for (let k = a; k < b && k < f.peaks.length; k++)
+                if (f.peaks[k] > m) m = f.peaks[k];
+              const y = Math.max(1, m * norm * amp);
+              ctx.fillRect(x, mid - y, 1, y * 2);
+            }
+          } else {
+            ctx.fillRect(0, mid, width, 1);
+          }
+        }
+
+        function scrollTo(t) {
+          const x = t * scale;
+          if (
+            x < wrap.scrollLeft ||
+            x > wrap.scrollLeft + wrap.clientWidth - 40
+          )
+            wrap.scrollLeft = Math.max(0, x - 60);
+        }
+
+        // Spans of the region tasks shown now: [{task, item, index}]
+        function visibleSpans() {
+          const f = curFile();
+          if (!f) return [];
+          const out = [];
+          for (const t of visibleRegionTasks()) {
+            const d = peek(f.key, t.type);
+            if (d)
+              d.items.forEach((it, i) =>
+                out.push({ task: t, item: it, index: i }),
+              );
+          }
+          return out;
+        }
+
+        function renderClipsLayer() {
+          const layer = $("clipsLayer");
+          layer.innerHTML = "";
+          const several = visibleRegionTasks().length > 1;
+          for (const { task, item, index } of visibleSpans()) {
+            const d = h(
+              "div",
+              { class: "clip" },
+              h(
+                "span",
+                null,
+                (several ? task.label.slice(0, 1) : "") + (index + 1),
+              ),
+            );
+            d.style.left = item.start * scale + "px";
+            d.style.width = Math.max(2, (item.end - item.start) * scale) + "px";
+            layer.appendChild(d);
+          }
+          const sel = $("sel");
+          if (markIn != null && markOut != null) {
+            const a = Math.min(markIn, markOut),
+              b = Math.max(markIn, markOut);
+            sel.style.display = "block";
+            sel.style.left = a * scale + "px";
+            sel.style.width = Math.max(2, (b - a) * scale) + "px";
+          } else if (markIn != null) {
+            sel.style.display = "block";
+            sel.style.left = markIn * scale + "px";
+            sel.style.width = "0px";
+          } else sel.style.display = "none";
+        }
+
+        function renderMeta() {
+          const f = curFile();
+          if (!f) return;
+          const parts = visibleTasks().map((t) => {
+            const d = peek(f.key, t.type);
+            if (t.kind === "regions") {
+              const items = d ? d.items : [];
+              return `${t.label}: ${items.length} span(s), ${items.reduce((s, r) => s + (r.end - r.start), 0).toFixed(2)} s`;
+            }
+            const words =
+              d && d.text.trim() ? d.text.trim().split(/\s+/).length : 0;
+            return `${t.label}: ${words} word(s)`;
+          });
+          $("curMeta").textContent = [
+            f.folder ? "Folder " + f.folder : "",
+            "ID " + f.id,
+            fmt(duration()),
+            ...parts,
+          ]
+            .filter(Boolean)
+            .join(" · ");
+        }
+
+        function renderMarks() {
+          const regions = visibleRegionTasks().length > 0;
+          $("marksRow").hidden = !regions;
+          $("previewMuteWrap").hidden = !regions;
+          $("inVal").textContent = fmt(markIn);
+          $("outVal").textContent = fmt(markOut);
+          const ok =
+            markIn != null &&
+            markOut != null &&
+            Math.abs(markOut - markIn) >= 0.05;
+          document
+            .querySelectorAll(".addClipBtn")
+            .forEach((b) => (b.disabled = !ok));
+        }
+
+        function renderAll() {
+          renderClipsLayer();
+          renderMarks();
+          renderMeta();
+        }
+
+        // ---------------------------------------------------------------- task cards
+        const cardOf = (t) =>
+          document.querySelector(
+            `#taskCards [data-type="${CSS.escape(t.type)}"]`,
+          );
+
+        function renderWorkspace() {
+          const box = $("taskCards");
+          box.innerHTML = "";
+          const f = curFile();
+          if (!f) return;
+          for (const t of visibleTasks()) box.append(buildTaskCard(t));
+          renderCardCounts();
+          if (!allowedTasks().length)
+            box.append(
+              h(
+                "div",
+                { class: "card muted" },
+                "The config has no annotation types, only common fields.",
+              ),
+            );
+          renderCommon();
+        }
+
+        function buildTaskCard(t) {
+          const card = h("section", {
+            class: "card task",
+            "data-type": t.type,
+          });
+          const rev = h("input", { type: "checkbox", class: "revBox" });
+          rev.onchange = () => setReviewed(t, rev.checked, rev);
+          card.append(
+            h(
+              "div",
+              { class: "task-hdr" },
+              h("h3", { "data-tip": t.description || null }, t.label),
+              h(
+                "span",
+                { class: "muted kind" },
+                t.kind === "regions" ? "time spans" : "text + tags",
+              ),
+              h("span", { class: "spacer" }),
+              h(
+                "label",
+                {
+                  "data-tip": `Tick when this file has been listened to in full and the ${t.label} annotation is complete`,
+                },
+                rev,
+                " ",
+                h("b", null, "Reviewed"),
+                h("span", { class: "cnt" }),
+              ),
+            ),
+          );
+          if (t.kind === "regions") {
+            card.append(
+              h("div", { class: "newclip" }),
+              h(
+                "div",
+                { class: "table-wrap" },
+                h("table", null, h("thead"), h("tbody")),
+              ),
+              h(
+                "p",
+                { class: "muted noitems" },
+                "Nothing marked in this file yet.",
+              ),
+            );
+          } else {
+            const f = curFile(),
+              e = entryFor(f),
+              d = taskData(e, t.type);
+            const ta = h("textarea", {
+              class: "transcript",
+              lang: "ti",
+              dir: "auto",
+              spellcheck: "false",
+              placeholder: `Type the ${t.label.toLowerCase()} here… (${ppKey().label} = play / pause)`,
+            });
+            ta.value = d.text;
+            const meta = h("div", { class: "text-meta" });
+            const paintMeta = () => {
+              const s = ta.value.trim();
+              meta.textContent = `${s ? s.split(/\s+/).length : 0} words · ${ta.value.length} characters`;
+            };
+            ta.oninput = () => {
+              d.text = ta.value;
+              touchTask(e, d);
+              persistSoon();
+              paintMeta();
+              renderMeta();
+              if (!renderFileList.t)
+                renderFileList.t = setTimeout(() => {
+                  renderFileList.t = null;
+                  renderFileList();
+                }, 600);
+            };
+            ta.onblur = () => persist();
+            paintMeta();
+            card.append(ta, meta);
+          }
+          card.append(h("div", { class: "fields" }));
+          fillCard(t, card);
+          return card;
+        }
+
+        function fillCard(t, card) {
+          if (t.kind === "regions") {
+            renderNewClip(t, card);
+            renderItems(t, card);
+          }
+          renderFileFields(t, card);
+          refreshHeader(t, card);
+          renderMarks();
+        }
+
+        function refreshHeader(t, card) {
+          card = card || cardOf(t);
+          if (!card) return;
+          const f = curFile();
+          if (!f) return;
+          card.querySelector(".revBox").checked = reviewedFor(f.key, t);
+        }
+
+        function itemDefault(t, fl) {
+          const saved = ((state.ui.itemDefaults || {})[t.type] || {})[fl.id];
+          if (saved !== undefined) return saved;
+          if (fl.default !== undefined) return fl.default;
+          if (fl.multiple) return [];
+          return fl.required && fl.options.length ? fl.options[0].value : "";
+        }
+
+        function renderNewClip(t, card) {
+          const box = card.querySelector(".newclip");
+          box.innerHTML = "";
+          const itemFields = t.fields.filter((fl) => fl.scope === "item");
+          box.append(h("span", { class: "muted" }, "New span:"));
+          for (const fl of itemFields) {
+            box.append(
+              fieldLabel(fl),
+              pickerField(
+                fl,
+                () => itemDefault(t, fl),
+                (v) => {
+                  state.ui.itemDefaults[t.type] =
+                    state.ui.itemDefaults[t.type] || {};
+                  state.ui.itemDefaults[t.type][fl.id] = v;
+                  persist();
+                },
+              ),
+            );
+          }
+          box.append(
+            h(
+              "button",
+              {
+                type: "button",
+                class: "primary addClipBtn",
+                title: "Enter",
+                onclick: () => addClip(t),
+              },
+              `Add to ${t.label} (Enter)`,
+            ),
+          );
+        }
+
+        function renderItems(t, card) {
+          card = card || cardOf(t);
+          if (!card) return;
+          const f = curFile();
+          const e = entryFor(f);
+          const d = taskData(e, t.type);
+          const itemFields = t.fields.filter((fl) => fl.scope === "item");
+          const thead = card.querySelector("thead"),
+            tbody = card.querySelector("tbody");
+          thead.innerHTML = "";
+          tbody.innerHTML = "";
+          thead.append(
+            h(
+              "tr",
+              null,
+              h("th", null, "#"),
+              h("th", null, "Start (s)"),
+              h("th", null, "End (s)"),
+              h("th", null, "Length"),
+              itemFields.map((fl) =>
+                h(
+                  "th",
+                  { "data-tip": fieldTip(fl) },
+                  fl.label + (fl.required ? " *" : ""),
+                ),
+              ),
+              h("th", null, "Note"),
+              h("th"),
+            ),
+          );
+          card.querySelector(".noitems").hidden = d.items.length > 0;
+          card.querySelector(".table-wrap").hidden = d.items.length === 0;
+          d.items.forEach((it, i) => {
+            const num = (k) => {
+              const inp = h("input", {
+                type: "number",
+                step: "0.01",
+                min: "0",
+              });
+              inp.value = it[k].toFixed(3);
+              inp.onchange = () => updateItem(t, it.id, k, inp.value);
+              return inp;
+            };
+            const note = h("input", {
+              type: "text",
+              placeholder: "optional note",
+            });
+            note.value = it.note || "";
+            note.oninput = () => {
+              it.note = note.value;
+              touchTask(e, d);
+              persistSoon();
+            };
+            const act = (label, title, fn, cls) =>
+              h(
+                "button",
+                { type: "button", title, class: cls || null, onclick: fn },
+                label,
+              );
+            tbody.append(
+              h(
+                "tr",
+                {
+                  class:
+                    i > 0 && it.start < d.items[i - 1].end ? "overlap" : null,
+                },
+                h("td", null, i + 1),
+                h("td", null, num("start")),
+                h("td", null, num("end")),
+                h(
+                  "td",
+                  { class: "muted" },
+                  `${(it.end - it.start).toFixed(2)} s`,
+                ),
+                itemFields.map((fl) =>
+                  h(
+                    "td",
+                    null,
+                    pickerField(
+                      fl,
+                      () => it.values[fl.id],
+                      (v) => {
+                        it.values[fl.id] = v;
+                        touchTask(e, d);
+                        persist();
+                        refreshHeader(t, card);
+                      },
+                    ),
+                  ),
+                ),
+                h("td", null, note),
+                h(
+                  "td",
+                  null,
+                  h(
+                    "div",
+                    { class: "acts" },
+                    act("▶ Play", "Play this span", () =>
+                      playRange(it.start, it.end),
+                    ),
+                    act(
+                      "Start=now",
+                      "Set start to the current playback time",
+                      () => updateItem(t, it.id, "start", audio.currentTime),
+                    ),
+                    act("End=now", "Set end to the current playback time", () =>
+                      updateItem(t, it.id, "end", audio.currentTime),
+                    ),
+                    act(
+                      "Delete",
+                      "Delete this span",
+                      () => deleteItem(t, it.id),
+                      "danger",
+                    ),
+                  ),
+                ),
+              ),
+            );
+          });
+        }
+
+        function renderFileFields(t, card) {
+          const box = card.querySelector(".fields");
+          box.innerHTML = "";
+          const f = curFile();
+          const e = entryFor(f);
+          const d = taskData(e, t.type);
+          const fileFields = t.fields.filter((fl) => fl.scope === "file");
+          for (const fl of fileFields) {
+            box.append(
+              chipField(
+                fl,
+                () => fieldValue(fl, d.values),
+                (v, typing) => {
+                  d.values[fl.id] = v;
+                  touchTask(e, d);
+                  if (typing) persistSoon();
+                  else {
+                    persist();
+                    renderFileFields(t, card);
+                  }
+                  refreshHeader(t, card);
+                },
+              ),
+            );
+          }
+          if (!fileFields.length && t.kind === "text") {
+            box.append(
+              h(
+                "span",
+                { class: "hint" },
+                "No tags for this annotation type. Add them in a config file (Import ▾ → Config file).",
+              ),
+            );
+          }
+        }
+
+        function renderCommon() {
+          const box = $("commonFields");
+          box.innerHTML = "";
+          const f = curFile();
+          if (!f) return;
+          const e = entryFor(f),
+            d = taskData(e, COMMON);
+          $("commonHdr").hidden = !config.common.length;
+          for (const fl of config.common) {
+            box.append(
+              chipField(
+                fl,
+                () => fieldValue(fl, d.values),
+                (v, typing) => {
+                  d.values[fl.id] = v;
+                  touchTask(e, d);
+                  if (typing) persistSoon();
+                  else {
+                    persist();
+                    renderCommon();
+                  }
+                  visibleTasks().forEach((t) => refreshHeader(t));
+                },
+              ),
+            );
+          }
+          $("navInfo").textContent = files.length
+            ? `File ${cur + 1} of ${files.length}`
+            : "";
+        }
+
+        function missingFor(f, t) {
+          const e = ann[f.key];
+          const d = e && e.tasks[t.type];
+          const cv = (e && e.tasks[COMMON] && e.tasks[COMMON].values) || {};
+          const out = [];
+          for (const fl of config.common)
+            if (fl.required && !nonEmpty(fieldValue(fl, cv)))
+              out.push(fl.label);
+          for (const fl of t.fields) {
+            if (!fl.required) continue;
+            if (fl.scope === "file") {
+              if (!nonEmpty(fieldValue(fl, d && d.values))) out.push(fl.label);
+            } else
+              (d ? d.items : []).forEach((it, i) => {
+                if (!nonEmpty(it.values[fl.id]))
+                  out.push(`span ${i + 1} ${fl.label}`);
+              });
+          }
+          return out;
+        }
+
+        function setReviewed(t, on, box) {
+          const f = curFile();
+          if (!f) return;
+          const e = entryFor(f),
+            d = taskData(e, t.type);
+          if (on) {
+            const miss = missingFor(f, t);
+            if (miss.length) {
+              box.checked = false;
+              alert(
+                `Fill in the required fields before marking ${t.label} as reviewed:\n\n• ` +
+                  miss.join("\n• "),
+              );
+              return;
+            }
+            if (
+              t.kind === "text" &&
+              !d.text.trim() &&
+              !confirm(
+                `The ${t.label} text is empty. Mark it as reviewed anyway (e.g. there is no speech)?`,
+              )
+            ) {
+              box.checked = false;
+              return;
+            }
+          }
+          d.reviewed = on;
+          touchTask(e, d);
+          persist();
+          renderFileList();
+          refreshHeader(t);
+          renderCardCounts();
+        }
+
+        // ---------------------------------------------------------------- spans
+        function setMarks(a, b) {
+          markIn = a;
+          markOut = b;
+          persist();
+          renderAll();
+        }
+        const sortItems = (list) =>
+          list.sort((a, b) => a.start - b.start || a.end - b.end);
+
+        function addClip(t) {
+          t = t || visibleRegionTasks()[0];
+          const f = curFile();
+          if (!t || !f || markIn == null || markOut == null) return;
+          let a = Math.min(markIn, markOut),
+            b = Math.max(markIn, markOut);
+          const dur = duration();
+          a = Math.max(0, a);
+          b = Math.min(dur || b, b);
+          if (b - a < 0.05) {
+            toast("Span is too short");
+            return;
+          }
+          const e = entryFor(f),
+            d = taskData(e, t.type);
+          const values = {};
+          for (const fl of t.fields.filter((x) => x.scope === "item")) {
+            const v = itemDefault(t, fl);
+            values[fl.id] = Array.isArray(v) ? v.slice() : v;
+          }
+          d.items.push({
+            id: uid(),
+            start: r3(a),
+            end: r3(b),
+            values,
+            note: "",
+            created: new Date().toISOString(),
+          });
+          sortItems(d.items);
+          touchTask(e, d);
+          markIn = markOut = null;
+          persist();
+          renderItems(t);
+          refreshHeader(t);
+          renderAll();
+          renderFileList();
+          toast(`${t.label}: span added ${fmt(a)} → ${fmt(b)}`);
+        }
+
+        function updateItem(t, id, key, value) {
+          const f = curFile();
+          const e = entryFor(f);
+          const d = taskData(e, t.type);
+          const it = d.items.find((x) => x.id === id);
+          if (!it) return;
+          let v = parseFloat(value);
+          if (!isFinite(v)) {
+            renderItems(t);
+            return;
+          }
+          it[key] = r3(Math.max(0, Math.min(duration() || v, v)));
+          if (it.end < it.start) [it.start, it.end] = [it.end, it.start];
+          sortItems(d.items);
+          touchTask(e, d);
+          persist();
+          renderItems(t);
+          renderAll();
+        }
+
+        function deleteItem(t, id) {
+          const f = curFile();
+          const e = entryFor(f);
+          const d = taskData(e, t.type);
+          d.items = d.items.filter((x) => x.id !== id);
+          touchTask(e, d);
+          persist();
+          renderItems(t);
+          refreshHeader(t);
+          renderAll();
+          renderFileList();
+        }
+
+        // ---------------------------------------------------------------- playback
+        function togglePlay() {
+          if (!curFile()) return;
+          if (audio.paused) {
+            stopAt = null;
+            audio.play();
+          } else audio.pause();
+        }
+        function seek(t) {
+          const d = duration();
+          audio.currentTime = Math.max(0, Math.min(d || 0, t));
+          persist();
+        }
+        function playRange(a, b) {
+          audio.currentTime = Math.max(0, a - 0.3);
+          stopAt = b + 0.3;
+          audio.play();
+        }
+        // Play/pause key: works everywhere, also inside text boxes. Chosen next to the Play button and remembered.
+        const PP_KEYS = {
+          "ctrl+space": {
+            label: "Ctrl+Space",
+            test: (e) =>
+              (e.ctrlKey || e.metaKey) &&
+              !e.altKey &&
+              !e.shiftKey &&
+              (e.code === "Space" || e.key === " "),
+          },
+          "ctrl+enter": {
+            label: "Ctrl+Enter",
+            test: (e) =>
+              (e.ctrlKey || e.metaKey) &&
+              !e.altKey &&
+              !e.shiftKey &&
+              e.key === "Enter",
+          },
+          "alt+p": {
+            label: "Alt+P",
+            test: (e) =>
+              e.altKey && !e.ctrlKey && !e.metaKey && e.code === "KeyP",
+          },
+          escape: {
+            label: "Esc",
+            test: (e) =>
+              e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey,
+          },
+        };
+        const ppKey = () => PP_KEYS[state.ui.ppKey] || PP_KEYS["ctrl+space"];
+        function paintPpKey() {
+          const k = ppKey();
+          $("ppKeyShown").textContent = k.label;
+          $("ppKeyHelp").textContent = k.label;
+          $("playBtn").title =
+            `Play / pause (${k.label} anywhere, Space outside text boxes)`;
+          $("playBtn").textContent = audio.paused ? "Play" : "Pause";
+          document.querySelectorAll("textarea.transcript").forEach((ta) => {
+            ta.placeholder = ta.placeholder.replace(
+              /\([^()]*= play \/ pause\)/,
+              `(${k.label} = play / pause)`,
+            );
+          });
+        }
+        $("ppKey").innerHTML = "";
+        for (const [v, k] of Object.entries(PP_KEYS))
+          $("ppKey").append(h("option", { value: v }, k.label));
+        $("ppKey").value = PP_KEYS[state.ui.ppKey]
+          ? state.ui.ppKey
+          : "ctrl+space";
+        $("ppKey").onchange = (e) => {
+          state.ui.ppKey = e.target.value;
+          persist();
+          paintPpKey();
+          toast(`Play / pause key: ${ppKey().label}`);
+        };
+        document.addEventListener(
+          "keydown",
+          (e) => {
+            if (!ppKey().test(e) || !curFile()) return;
+            e.preventDefault();
+            e.stopPropagation();
+            togglePlay();
+          },
+          true,
+        ); // capture: runs before text boxes, menus and lists see the key
+        audio.onplay = () => paintPpKey();
+        audio.onpause = () => {
+          paintPpKey();
+          persist();
+          renderFileList();
+        };
+        audio.onloadedmetadata = () => {
+          const f = curFile();
+          if (f && !f.duration) f.duration = audio.duration;
+          if (pendingRestore != null) {
+            audio.currentTime = Math.min(
+              pendingRestore,
+              audio.duration || pendingRestore,
+            );
+            toast(`Resumed at ${fmt(pendingRestore)}`);
+            pendingRestore = null;
+          }
+          if (f && !f.peaks) drawWave();
+          renderAll();
+          scrollTo(audio.currentTime);
+        };
+
+        const inSpan = (t) =>
+          visibleSpans().some(({ item }) => t >= item.start && t < item.end);
+
+        function tick() {
+          const t = audio.currentTime || 0;
+          $("timeDisp").textContent = `${fmt(t)} / ${fmt(duration())}`;
+          $("playhead").style.left = t * scale + "px";
+          if (!audio.paused) {
+            scrollTo(t);
+            if (stopAt != null && t >= stopAt) {
+              audio.pause();
+              stopAt = null;
+            }
+            const now = Date.now();
+            if (now - lastPosSave > POSITION_SAVE_MS) {
+              lastPosSave = now;
+              persist();
+            }
+          }
+          audio.muted =
+            $("previewMute").checked &&
+            !$("previewMuteWrap").hidden &&
+            inSpan(t);
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+
+        // ---------------------------------------------------------------- waveform mouse
+        let drag = null;
+        inner.addEventListener("pointerdown", (e) => {
+          if (!curFile()) return;
+          const x = e.clientX - inner.getBoundingClientRect().left;
+          drag = { x0: x, t0: x / scale, moved: false };
+          inner.setPointerCapture(e.pointerId);
+        });
+        // Hover: exact time under the pointer as hh:mm:ss.mmm (plus the span it falls in, if any).
+        const hms = (t) => {
+          const ms = Math.round(Math.max(0, t) * 1000);
+          const hh = Math.floor(ms / 3600000),
+            mm = Math.floor(ms / 60000) % 60,
+            ss = Math.floor(ms / 1000) % 60;
+          return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}.${String(ms % 1000).padStart(3, "0")}`;
+        };
+        function showHover(x) {
+          const dur = duration();
+          if (!curFile() || !dur) return hideHover();
+          const t = Math.max(0, Math.min(dur, x / scale));
+          const line = $("hoverLine"),
+            lab = $("hoverLabel");
+          line.style.display = lab.style.display = "block";
+          line.style.left = t * scale + "px";
+          const hit = visibleSpans().find(
+            ({ item }) => t >= item.start && t < item.end,
+          );
+          lab.textContent =
+            hms(t) +
+            (hit
+              ? `  · ${hit.task.label} #${hit.index + 1} (${hms(hit.item.start)} → ${hms(hit.item.end)})`
+              : "");
+          const w = lab.offsetWidth;
+          lab.style.left =
+            (t * scale + 8 + w > inner.offsetWidth
+              ? t * scale - w - 8
+              : t * scale + 8) + "px";
+        }
+        function hideHover() {
+          $("hoverLine").style.display = $("hoverLabel").style.display = "none";
+        }
+        inner.addEventListener("pointerleave", hideHover);
+        inner.addEventListener("pointermove", (e) => {
+          const x = e.clientX - inner.getBoundingClientRect().left;
+          showHover(x);
+          if (!drag) return;
+          if (Math.abs(x - drag.x0) > 4 && visibleRegionTasks().length) {
+            drag.moved = true;
+            markIn = Math.max(0, Math.min(drag.t0, x / scale));
+            markOut = Math.min(duration(), Math.max(drag.t0, x / scale));
+            renderClipsLayer();
+            $("inVal").textContent = fmt(markIn);
+            $("outVal").textContent = fmt(markOut);
+          }
+        });
+        inner.addEventListener("pointerup", () => {
+          if (!drag) return;
+          if (!drag.moved) seek(drag.t0);
+          drag = null;
+          persist();
+          renderAll();
+        });
+
+        // ---------------------------------------------------------------- CSV / JSON files
+        function csvCell(v) {
+          const s = v == null ? "" : String(v);
+          return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        }
+        const toCsv = (header, rows) =>
+          [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") +
+          "\r\n";
+        function parseCsv(text) {
+          text = text.replace(/^﻿/, "");
+          const firstLine = text.split(/\r?\n/, 1)[0];
+          const sep =
+            !firstLine.includes(",") && firstLine.includes(";") ? ";" : ","; // Excel in some regions uses ';'
+          const rows = [];
+          let row = [],
+            cell = "",
+            q = false;
+          for (let i = 0; i < text.length; i++) {
+            const c = text[i];
+            if (q) {
+              if (c === '"') {
+                if (text[i + 1] === '"') {
+                  cell += '"';
+                  i++;
+                } else q = false;
+              } else cell += c;
+            } else if (c === '"') q = true;
+            else if (c === sep) {
+              row.push(cell);
+              cell = "";
+            } else if (c === "\n" || c === "\r") {
+              if (c === "\r" && text[i + 1] === "\n") i++;
+              row.push(cell);
+              rows.push(row);
+              row = [];
+              cell = "";
+            } else cell += c;
+          }
+          if (cell !== "" || row.length) {
+            row.push(cell);
+            rows.push(row);
+          }
+          return rows.filter((r) => r.some((x) => x.trim() !== ""));
+        }
+        function csvObjects(text) {
+          const rows = parseCsv(text);
+          if (!rows.length) return { header: [], objs: [] };
+          const header = rows[0].map((x) => x.trim().toLowerCase());
+          return {
+            header,
+            objs: rows
+              .slice(1)
+              .map((r) =>
+                Object.fromEntries(header.map((k, i) => [k, r[i] ?? ""])),
+              ),
+          };
+        }
+
+        async function saveText(name, text, kind) {
+          const isJson = kind === "json";
+          const data = isJson ? text : "﻿" + text; // BOM so Excel reads Ge'ez/UTF-8 correctly
+          const mime = isJson ? "application/json" : "text/csv";
+          if (window.showSaveFilePicker) {
+            try {
+              const hdl = await window.showSaveFilePicker({
+                suggestedName: name,
+                types: [
+                  {
+                    description: isJson ? "JSON" : "CSV",
+                    accept: { [mime]: [isJson ? ".json" : ".csv"] },
+                  },
+                ],
+              });
+              const w = await hdl.createWritable();
+              await w.write(data);
+              await w.close();
+              toast(`Saved ${hdl.name}`);
+              return;
+            } catch (err) {
+              if (err.name === "AbortError") return;
+            }
+          }
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(
+            new Blob([data], { type: mime + ";charset=utf-8" }),
+          );
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+          toast(`Downloaded ${name}`);
+        }
+
+        // "<folder>-annotations.csv" when exactly one folder is open.
+        function fileName(kind, ext) {
+          const open = [
+            ...new Set(loadedFolders().map(baseOf).filter(Boolean)),
+          ];
+          return open.length === 1
+            ? `${open[0]}-${kind}.${ext}`
+            : `${kind}.${ext}`;
+        }
+        function folderFromFileName(name) {
+          const m = String(name).match(
+            /^(.+?)[-_ ](annotations|redactions?|review_status)(\s*\(\d+\))?\.(csv|json)$/i,
+          );
+          return m ? m[1].trim() : "";
+        }
+
+        function exportScope() {
+          const keys = Object.keys(ann);
+          for (const f of files) if (!keys.includes(f.key)) keys.push(f.key);
+          return keys.sort(
+            (a, b) =>
+              byName(
+                (ann[a] || {}).folder || "",
+                (ann[b] || {}).folder || "",
+              ) || byName(a, b),
+          );
+        }
+        function cleanValues(v) {
+          const out = {};
+          for (const k of Object.keys(v || {}).sort())
+            if (nonEmpty(v[k])) out[k] = v[k];
+          return out;
+        }
+
+        // One record per file and annotation type, plus one per marked span. Same records for CSV and JSON.
+        function exportRecords() {
+          persist();
+          const recs = [];
+          for (const key of exportScope()) {
+            const f = files.find((x) => x.key === key);
+            const e = ann[key] || {
+              folder: f.folder,
+              audioId: f.id,
+              fileName: f.name,
+              tasks: {},
+            };
+            // Open files get a row for every shown type (so unreviewed ones are listed); other saved files only for types with work.
+            const shown = f ? allowedTasks().map((t) => t.type) : [];
+            const types = [
+              ...(hasData(e.tasks[COMMON]) || (f && config.common.length)
+                ? [COMMON]
+                : []),
+              ...shown,
+              ...Object.keys(e.tasks).filter(
+                (x) =>
+                  x !== COMMON && !shown.includes(x) && hasData(e.tasks[x]),
+              ),
+            ];
+            const dur = (f && f.duration) || e.duration;
+            for (const type of types) {
+              const d = e.tasks[type] || {
+                reviewed: false,
+                text: "",
+                values: {},
+                items: [],
+              };
+              const base = {
+                folder: e.folder || "",
+                audio_id: e.audioId || key,
+                audio_file_name: e.fileName || (f && f.name) || key,
+                annotation_type: type === COMMON ? "" : type,
+              };
+              recs.push({
+                ...base,
+                reviewed: type === COMMON ? null : !!d.reviewed,
+                item_index: null,
+                start_sec: null,
+                end_sec: null,
+                duration_sec: null,
+                text: d.text || "",
+                values: cleanValues(withDefaults(type, d.values)),
+                note: "",
+                annotated_at: d.updatedAt || "",
+                audio_duration_sec: dur ? r3(dur) : null,
+                last_position_sec: e.position != null ? r3(e.position) : null,
+              });
+              d.items.forEach((it, i) =>
+                recs.push({
+                  ...base,
+                  reviewed: !!d.reviewed,
+                  item_index: i + 1,
+                  start_sec: it.start,
+                  end_sec: it.end,
+                  duration_sec: r3(it.end - it.start),
+                  text: "",
+                  values: cleanValues(it.values),
+                  note: it.note || "",
+                  annotated_at: it.created || "",
+                  audio_duration_sec: null,
+                  last_position_sec: null,
+                }),
+              );
+            }
+          }
+          return recs;
+        }
+
+        function exportCsv() {
+          const recs = exportRecords();
+          if (!recs.length) {
+            toast("Nothing to save yet");
+            return;
+          }
+          const t3 = (v) => (v == null ? "" : Number(v).toFixed(3));
+          const rows = recs.map((r) => [
+            r.folder,
+            r.audio_id,
+            r.audio_file_name,
+            r.annotation_type,
+            r.reviewed == null ? "" : r.reviewed ? "yes" : "no",
+            r.item_index ?? "",
+            t3(r.start_sec),
+            t3(r.end_sec),
+            t3(r.duration_sec),
+            r.text,
+            Object.keys(r.values).length ? JSON.stringify(r.values) : "",
+            r.note,
+            r.annotated_at,
+            t3(r.audio_duration_sec),
+            t3(r.last_position_sec),
+          ]);
+          saveText(
+            fileName("annotations", "csv"),
+            toCsv(ANN_COLS, rows),
+            "csv",
+          );
+        }
+        function exportJson() {
+          const recs = exportRecords();
+          if (!recs.length) {
+            toast("Nothing to save yet");
+            return;
+          }
+          // Self-describing: the config that was used, plus the same rows as the CSV.
+          const doc = {
+            ...configToJson(config),
+            exported_at: new Date().toISOString(),
+            rows: recs,
+          };
+          saveText(
+            fileName("annotations", "json"),
+            JSON.stringify(doc, null, 1) + "\n",
+            "json",
+          );
+        }
+
+        // ---------------------------------------------------------------- import
+        async function importFile(file, opts = {}) {
+          let text;
+          try {
+            text = await file.text();
+          } catch (err) {
+            alert(`Couldn't read "${file.name}".`);
+            return;
+          }
+          if (
+            /\.json$/i.test(file.name) ||
+            /^\s*[[{]/.test(text.replace(/^﻿/, ""))
+          ) {
+            let data;
+            try {
+              data = JSON.parse(text.replace(/^﻿/, ""));
+            } catch (err) {
+              alert(`"${file.name}" is not valid JSON:\n${err.message}`);
+              return;
+            }
+            const isCfg =
+              data &&
+              !Array.isArray(data) &&
+              (Array.isArray(data.tasks) || Array.isArray(data.common_fields));
+            if (opts.draftOnly) {
+              alert(
+                "Draft transcriptions must be a CSV with file_name and transcription columns.",
+              );
+              return;
+            }
+            if (isCfg && !applyConfig(data, file.name)) return; // task file / config (may also carry rows)
+            if (opts.configOnly) {
+              if (!isCfg)
+                alert(`"${file.name}" is not a config file (no "tasks" list).`);
+              return;
+            }
+            const rows = Array.isArray(data)
+              ? data
+              : data && Array.isArray(data.rows)
+                ? data.rows
+                : null;
+            if (!rows) {
+              if (!isCfg)
+                alert(
+                  `"${file.name}" is neither a config (with "tasks") nor saved annotations (a list of rows).`,
+                );
+              return;
+            }
+            return importRows(lowerKeys(rows), file.name);
+          }
+          const { header, objs } = csvObjects(text);
+          if (!header.length) {
+            toast("Empty file");
+            return;
+          }
+          if (
+            header.includes("option_value") ||
+            header.includes("field_id") ||
+            header.includes("task_kind")
+          ) {
+            return applyConfig(configFromRows(objs), file.name);
+          }
+          if (opts.configOnly) {
+            alert(
+              `"${file.name}" is not a config CSV (no field_id / option_value columns).`,
+            );
+            return;
+          }
+          return importRows(objs, file.name, header, opts);
+        }
+
+        function applyConfig(raw, source) {
+          let c;
+          try {
+            c = normalizeConfig(raw);
+          } catch (err) {
+            alert(`Config "${source}" was not loaded:\n\n${err.message}`);
+            return false;
+          }
+          closePicker();
+          config = c;
+          configSource = source;
+          try {
+            localStorage.setItem(
+              CONFIG_KEY,
+              JSON.stringify({
+                config: configToJson(c),
+                source,
+                loadedAt: new Date().toISOString(),
+              }),
+            );
+          } catch (err) {
+            /* storage problems are shown by persist() */
+          }
+          fixView();
+          persist();
+          renderConfigName();
+          renderFileList();
+          renderWorkspace();
+          renderAll();
+          const nf =
+            c.tasks.reduce((s, t) => s + t.fields.length, 0) + c.common.length;
+          toast(
+            `Config loaded: ${c.tasks.length} annotation type(s), ${nf} field(s)`,
+          );
+          return true;
+        }
+
+        function renderConfigName() {
+          const el = $("cfgName");
+          const shown = configSource
+            ? config.name || configSource
+            : "Built-in defaults";
+          el.textContent = "Config: " + shown;
+          el.setAttribute(
+            "data-tip",
+            (configSource
+              ? `Loaded from ${configSource}`
+              : "No config file loaded") +
+              "\n" +
+              config.tasks
+                .map(
+                  (t) =>
+                    `• ${t.label} (${t.type}, ${t.kind}): ` +
+                    (t.fields.map((f) => f.label).join(", ") || "no fields"),
+                )
+                .join("\n") +
+              (config.common.length
+                ? "\n• Common: " + config.common.map((f) => f.label).join(", ")
+                : "") +
+              (config.show ? "\nShows only: " + config.show.join(", ") : ""),
+          );
+        }
+
+        function parseValues(v, bad) {
+          if (v && typeof v === "object" && !Array.isArray(v)) return { ...v };
+          const s = str(v).trim();
+          if (!s) return {};
+          try {
+            const o = JSON.parse(s);
+            if (o && typeof o === "object" && !Array.isArray(o)) return o;
+          } catch (err) {
+            /* fall through */
+          }
+          bad.n++;
+          return {};
+        }
+
+        const lowerKeys = (rows) =>
+          rows.map((r) =>
+            Object.fromEntries(
+              Object.entries(r || {}).map(([k, v]) => [k.toLowerCase(), v]),
+            ),
+          );
+
+        // opts.fillOnly: never replace existing work (used for task files found in an opened folder).
+        // opts.draftOnly: the file must be draft transcriptions (file_name + transcription columns).
+        function importRows(objs, name, header, opts = {}) {
+          header = header || [...new Set(objs.flatMap((o) => Object.keys(o)))];
+          const has = (c) => header.includes(c);
+          const nameCol = has("audio_file_name")
+            ? "audio_file_name"
+            : has("file_name")
+              ? "file_name"
+              : null;
+          const idCol = has("audio_id")
+            ? "audio_id"
+            : has("segment_id")
+              ? "segment_id"
+              : null;
+          if (!nameCol && !idCol) {
+            alert(
+              `"${name}" has no audio_id or audio_file_name column, so it can't be matched to the audio.\n\n` +
+                `Columns found:\n  ${header.slice(0, 14).join(", ")}\n\nIf you edited it in Excel, save it as "CSV UTF-8 (Comma delimited)".`,
+            );
+            return;
+          }
+          const open = loadedFolders();
+          const defaultFolder =
+            folderFromFileName(name) || (open.length === 1 ? open[0] : "");
+          const keyOf = (r) => {
+            const fname = nameCol ? str(r[nameCol]).trim() : "";
+            const rawId = idCol ? str(r[idCol]).trim() : "";
+            const id = fname ? audioId(fname) : rawId; // prefer the file name: Excel can turn long IDs into 9.04863E+14
+            const rowFolder = str(r.folder).trim();
+            let folder = rowFolder || defaultFolder;
+            const exactF = files.find((f) => f.key === makeKey(folder, id));
+            const match =
+              exactF ||
+              files.find((f) => f.id === id && sameFolder(f.folder, folder));
+            if (match) folder = match.folder;
+            return {
+              key: makeKey(folder, id),
+              id,
+              folder,
+              name: fname || (match && match.name) || null,
+              exact: !match || baseOf(rowFolder) === baseOf(folder),
+            };
+          };
+          const bad = { n: 0 };
+          const groups = {};
+          const group = (r, type) => {
+            const k = keyOf(r);
+            if (!k.id) return null;
+            const gk = k.key + "\u0000" + type;
+            const g = (groups[gk] = groups[gk] || {
+              ...k,
+              type,
+              file: null,
+              items: [],
+              reviewed: false,
+              any: false,
+            });
+            if (g.exact && !k.exact) return null; // rows saved under this exact folder win
+            if (k.exact && !g.exact) {
+              g.file = null;
+              g.items = [];
+              g.reviewed = false;
+              g.exact = true;
+            }
+            return g;
+          };
+          const span = (r, values) => {
+            const s = num(r.start_sec),
+              en = num(r.end_sec);
+            if (!isFinite(s) || !isFinite(en)) return null;
+            return {
+              id: uid(),
+              start: r3(Math.min(s, en)),
+              end: r3(Math.max(s, en)),
+              values,
+              note: str(r.note),
+              created: str(r.annotated_at),
+            };
+          };
+          let what;
+
+          if (opts.draftOnly && !has("transcription")) {
+            alert(
+              `"${name}" has no transcription column.\n\nColumns found:\n  ${header.slice(0, 14).join(", ")}`,
+            );
+            return;
+          }
+          if (has("annotation_type") && !opts.draftOnly) {
+            // the unified format
+            what = "annotations";
+            for (const r of objs) {
+              const type = str(r.annotation_type).trim() || COMMON;
+              const g = group(r, type);
+              if (!g) continue;
+              const values = parseValues(r.values, bad);
+              if (truthy(r.reviewed)) g.reviewed = true;
+              if (str(r.item_index).trim() === "") {
+                g.file = {
+                  text: str(r.text),
+                  values,
+                  updatedAt: str(r.annotated_at),
+                  position: num(r.last_position_sec),
+                };
+              } else {
+                const it = span(r, values);
+                if (it) g.items.push(it);
+              }
+            }
+          } else if (has("start_sec") && has("end_sec")) {
+            // old <folder>-redactions.csv
+            what = "redactions (old format)";
+            for (const r of objs) {
+              const g = group(r, "redaction");
+              if (!g) continue;
+              const it = span(r, {
+                pii_type: str(r.pii_type).trim() || "other",
+              });
+              if (it) g.items.push(it);
+              g.keepReviewed = true; // review status comes from the other file
+            }
+          } else if (has("reviewed")) {
+            // old <folder>-review_status.csv
+            what = "review status (old format)";
+            for (const r of objs) {
+              const g = group(r, "redaction");
+              if (!g) continue;
+              g.reviewed = truthy(r.reviewed);
+              g.statusOnly = true;
+              g.file = { position: num(r.last_position_sec) };
+            }
+          } else if (has("transcription")) {
+            // draft text, e.g. lesan_transcriptions.csv
+            const t =
+              allowedTasks().find((x) => x.kind === "text") ||
+              config.tasks.find((x) => x.kind === "text");
+            if (!t) {
+              alert(
+                "The current config has no text annotation type to put the transcriptions in.",
+              );
+              return;
+            }
+            what = `draft ${t.label.toLowerCase()} text`;
+            for (const r of objs) {
+              if (!str(r.transcription).trim()) continue;
+              const g = group(r, t.type);
+              if (!g) continue;
+              g.draft = str(r.transcription).trim();
+            }
+            const list = Object.values(groups).filter((g) => g.draft);
+            const conflicts = list.filter((g) => {
+              const d = peek(g.key, t.type);
+              return d && d.text.trim() && d.text.trim() !== g.draft;
+            });
+            const replace =
+              conflicts.length > 0 &&
+              confirm(
+                `${conflicts.length} file(s) already have ${t.label} text.\n\n` +
+                  `OK = replace it with the text from "${name}"\nCancel = keep the existing text (only empty files are filled)`,
+              );
+            let n = 0;
+            for (const g of list) {
+              const e = entry(g.key, g.name, g.folder, g.id),
+                d = taskData(e, t.type);
+              if (d.text.trim() && !replace) continue;
+              if (d.text.trim() === g.draft) continue;
+              d.text = g.draft;
+              touchTask(e, d);
+              n++;
+            }
+            persist();
+            renderFileList();
+            renderWorkspace();
+            renderAll();
+            toast(
+              `${n} draft text(s) imported from ${name} · not marked as reviewed`,
+            );
+            return;
+          } else {
+            alert(
+              `"${name}" is not a file this page understands.\n\nImport one of:\n` +
+                `  • <folder>-annotations.csv / .json  (saved by this page)\n` +
+                `  • <folder>-redactions.csv or <folder>-review_status.csv  (older version of this page)\n` +
+                `  • a CSV with file_name and transcription columns  (draft text, e.g. lesan_transcriptions.csv)\n` +
+                `  • a config file (JSON with "tasks", or CSV with field_id / option_value columns)\n\n` +
+                `Columns found in this file:\n  ${header.slice(0, 14).join(", ")}${header.length > 14 ? ", …" : ""}`,
+            );
+            return;
+          }
+
+          let list = Object.values(groups);
+          const clash = new Set(
+            list.filter((g) => !g.statusOnly && hasData(peek(g.key, g.type))),
+          );
+          if (
+            clash.size &&
+            (opts.fillOnly ||
+              !confirm(
+                `${clash.size} file/annotation-type pair(s) already have annotations in this browser.\n\n` +
+                  `OK = replace them with the ones in "${name}"\nCancel = keep them (only the others are imported)`,
+              ))
+          ) {
+            list = list.filter((g) => !clash.has(g));
+          }
+          if (!list.length) {
+            renderWorkspace();
+            if (!opts.fillOnly) toast("Nothing new to import");
+            return;
+          }
+          for (const g of list) {
+            const e = entry(g.key, g.name, g.folder, g.id),
+              d = taskData(e, g.type);
+            if (g.file && isFinite(g.file.position))
+              e.position = g.file.position;
+            if (g.statusOnly) {
+              d.reviewed = g.reviewed;
+              touchTask(e, d);
+              continue;
+            }
+            if (!g.keepReviewed) d.reviewed = g.reviewed;
+            if (g.file) {
+              d.text = g.file.text || "";
+              d.values = g.file.values || {};
+            } else if (!g.keepReviewed) {
+              d.text = "";
+              d.values = {};
+            }
+            d.items = sortItems(g.items);
+            touchTask(e, d);
+            if (g.file && g.file.updatedAt) d.updatedAt = g.file.updatedAt;
+          }
+          persist();
+          renderFileList();
+          renderWorkspace();
+          renderAll();
+          const keys = new Set(list.map((g) => g.key));
+          const onScreen = [...keys].filter((k) =>
+            files.some((f) => f.key === k),
+          ).length;
+          toast(
+            `Imported ${what} for ${keys.size} file(s)` +
+              (files.length
+                ? ` · ${onScreen} match the open audio`
+                : " · open the folder to see them"),
+          );
+          if (bad.n)
+            alert(
+              `${bad.n} row(s) had a "values" cell that is not valid JSON; those values were left empty.`,
+            );
+          const unknown = [
+            ...new Set(
+              list
+                .map((g) => g.type)
+                .filter((x) => x !== COMMON && !taskByType(x)),
+            ),
+          ];
+          if (unknown.length)
+            alert(
+              `These annotation types are not in the current config, so they are kept but not shown:\n  ${unknown.join(", ")}\n\nLoad a config that includes them to work on them.`,
+            );
+        }
+
+        // ---------------------------------------------------------------- wiring
+        if (state.ui.zoom) $("zoom").value = state.ui.zoom;
+        if (state.ui.speed) $("speed").value = String(state.ui.speed);
+        $("previewMute").checked = !!state.ui.previewMute;
+        paintPpKey();
+        view = state.ui.view || ALL;
+        fixView();
+
+        $("pickFiles").onchange = (e) => {
+          closeMenus();
+          onPicked(e.target.files);
+          e.target.value = "";
+        };
+        $("pickFolder").onchange = (e) => {
+          closeMenus();
+          onPicked(e.target.files);
+          e.target.value = "";
+        };
+        $("pickImport").onchange = (e) => {
+          closeMenus();
+          if (e.target.files[0]) importFile(e.target.files[0]);
+          e.target.value = "";
+        };
+        $("pickConfig").onchange = (e) => {
+          closeMenus();
+          if (e.target.files[0])
+            importFile(e.target.files[0], { configOnly: true });
+          e.target.value = "";
+        };
+        $("saveCfgJson").onclick = () => {
+          closeMenus();
+          saveText(
+            "annotation-config.json",
+            JSON.stringify(configToJson(config), null, 2) + "\n",
+            "json",
+          );
+        };
+        $("saveCfgCsv").onclick = () => {
+          closeMenus();
+          saveText(
+            "annotation-config.csv",
+            toCsv(CFG_COLS, configToCsvRows(config)),
+            "csv",
+          );
+        };
+        $("resetCfg").onclick = () => {
+          closeMenus();
+          if (
+            !confirm(
+              "Use the built-in default config? Your annotations are kept.",
+            )
+          )
+            return;
+          try {
+            localStorage.removeItem(CONFIG_KEY);
+          } catch (err) {
+            /* ignore */
+          }
+          applyConfig(DEFAULT_CONFIG, "");
+        };
+        // Header menus: one open at a time; close on outside click or after choosing.
+        const menus = [...document.querySelectorAll("details.menu")];
+        function closeMenus(except) {
+          menus.forEach((m) => {
+            if (m !== except) m.open = false;
+          });
+        }
+        menus.forEach((m) =>
+          m.addEventListener("toggle", () => {
+            if (m.open) closeMenus(m);
+          }),
+        );
+        document.addEventListener("click", (e) => {
+          if (!e.target.closest || !e.target.closest("details.menu"))
+            closeMenus();
+        });
+        $("exportCsv").onclick = () => {
+          closeMenus();
+          exportCsv();
+        };
+        $("exportJson").onclick = () => {
+          closeMenus();
+          exportJson();
+        };
+        $("pickImportJson").onchange = (e) => {
+          closeMenus();
+          if (e.target.files[0]) importFile(e.target.files[0]);
+          e.target.value = "";
+        };
+        $("pickDraft").onchange = (e) => {
+          closeMenus();
+          if (e.target.files[0])
+            importFile(e.target.files[0], { draftOnly: true });
+          e.target.value = "";
+        };
+        $("clearAll").onclick = () => {
+          if (
+            !confirm(
+              "Delete ALL annotations stored in this browser? Export the annotations first if you need them.",
+            )
+          )
+            return;
+          if (!confirm("Are you sure? This cannot be undone.")) return;
+          const ui = state.ui;
+          state = emptyState();
+          state.ui.itemDefaults = ui.itemDefaults || {};
+          ann = state.files;
+          markIn = markOut = null;
+          persist();
+          renderFileList();
+          renderWorkspace();
+          renderAll();
+        };
+        $("playBtn").onclick = togglePlay;
+        $("back5").onclick = () => seek(audio.currentTime - 5);
+        $("back1").onclick = () => seek(audio.currentTime - 1);
+        $("fwd1").onclick = () => seek(audio.currentTime + 1);
+        $("fwd5").onclick = () => seek(audio.currentTime + 5);
+        $("toStart").onclick = () => {
+          seek(0);
+          scrollTo(0);
+        };
+        $("toEnd").onclick = () => {
+          audio.pause();
+          seek(duration());
+          scrollTo(duration());
+        };
+        $("speed").onchange = (e) => {
+          audio.playbackRate = parseFloat(e.target.value);
+          persist();
+        };
+        $("zoom").oninput = () => {
+          const centerT = (wrap.scrollLeft + wrap.clientWidth / 2) / scale;
+          drawWave();
+          renderClipsLayer();
+          wrap.scrollLeft = Math.max(0, centerT * scale - wrap.clientWidth / 2);
+        };
+        $("zoom").onchange = () => persist();
+        $("markIn").onclick = () => setMarks(audio.currentTime, markOut);
+        $("markOut").onclick = () => setMarks(markIn, audio.currentTime);
+        $("clearMarks").onclick = () => setMarks(null, null);
+        $("previewMute").onchange = () => persist();
+        $("prevFile").onclick = () => select(cur - 1);
+        $("nextFile").onclick = () => select(cur + 1);
+        window.addEventListener("resize", () => {
+          if (curFile()) {
+            drawWave();
+            renderClipsLayer();
+          }
+        });
+
+        window.addEventListener("pagehide", persist);
+        window.addEventListener("beforeunload", persist);
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "hidden") persist();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (picker) return;
+          const tag = (e.target.tagName || "").toLowerCase();
+          if (
+            ["input", "select", "textarea"].includes(tag) &&
+            e.target.type !== "checkbox" &&
+            e.target.type !== "range"
+          ) {
+            if (e.key === "Escape") e.target.blur();
+            return;
+          }
+          if (!curFile() || e.ctrlKey || e.metaKey || e.altKey) return;
+          const k = e.key;
+          const regions = visibleRegionTasks().length > 0;
+          if (k === " ") {
+            e.preventDefault();
+            togglePlay();
+          } else if (k === "ArrowLeft") {
+            e.preventDefault();
+            seek(audio.currentTime - (e.shiftKey ? 5 : 1));
+          } else if (k === "ArrowRight") {
+            e.preventDefault();
+            seek(audio.currentTime + (e.shiftKey ? 5 : 1));
+          } else if (k === "Home") {
+            e.preventDefault();
+            $("toStart").click();
+          } else if (k === "End") {
+            e.preventDefault();
+            $("toEnd").click();
+          } else if (k === ",") seek(audio.currentTime - 0.1);
+          else if (k === ".") seek(audio.currentTime + 0.1);
+          else if (regions && (k === "i" || k === "I"))
+            setMarks(audio.currentTime, markOut);
+          else if (regions && (k === "o" || k === "O"))
+            setMarks(markIn, audio.currentTime);
+          else if (regions && k === "Enter") {
+            e.preventDefault();
+            addClip();
+          } else if (k === "Escape") setMarks(null, null);
+          else if (regions && (k === "m" || k === "M")) {
+            $("previewMute").checked = !$("previewMute").checked;
+            persist();
+          } else if (k === "n" || k === "N") select(cur + 1);
+          else if (k === "p" || k === "P") select(cur - 1);
+          else if (/^[0-9]$/.test(k)) {
+            const list = allowedTasks();
+            if (k === "0" && list.length > 1) setView(ALL);
+            else if (list[+k - 1]) setView(list[+k - 1].type);
+          }
+        });
+
+        // On start-up, tell the user what is saved and waiting to be resumed.
+        const savedKeys = Object.keys(ann);
+        if (savedKeys.length) {
+          const byFolder = {};
+          for (const k of savedKeys) {
+            const e = ann[k],
+              name = e.folder || "(single files)";
+            const g = (byFolder[name] = byFolder[name] || {
+              files: 0,
+              rev: {},
+            });
+            g.files++;
+            for (const t of config.tasks)
+              if (e.tasks[t.type] && e.tasks[t.type].reviewed)
+                g.rev[t.label] = (g.rev[t.label] || 0) + 1;
+          }
+          const last = ann[state.ui.lastId];
+          const hint = $("resumeHint");
+          hint.hidden = false;
+          hint.append(
+            h("b", null, "Saved work found"),
+            " (open the same folder again to continue):",
+          );
+          for (const [name, g] of Object.entries(byFolder).sort((a, b) =>
+            byName(a[0], b[0]),
+          )) {
+            const rev = Object.entries(g.rev)
+              .map(([l, n]) => `${l} ${n} reviewed`)
+              .join(", ");
+            hint.append(
+              h("br"),
+              `• ${name}: ${g.files} file(s)` + (rev ? `, ${rev}` : ""),
+            );
+          }
+          if (last)
+            hint.append(
+              h("br"),
+              `Last worked on: ${makeKey(last.folder, last.fileName)} at ${fmt(last.position || 0)}.`,
+            );
+          setStatus("ok", "Saved work loaded");
+        } else if (storageOk) setStatus("", "Autosave on");
+        $("storageBanner").classList.toggle("show", !storageOk);
+        renderConfigName();
+        renderFileList();
+      })();
+    </script>
+  </body>
+</html>

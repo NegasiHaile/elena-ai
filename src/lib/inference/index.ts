@@ -1,0 +1,18 @@
+import "server-only";
+import type { ModelSpec } from "../models";
+import { runDemo } from "./demo";
+import { runHuggingFace } from "./huggingface";
+import type { BattleOutput, InferenceRequest } from "./types";
+
+export type InferenceMode = "live" | "demo";
+
+export function inferenceMode(): InferenceMode {
+  if (process.env.INFERENCE_MODE === "demo") return "demo";
+  return process.env.HF_TOKEN ? "live" : "demo";
+}
+
+export function runModel(model: ModelSpec, req: InferenceRequest): Promise<BattleOutput> {
+  return inferenceMode() === "live" ? runHuggingFace(model, req) : runDemo(model, req);
+}
+
+export * from "./types";

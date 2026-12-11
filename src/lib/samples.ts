@@ -1,0 +1,120 @@
+import "server-only";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { SAMPLE_PROMPTS } from "./domains";
+import { inferenceMode, runModel } from "./inference";
+import { getLanguage, type Language } from "./languages";
+import type { ModelSpec } from "./models";
+import { eligibleModels } from "./support";
+import { DATA_DIR } from "./store";
+
+/**
+ * Built-in sample prompts in any arena language.
+ *
+ * The prompts are written in English. For speech pages they are translated into
+ * the selected language with the strongest open MT model, then spoken with an
+ * open TTS model for ASR input. Every step is cached on disk per inference mode,
+ * so a sample is generated once.
+ */
+
+export class SampleError extends Error {
+  constructor(
+    message: string,
+    readonly status = 422,
+  ) {
+    super(message);
+  }
+}
+
+export type SampleAudio = { bytes: Buffer; type: string; text: string };
+
+/** Preference order, strongest first; anything else eligible comes after. */
+const TRANSLATORS = ["nllb-200-3.3b", "nllb-200-distilled-1.3b", "madlad400-3b-mt", "nllb-200-distilled-600m", "m2m100-1.2b"];
+const VOICES = ["mms-tts", "seamless-m4t-v2-tts"];
+
+const jobs = new Map<string, Promise<string>>();
+
+/** Run `make` once per cache file; concurrent callers share the same job. */
+function cached(name: string, make: () => Promise<string>): Promise<string> {
+  const file = path.join(DATA_DIR, "samples", inferenceMode(), name);
+  const running = jobs.get(file);
+  if (running) return running;
+  const job = readFile(file, "utf8").catch(async () => {
+    const value = await make();
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, value);
+    return value;
+  });
+  jobs.set(file, job);
+  job.catch(() => jobs.delete(file));
+  return job;
+}
+
+const ordered = (models: ModelSpec[], preference: string[]) =>
+  models.sort((a, b) => rank(preference, a.id) - rank(preference, b.id));
+
+function rank(preference: string[], id: string) {
+  const i = preference.indexOf(id);
+  return i === -1 ? preference.length : i;
+}
+
+/** Try models in order until one answers. */
+async function firstOk<T>(models: ModelSpec[], call: (model: ModelSpec) => Promise<T | undefined>): Promise<T> {
+  let lastError: unknown;
+  for (const model of models) {
+    try {
+      const out = await call(model);
+      if (out !== undefined) return out;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError ?? new SampleError("No model can prepare this sample.");
+}
+
+function resolve(index: number, code: string): { prompt: (typeof SAMPLE_PROMPTS)[number]; language: Language } {
+  const prompt = SAMPLE_PROMPTS[index];
+  if (!prompt) throw new SampleError("No such sample.", 404);
+  const language = getLanguage(code);
+  if (!language) throw new SampleError(`Unsupported language: ${code}`);
+  return { prompt, language };
+}
+
+export async function sampleText(index: number, code: string): Promise<string> {
+  const { prompt, language } = resolve(index, code);
+  if (language.code === "en") return prompt.text;
+
+  const source = getLanguage("en")!;
+  const models = ordered(eligibleModels("translation", { source, target: language }), TRANSLATORS);
+  if (!models.length) throw new SampleError(`No translation model covers ${language.name}.`);
+
+  return cached(`${language.code}-${index}.txt`, () =>
+    firstOk(models, async (model) => {
+      const out = await runModel(model, { task: "translation", text: prompt.text, source, target: language });
+      return out.kind === "text" && out.text.trim() ? out.text.trim() : undefined;
+    }),
+  );
+}
+
+export async function sampleAudio(index: number, code: string): Promise<SampleAudio> {
+  const { language } = resolve(index, code);
+  const models = ordered(
+    eligibleModels("tts", { language }),
+    VOICES,
+  );
+  if (!models.length) throw new SampleError(`No speech model can voice ${language.name} samples yet.`);
+
+  const text = await sampleText(index, code);
+  const url = await cached(`${language.code}-${index}.dataurl`, () =>
+    firstOk(models, async (model) => {
+      const out = await runModel(model, { task: "tts", text, language });
+      return out.kind === "audio" ? out.audio : undefined;
+    }),
+  );
+  const comma = url.indexOf(",");
+  return {
+    bytes: Buffer.from(url.slice(comma + 1), "base64"),
+    type: url.slice(5, url.indexOf(";")) || "audio/wav",
+    text,
+  };
+}
