@@ -24,7 +24,7 @@ export function InputPane({
   return (
     <div
       className={cn(
-        "border-input focus-within:border-ring focus-within:ring-ring/30 dark:bg-input/20 flex flex-1 flex-col rounded-lg border transition-[box-shadow] focus-within:ring-[3px]",
+        "border-(--surface-border) focus-within:border-ring focus-within:ring-ring/30 dark:bg-input/20 flex flex-1 flex-col rounded-lg border transition-[border-color,box-shadow] focus-within:ring-[3px]",
         className,
       )}
     >

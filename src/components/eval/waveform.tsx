@@ -204,8 +204,8 @@ export function WaveView({ player, className }: { player: AudioPlayer; className
   );
 }
 
-/** Labels gap at least this many px apart, so they never collide. */
-const LABEL_GAP = 46;
+/** Px per label step: a ~34px "00:00" label plus clear space, also clear of the edge labels. */
+const LABEL_GAP = 80;
 const LABEL_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
 
 /**
@@ -219,10 +219,9 @@ function TimeBand({ duration }: { duration: number }) {
   if (duration > 0 && width > 0) {
     const pxPerSec = width / duration;
     const step = LABEL_STEPS.find((s) => s * pxPerSec >= LABEL_GAP) ?? 1200;
-    // The start/end labels are edge-aligned, so a centred tick needs extra room from them.
-    const edge = LABEL_GAP + 12;
     for (let t = step; t < duration; t += step) {
-      if (t * pxPerSec < edge || (duration - t) * pxPerSec < edge || fmt(t) === fmt(duration)) continue;
+      // Skip a tick that would crowd (or repeat) the right-aligned end label.
+      if ((duration - t) * pxPerSec < LABEL_GAP || fmt(t) === fmt(duration)) continue;
       ticks.push(t);
     }
   }
