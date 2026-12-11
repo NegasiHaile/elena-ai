@@ -1,5 +1,6 @@
 "use client";
 
+import { asset } from "@/lib/static";
 import { Info, Menu, Trophy, X, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -49,7 +50,7 @@ export function SiteHeader() {
         >
           {/* Wordmark generated from public/logo.png: brand colour in light mode, white in dark mode. */}
           <Image
-            src="/logo-wordmark.png"
+            src={asset("/logo-wordmark.png")}
             alt={APP_NAME}
             width={1718}
             height={207}
@@ -57,7 +58,7 @@ export function SiteHeader() {
             className="h-[18px] w-auto md:h-5 dark:hidden"
           />
           <Image
-            src="/logo-wordmark-white.png"
+            src={asset("/logo-wordmark-white.png")}
             alt={APP_NAME}
             width={1718}
             height={207}

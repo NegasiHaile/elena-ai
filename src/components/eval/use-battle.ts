@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import type { Reveal } from "@/lib/battle";
 import type { DomainId } from "@/constants/domains";
 import type { BattleOutput } from "@/lib/inference/types";
+import { startLocalBattle, submitLocalVote } from "@/lib/local-arena";
+import { STATIC } from "@/lib/static";
 
 export type BattleState =
   | { status: "idle" }
@@ -35,7 +37,10 @@ export function useBattle() {
         body instanceof FormData
           ? { method: "POST", body }
           : { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json" } };
-      const data = await request<{ token: string; outputs: BattleOutput[] }>("/api/battles", init);
+      // The static GitHub Pages build has no server: rounds run in the browser.
+      const data = STATIC
+        ? await startLocalBattle(body)
+        : await request<{ token: string; outputs: BattleOutput[] }>("/api/battles", init);
       setState({ status: "rating", submitting: false, token: data.token, outputs: data.outputs });
     } catch (err) {
       toast.error((err as Error).message);
@@ -48,11 +53,13 @@ export function useBattle() {
       if (state.status !== "rating") return;
       setState({ ...state, submitting: true });
       try {
-        const reveal = await request<Reveal>("/api/votes", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token: state.token, ...payload }),
-        });
+        const reveal = STATIC
+          ? await submitLocalVote({ token: state.token, ...payload })
+          : await request<Reveal>("/api/votes", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ token: state.token, ...payload }),
+            });
         setState({ status: "revealed", token: state.token, outputs: state.outputs, reveal });
       } catch (err) {
         toast.error((err as Error).message);

@@ -2,6 +2,7 @@ import { Database, EyeOff, Languages, Lock, Mic, ShieldCheck, Trophy } from "luc
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { STATIC } from "@/lib/static";
 import { actionClass } from "@/components/eval/buttons";
 import { APP_NAME, APP_NAME_MEANING } from "@/constants/app";
 import { DOMAINS } from "@/constants/domains";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  await connection();
+  if (!STATIC) await connection(); // the static GitHub Pages build is prerendered
 
   // Live coverage from the language list (src/constants/languages.ts).
   const mt = languagesFor("mt");

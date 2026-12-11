@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { DEFAULT_DOMAIN, type DomainId } from "@/constants/domains";
 import { SAMPLE_PROMPTS } from "@/constants/sample-prompts";
+import { localSampleAudio, localSampleText } from "@/lib/local-arena";
+import { STATIC } from "@/lib/static";
 
 export type DataSource = "samples" | "custom";
 
@@ -15,6 +17,10 @@ export const DATA_OPTIONS: { value: DataSource; label: string }[] = [
 export async function fetchSample(i: number, lang: string): Promise<string>;
 export async function fetchSample(i: number, lang: string, as: "audio"): Promise<File>;
 export async function fetchSample(i: number, lang: string, as?: "audio") {
+  if (STATIC) {
+    if (!as) return localSampleText(i);
+    return new File([await localSampleAudio(i, lang)], `sample-${String(i + 1).padStart(2, "0")}-${lang}.wav`, { type: "audio/wav" });
+  }
   const res = await fetch(`/api/samples/${i}?lang=${encodeURIComponent(lang)}${as ? "&as=audio" : ""}`);
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null;

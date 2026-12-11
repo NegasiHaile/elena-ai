@@ -3,11 +3,10 @@ import { randomUUID } from "node:crypto";
 import { openBattle, sealBattle } from "./battle-token";
 import type { DomainId } from "@/constants/domains";
 import { inferenceMode, runModel, type BattleOutput, type InferenceRequest } from "./inference";
-import { getModel, MAX_BATTLE_SIZE, MIN_BATTLE_SIZE, toModelInfo, type ModelInfo, type ModelSpec } from "./models";
+import { getModel, MIN_BATTLE_SIZE, toModelInfo, type ModelInfo, type ModelSpec } from "./models";
 import { computeLeaderboard } from "./ratings";
 import { appendVote, readVotes } from "./store";
-import { serviceForTask } from "@/constants/services";
-import { eligibleModels, inScope } from "./support";
+import { eligibleModels, inScope, outOfScope, roundSize, shuffle } from "./support";
 
 export class BattleError extends Error {
   constructor(
@@ -16,27 +15,6 @@ export class BattleError extends Error {
   ) {
     super(message);
   }
-}
-
-function shuffle<T>(items: T[]) {
-  const a = [...items];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-const COMPARE_SIZE = 2;
-
-/** Why a request is outside the languages switched on in src/constants/languages.ts. */
-function outOfScope(req: InferenceRequest) {
-  if (req.task === "translation") {
-    const off = [req.source, req.target].find((l) => !l.services.mt);
-    if (off) return `${off.name} isn't offered for translation.`;
-    return "Translation needs an African language on at least one side.";
-  }
-  return `${req.language.name} isn't offered for ${serviceForTask(req.task).name.toLowerCase()} yet.`;
 }
 
 export type StartedBattle = { token: string; outputs: BattleOutput[]; demo: boolean };
@@ -57,10 +35,7 @@ export async function startBattle(req: InferenceRequest): Promise<StartedBattle>
   if (pool.length < MIN_BATTLE_SIZE) {
     throw new BattleError("No model supports this language selection yet.", 422);
   }
-  // A comparison needs two outputs; go solo only when one model is all there is.
-  const floor = Math.min(pool.length, COMPARE_SIZE);
-  // Random round size (2 or 3), capped by how many models support the request.
-  const size = Math.min(pool.length, COMPARE_SIZE + Math.floor(Math.random() * (MAX_BATTLE_SIZE - COMPARE_SIZE + 1)));
+  const { size, floor } = roundSize(pool.length);
 
   const done: { model: ModelSpec; output: BattleOutput }[] = [];
   const errors: string[] = [];

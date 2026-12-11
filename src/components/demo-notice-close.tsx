@@ -1,13 +1,20 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { DEMO_BAR_COOKIE } from "@/lib/demo-bar";
 
-/** The demo strip with a close button; closing is remembered in a cookie for a year. */
-export function DismissDemoBar({ children }: { children: React.ReactNode }) {
+const noSubscribe = () => () => {};
+const dismissed = () => document.cookie.split("; ").includes(`${DEMO_BAR_COOKIE}=hidden`);
+
+/**
+ * The demo strip with a close button; closing is remembered in a cookie for a year.
+ * `readCookie`: check that cookie in the browser (for prerendered pages, where the server can't).
+ */
+export function DismissDemoBar({ children, readCookie = false }: { children: React.ReactNode; readCookie?: boolean }) {
   const [open, setOpen] = useState(true);
-  if (!open) return null;
+  const hidden = useSyncExternalStore(noSubscribe, () => readCookie && dismissed(), () => false);
+  if (!open || hidden) return null;
 
   function close() {
     document.cookie = `${DEMO_BAR_COOKIE}=hidden; path=/; max-age=31536000; samesite=lax`;

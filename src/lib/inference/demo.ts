@@ -1,4 +1,3 @@
-import "server-only";
 import type { ModelSpec } from "../models";
 import type { BattleOutput, InferenceRequest } from "./types";
 
@@ -6,7 +5,8 @@ import type { BattleOutput, InferenceRequest } from "./types";
  * Placeholder outputs used when no inference backend is configured.
  * They only exist so the full flow (battle → rank → reveal → leaderboard)
  * can be exercised locally. Demo votes are stored separately and never
- * mix with real results.
+ * mix with real results. Runs on the server and, in the static GitHub Pages
+ * build, in the browser, so it uses no Node-only APIs.
  */
 
 function hash(input: string) {
@@ -65,21 +65,29 @@ function toneWav(text: string, seed: number) {
   });
   const data = raw.slice(0, Math.min(raw.length, offset + Math.floor(0.1 * sampleRate)));
 
-  const buffer = Buffer.alloc(44 + data.length * 2);
-  buffer.write("RIFF", 0);
-  buffer.writeUInt32LE(36 + data.length * 2, 4);
-  buffer.write("WAVEfmt ", 8);
-  buffer.writeUInt32LE(16, 16);
-  buffer.writeUInt16LE(1, 20);
-  buffer.writeUInt16LE(1, 22);
-  buffer.writeUInt32LE(sampleRate, 24);
-  buffer.writeUInt32LE(sampleRate * 2, 28);
-  buffer.writeUInt16LE(2, 32);
-  buffer.writeUInt16LE(16, 34);
-  buffer.write("data", 36);
-  buffer.writeUInt32LE(data.length * 2, 40);
-  Buffer.from(data.buffer).copy(buffer, 44);
-  return `data:audio/wav;base64,${buffer.toString("base64")}`;
+  const bytes = new Uint8Array(44 + data.length * 2);
+  const view = new DataView(bytes.buffer);
+  const text4 = (at: number, value: string) => [...value].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text4(0, "RIFF");
+  view.setUint32(4, 36 + data.length * 2, true);
+  text4(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  text4(36, "data");
+  view.setUint32(40, data.length * 2, true);
+  data.forEach((v, i) => view.setInt16(44 + i * 2, v, true));
+  return `data:audio/wav;base64,${base64(bytes)}`;
+}
+
+function base64(bytes: Uint8Array) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
 }
 
 export async function runDemo(model: ModelSpec, req: InferenceRequest): Promise<BattleOutput> {

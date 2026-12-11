@@ -72,6 +72,17 @@ The variable name is `HF_ENDPOINT_` plus the model id in upper case, with anythi
 
 SeamlessM4T v2 has no hosted pipeline, so it needs a dedicated endpoint (`HF_ENDPOINT_SEAMLESS_M4T_V2_ASR`, `HF_ENDPOINT_SEAMLESS_M4T_V2_TTS`). The endpoint accepts `{ inputs, parameters: { task, src_lang?, tgt_lang } }`, where ASR inputs are base64 audio, and returns `{ text }` or audio bytes. Without one it fails, and another eligible model takes its slot.
 
+### Static demo on GitHub Pages
+
+```bash
+npm run deploy                # build and publish to the gh-pages branch
+npm run deploy -- --dry-run   # build only, into out/
+```
+
+This publishes a static preview to `https://<owner>.github.io/<repo>/`, taking the owner and repository name from the `origin` remote. GitHub Pages only serves files, so this build has no server: rounds run in the browser with placeholder outputs, and votes and the leaderboard are saved in each visitor's browser only. No model is called and no token is included. For real models and a shared leaderboard, run the full app on a Node host.
+
+After the first deploy, if the site doesn't appear, set **Settings → Pages → Source** to *Deploy from a branch*, branch `gh-pages`, folder `/ (root)`. API route files are named `route.api.ts` so that the static build can leave them out.
+
 ## Customising
 
 Languages, services, domains and the app name each live in one file under `src/constants/`. Edit them there and the pickers, leaderboard, About page and API validation all follow.
