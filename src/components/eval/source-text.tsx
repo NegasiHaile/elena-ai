@@ -1,30 +1,35 @@
 "use client";
 
-import { X } from "lucide-react";
+import { CircleAlert, X } from "lucide-react";
 import { countWords, MAX_TEXT } from "@/lib/limits";
 import { cn } from "@/lib/utils";
 
 /**
  * The input box shared by every task: content on top, then a bottom bar with
- * meta info on the left and the primary action on the right.
+ * meta info on the left and the primary action on the right. With `error`
+ * the box turns red and the message replaces the meta info, so the box never
+ * changes size.
  */
 export function InputPane({
   children,
   meta,
   action,
   onClear,
+  error,
   className,
 }: {
   children: React.ReactNode;
   meta: React.ReactNode;
   action: React.ReactNode;
   onClear?: () => void;
+  error?: React.ReactNode;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "border-(--surface-border) focus-within:border-ring focus-within:ring-ring/30 dark:bg-input/20 flex flex-1 flex-col rounded-lg border transition-[border-color,box-shadow] focus-within:ring-[3px]",
+        "border-(--surface-border) focus-within:border-ring focus-within:ring-ring/30 dark:bg-input/20 flex flex-1 flex-col overflow-hidden rounded-lg border transition-[border-color,box-shadow] focus-within:ring-[3px]",
+        error && "border-destructive focus-within:border-destructive focus-within:ring-destructive/25",
         className,
       )}
     >
@@ -41,9 +46,19 @@ export function InputPane({
           </button>
         )}
       </div>
-      <div className="flex min-h-14 items-center justify-between gap-3 px-4 pb-3">
-        <div className="text-muted-foreground min-w-0 truncate font-mono text-xs tabular-nums">{meta}</div>
-        {action}
+      <div className="flex min-h-12 items-end justify-between gap-3 pl-4">
+        {error ? (
+          <p role="alert" className="text-destructive flex min-w-0 items-start gap-1.5 self-center text-xs leading-snug">
+            <CircleAlert className="mt-px size-3.5 shrink-0" />
+            <span className="line-clamp-2">{error}</span>
+          </p>
+        ) : (
+          <div className="text-muted-foreground min-w-0 truncate pb-4 font-mono text-xs tabular-nums">{meta}</div>
+        )}
+        {/* The action is attached to the bottom-right corner, mirroring the output cards' model tab (but larger). */}
+        <div className="shrink-0 [&>button]:h-12 [&>button]:rounded-none [&>button]:rounded-tl-lg [&>button]:px-7 [&>button]:text-[15px] [&>button]:font-semibold">
+          {action}
+        </div>
       </div>
     </div>
   );
@@ -69,19 +84,22 @@ export function SourceText({
   action: React.ReactNode;
 }) {
   const words = countWords(value);
-  const over = words > maxWords;
+  const extra = words - maxWords;
+  const over = extra > 0;
   return (
     <InputPane
       onClear={value && !disabled ? () => onChange("") : undefined}
       action={action}
+      error={over && `${words} / ${maxWords} words. Remove ${extra} ${extra === 1 ? "word" : "words"} to continue.`}
       meta={
-        <span className={cn(over && "text-destructive")} aria-live={over ? "polite" : undefined}>
-          {words} / {maxWords} words{over && ` · ${words - maxWords} over`}
+        <span className={cn(over && "text-destructive")}>
+          {words} / {maxWords} words
         </span>
       }
     >
       <textarea
         aria-label="Source text"
+        aria-invalid={over || undefined}
         value={value}
         dir={dir}
         disabled={disabled}
@@ -103,7 +121,7 @@ export function SourceText({
 /**
  * Two-column workspace. Row 1: the input box (left) and the output cards
  * (right) stretch to the same height so their tops and bottoms line up.
- * Row 2 (right): domain chips, reference and buttons. `right` is the
+ * Row 2 (right): domain chips and buttons. `right` is the
  * <EvalPanel>, which places its own pieces into those two rows.
  */
 export function WorkspaceGrid({ left, right }: { left: React.ReactNode; right: React.ReactNode }) {

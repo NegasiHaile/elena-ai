@@ -1,35 +1,37 @@
-import { Database, EyeOff, Languages, Lock, Mic, ShieldCheck, Trophy, Volume2 } from "lucide-react";
+import { Database, EyeOff, Languages, Lock, Mic, ShieldCheck, Trophy } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { actionClass } from "@/components/eval/buttons";
-import { DOMAINS } from "@/lib/domains";
-import { AFRICAN_LANGUAGES, LANGUAGES } from "@/lib/languages";
-import { modelsForTask, TASK_META, type Task } from "@/lib/models";
-import { arenaLanguages } from "@/lib/support";
+import { APP_NAME, APP_NAME_MEANING } from "@/constants/app";
+import { DOMAINS } from "@/constants/domains";
+import { languagesFor } from "@/constants/languages";
+import { modelsForTask } from "@/lib/models";
+import { DEFAULT_SERVICE, SERVICE_LIST, SERVICES } from "@/constants/services";
 
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Quanqua Board is a human-evaluated leaderboard, evaluation benchmark and private benchmarking service for African-language MT, ASR and TTS.",
+    `${APP_NAME} is a human-evaluated leaderboard, evaluation benchmark and private benchmarking service for African-language MT, ASR and TTS.`,
 };
-
-const TASK_ICON: Record<Task, typeof Mic> = { translation: Languages, asr: Mic, tts: Volume2 };
 
 export default async function AboutPage() {
   await connection();
 
-  // Live coverage from the model and language registry.
-  const bridges = LANGUAGES.filter((l) => l.bridge).map((l) => l.name.replace(/ \(.*\)$/, ""));
-  const coverage: { task: Task; languages: number; note: string }[] = [
-    {
-      task: "translation",
-      languages: AFRICAN_LANGUAGES.length,
-      note: `African languages, to and from ${bridges.slice(0, -1).join(", ")} and ${bridges.at(-1)}`,
-    },
-    { task: "asr", languages: arenaLanguages("asr").length, note: "African languages" },
-    { task: "tts", languages: arenaLanguages("tts").length, note: "African languages" },
-  ];
+  // Live coverage from the language list (src/constants/languages.ts).
+  const mt = languagesFor("mt");
+  const bridges = mt.filter((l) => l.bridge).map((l) => l.name.replace(/ \(.*\)$/, ""));
+  const coverage = SERVICE_LIST.map((service) => {
+    const african = languagesFor(service.id).filter((l) => !l.bridge).length;
+    const withBridges = service.id === "mt" && bridges.length > 0;
+    return {
+      service,
+      languages: african,
+      note: withBridges
+        ? `African languages, to and from ${bridges.length > 1 ? `${bridges.slice(0, -1).join(", ")} and ` : ""}${bridges.at(-1)}`
+        : "African languages",
+    };
+  });
 
   return (
     <div className="mx-auto max-w-5xl space-y-16 pb-10">
@@ -40,12 +42,15 @@ export default async function AboutPage() {
           Measuring how well AI works for African languages, judged by the people who speak them.
         </h1>
         <p className="text-muted-foreground text-lg leading-relaxed">
-          Quanqua Board is a leaderboard for machine translation, speech recognition and speech synthesis in African
+          {APP_NAME} is a leaderboard for machine translation, speech recognition and speech synthesis in African
           languages. It is also an evaluation benchmark built from human judgements, and a private benchmarking service
           that keeps test data out of training sets.
         </p>
+        <p className="text-muted-foreground border-l-2 border-(--surface-border) pl-4 text-[15px] leading-relaxed italic">
+          {APP_NAME_MEANING}
+        </p>
         <div className="flex flex-wrap gap-3 pt-1">
-          <Link href="/mt" className={actionClass}>
+          <Link href={SERVICES[DEFAULT_SERVICE].href} className={actionClass}>
             Start evaluating
           </Link>
           <Link
@@ -64,8 +69,8 @@ export default async function AboutPage() {
           them, and the results feed per-domain and per-language rankings.
         </Pillar>
         <Pillar icon={Database} title="Evaluation benchmark">
-          Every round leaves behind a graded example: the input, the anonymous outputs, their ranking, 1–5 scores, the
-          domain and, often, a human reference. Together they form a benchmark grounded in native-speaker judgement.
+          Every round leaves behind a graded example: the input, the anonymous outputs, their ranking, 1–5 scores and the
+          domain. Together they form a benchmark grounded in native-speaker judgement.
         </Pillar>
         <Pillar icon={Lock} title="Private benchmarking">
           Held-out test sets are never published, so they cannot leak into training data. Models are scored on hidden
@@ -77,23 +82,23 @@ export default async function AboutPage() {
       <section className="space-y-5">
         <SectionHeading title="What we evaluate" lead="Three tasks, scored in the same blind way across domains." />
         <div className="grid gap-4 md:grid-cols-3">
-          {coverage.map(({ task, languages, note }) => {
-            const Icon = TASK_ICON[task];
+          {coverage.map(({ service, languages, note }) => {
+            const Icon = service.icon;
             return (
               <Link
-                key={task}
-                href={TASK_META[task].href}
+                key={service.id}
+                href={service.href}
                 className="group rounded-lg border border-(--surface-border) bg-(--surface) p-5 transition-shadow hover:shadow-md"
               >
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <Icon className="size-4 opacity-70" />
-                  {TASK_META[task].label}
-                  <span className="text-muted-foreground font-mono text-xs">{TASK_META[task].short}</span>
+                  {service.name}
+                  <span className="text-muted-foreground font-mono text-xs">{service.short}</span>
                 </div>
                 <p className="mt-4 text-4xl font-semibold tracking-tight tabular-nums">{languages}</p>
                 <p className="text-muted-foreground text-sm">{note}</p>
                 <p className="text-muted-foreground mt-3 text-sm">
-                  {modelsForTask(task).length} open models ·{" "}
+                  {modelsForTask(service.task).length} open models ·{" "}
                   <span className="text-brand group-hover:underline">Evaluate →</span>
                 </p>
               </Link>
@@ -113,8 +118,7 @@ export default async function AboutPage() {
             Type text, record or upload audio, or use a built-in sample. Two or three models are chosen at random.
           </Step>
           <Step n={2} title="Judge blind">
-            Outputs appear as Model A, B and C. Rank them, give each a 1–5 score, pick the domain and optionally add a
-            reference.
+            Outputs appear as Model A, B and C. Rank them, give each a 1–5 score, and pick the domain.
           </Step>
           <Step n={3} title="Reveal and rank">
             On submit the model names are revealed and the vote updates Elo ratings and average scores. When only one
@@ -128,7 +132,6 @@ export default async function AboutPage() {
         <Panel icon={Database} title="An evaluation benchmark from real judgements">
           <ul className="space-y-2.5">
             <Bullet>Inputs, outputs, rankings and scores across {DOMAINS.length} domains and dozens of languages.</Bullet>
-            <Bullet>Human references for translation and transcription, written by people who speak the language.</Bullet>
             <Bullet>Comparable over time: models are judged against each other on the same inputs.</Bullet>
           </ul>
         </Panel>

@@ -1,18 +1,18 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Copy, Languages, Mic, Plus, Volume2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Languages, Mic, Volume2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Textarea } from "@/components/ui/textarea";
-import type { DomainId } from "@/lib/domains";
-import { MAX_REFERENCE } from "@/lib/limits";
-import { MAX_BATTLE_SIZE, type Task } from "@/lib/models";
+import type { DomainId } from "@/constants/domains";
+import { MAX_BATTLE_SIZE } from "@/lib/models";
+import { type Task } from "@/constants/services";
 import { cn } from "@/lib/utils";
 import { ActionButton, OutlineButton } from "./buttons";
 import { DomainChips } from "./domain-chips";
 import { StarRating } from "./star-rating";
+import type { BattleOutput } from "@/lib/inference/types";
 import type { Battle } from "./use-battle";
-import { PlayButton, TimeLabel, useAudioPlayer, WaveView } from "./waveform";
+import { PlayerRow, useAudioPlayer, WaveSkeleton, WaveView } from "./waveform";
 
 const SLOTS = ["A", "B", "C"];
 // Audio cards keep the same 132px height as text cards: 8 + 72 + 8 body + 44 bar.
@@ -28,7 +28,6 @@ type Props = {
   domain: DomainId | null;
   onDomainChange: (d: DomainId) => void;
   pager?: Pager;
-  allowReference?: boolean;
   emptyText: string;
   outputDir?: "ltr" | "rtl";
 };
@@ -36,19 +35,40 @@ type Props = {
 /** Right-hand column: 1–3 anonymous outputs, ranked by order (↑/↓) and scored with stars (one output: stars only). */
 export function EvalPanel(props: Props) {
   const { state } = props.battle;
+  const arrived = state.status === "rating" || state.status === "revealed" ? state.outputs.length : null;
+  // Placeholder cards keep the last round's count (the maximum at first), so the
+  // layout only changes when real outputs arrive.
+  const [placeholders, setPlaceholders] = useState(MAX_BATTLE_SIZE);
+  if (arrived !== null && arrived !== placeholders) setPlaceholders(arrived);
+  // The last round's outputs stay on screen (dimmed) while the next round runs.
+  // A deliberate "New round" (or a failed run) returns to idle and clears them.
+  const live = state.status === "rating" || state.status === "revealed" ? state.outputs : null;
+  const [previous, setPrevious] = useState<BattleOutput[] | null>(null);
+  if (live && live !== previous) setPrevious(live);
+  if (state.status === "idle" && previous) setPrevious(null);
   // Fresh rating state for every round.
   const key = state.status === "rating" || state.status === "revealed" ? state.token : state.status;
-  return <Panel key={key} {...props} />;
+  return (
+    <Panel key={key} {...props} placeholders={placeholders} stale={state.status === "running" ? previous : null} />
+  );
 }
 
-function Panel({ task, battle, domain, onDomainChange, pager, allowReference, emptyText, outputDir }: Props) {
+function Panel({
+  task,
+  battle,
+  domain,
+  onDomainChange,
+  pager,
+  emptyText,
+  outputDir,
+  placeholders,
+  stale,
+}: Props & { placeholders: number; stale: BattleOutput[] | null }) {
   const { state, vote, reset } = battle;
-  // Rounds have 1–3 outputs; before a response arrives show the maximum as placeholders.
-  const count = state.status === "rating" || state.status === "revealed" ? state.outputs.length : MAX_BATTLE_SIZE;
+  // Rounds have 1–3 outputs; until they arrive, show the placeholder count.
+  const count = state.status === "rating" || state.status === "revealed" ? state.outputs.length : placeholders;
   const [order, setOrder] = useState(() => Array.from({ length: count }, (_, i) => i)); // slot indices, top = best
   const [scores, setScores] = useState<number[]>(() => Array(count).fill(0)); // per slot
-  const [referenceOpen, setReferenceOpen] = useState(false);
-  const [reference, setReference] = useState("");
 
   const rating = state.status === "rating";
   const revealed = state.status === "revealed";
@@ -68,22 +88,24 @@ function Panel({ task, battle, domain, onDomainChange, pager, allowReference, em
 
   function submit() {
     if (missing || !domain) return toast.error(missing);
-    vote({ ranking: order, scores, domain, reference: reference.trim() || undefined });
+    vote({ ranking: order, scores, domain });
   }
 
   return (
     <>
       <ol className="flex min-w-0 flex-col gap-3.5 lg:col-start-2 lg:row-start-1" aria-label="Outputs, best first">
         {order.map((slot, position) => {
-          const output = rating || revealed ? state.outputs[slot] : null;
+          // While the next round runs, the previous outputs stay in place, dimmed.
+          const fresh = rating || revealed ? state.outputs[slot] : null;
+          const old = !fresh && stale ? (stale[slot] ?? null) : null;
+          const output = fresh ?? old;
           const result = revealed ? state.reveal.slots[slot] : null;
 
           const pill = (
-            <span className="bg-foreground/[0.06] flex h-full max-w-[55%] min-w-0 items-center gap-1.5 rounded-tr-lg px-3 font-mono text-[13px]">
-              <Icon className="size-4 shrink-0 opacity-70" />
-              <span className="shrink-0">
-                Model <b>{SLOTS[slot]}</b>
-              </span>
+            // Compact corner tab: shorter than the bar, tight padding, bold label.
+            <span className="bg-foreground/[0.09] text-foreground flex h-8 max-w-[55%] min-w-0 items-center gap-1 self-end rounded-tr-md px-2.5 font-mono text-[13px] font-semibold">
+              <Icon className="size-3.5 shrink-0" />
+              <span className="shrink-0">Model {SLOTS[slot]}</span>
               {result && (
                 <a
                   href={result.model.url}
@@ -128,7 +150,9 @@ function Panel({ task, battle, domain, onDomainChange, pager, allowReference, em
           const highlight = !solo && result?.rank === 1;
 
           if (output?.kind === "audio") {
-            return <AudioCard key={slot} src={output.audio} pill={pill} controls={controls} highlight={highlight} />;
+            return (
+              <AudioCard key={slot} src={output.audio} pill={pill} controls={controls} highlight={highlight} stale={!!old} />
+            );
           }
 
           return (
@@ -137,6 +161,7 @@ function Panel({ task, battle, domain, onDomainChange, pager, allowReference, em
               pill={pill}
               controls={controls}
               highlight={highlight}
+              stale={!!old}
               bodyClassName={task === "tts" ? AUDIO_BODY : undefined}
               center={
                 output?.kind === "text" && (
@@ -150,10 +175,14 @@ function Panel({ task, battle, domain, onDomainChange, pager, allowReference, em
                 )
               }
             >
-              {state.status === "running" ? (
+              {output?.kind === "text" ? (
+                <p dir={outputDir} className="text-[17px] leading-[1.7] break-words whitespace-pre-wrap">
+                  {output.text}
+                </p>
+              ) : state.status === "running" ? (
                 task === "tts" ? (
                   <div className={cn("relative", AUDIO_WAVE)} aria-busy="true">
-                    <div className="absolute inset-x-0 top-1/2 h-px animate-pulse bg-(--wave)" />
+                    <WaveSkeleton className="absolute inset-0" />
                   </div>
                 ) : (
                   <div className="space-y-2.5 pt-1" aria-busy="true">
@@ -161,10 +190,6 @@ function Panel({ task, battle, domain, onDomainChange, pager, allowReference, em
                     <div className="bg-foreground/10 h-4 w-4/5 animate-pulse rounded" />
                   </div>
                 )
-              ) : output ? (
-                <p dir={outputDir} className="text-[17px] leading-[1.7] break-words whitespace-pre-wrap">
-                  {output.text}
-                </p>
               ) : task === "tts" ? (
                 <div className="text-muted-foreground/60 grid min-h-[72px] flex-1 place-items-center text-[17px]">
                   {emptyText}
@@ -180,59 +205,22 @@ function Panel({ task, battle, domain, onDomainChange, pager, allowReference, em
       <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-2">
       <DomainChips value={domain} onChange={onDomainChange} disabled={revealed} />
 
-      {referenceOpen && (
-        <div className="relative">
-          <Textarea
-            autoFocus
-            value={reference}
-            maxLength={MAX_REFERENCE}
-            disabled={revealed}
-            onChange={(e) => setReference(e.target.value)}
-            placeholder="Your reference output (optional) — what the ideal answer should be."
-            className="min-h-24 pr-9 text-[15px]"
-          />
-          {!revealed && (
-            <button
-              type="button"
-              aria-label="Remove reference"
-              onClick={() => {
-                setReference("");
-                setReferenceOpen(false);
-              }}
-              className="text-muted-foreground hover:text-foreground absolute top-2 right-2"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
-      )}
-
+      {/* Prev / Next through the samples on the left, the round's action on the right. */}
       <div className="flex flex-wrap items-center gap-3">
-        {allowReference && !referenceOpen && (
-          <button
-            type="button"
-            onClick={() => setReferenceOpen(true)}
-            disabled={revealed}
-            className="inline-flex h-10 items-center gap-1 text-sm font-medium text-brand hover:text-brand-hover disabled:opacity-50"
-          >
-            <Plus className="size-4" /> Add Reference
-          </button>
+        {pager && (
+          <div className="flex items-center gap-2">
+            <PagerButton onClick={pager.onPrev} disabled={state.status === "running" || pager.index === 0}>
+              Prev
+            </PagerButton>
+            <span className="min-w-12 text-center font-mono text-sm font-semibold tabular-nums">
+              {pager.index + 1}/{pager.total}
+            </span>
+            <PagerButton onClick={pager.onNext} disabled={state.status === "running" || pager.index === pager.total - 1}>
+              Next
+            </PagerButton>
+          </div>
         )}
-
         <div className="ml-auto flex items-center gap-2">
-          {pager && (
-            <>
-              <PagerButton onClick={pager.onPrev} disabled={state.status === "running" || pager.index === 0}>
-                Prev
-              </PagerButton>
-              <span className="min-w-12 text-center font-mono text-sm font-semibold tabular-nums">
-                {pager.index + 1}/{pager.total}
-              </span>
-              <PagerButton onClick={pager.onNext} disabled={state.status === "running" || pager.index === pager.total - 1}>
-                Next
-              </PagerButton>
-            </>
-          )}
           {revealed ? (
             <ActionButton onClick={pager && pager.index < pager.total - 1 ? pager.onNext : reset}>
               {pager && pager.index < pager.total - 1 ? "Next prompt" : "New round"}
@@ -266,6 +254,7 @@ function CardFrame({
   center,
   controls,
   highlight,
+  stale,
   bodyClassName,
 }: {
   children: React.ReactNode;
@@ -273,6 +262,8 @@ function CardFrame({
   center?: React.ReactNode;
   controls: React.ReactNode;
   highlight?: boolean;
+  /** Previous round's output, shown while the next round loads. */
+  stale?: boolean;
   bodyClassName?: string;
 }) {
   return (
@@ -282,7 +273,12 @@ function CardFrame({
         highlight && "ring-1 ring-brand/40",
       )}
     >
-      <div className={cn("flex-1 px-4 pt-3.5 pb-3", bodyClassName)}>{children}</div>
+      <div
+        aria-busy={stale || undefined}
+        className={cn("flex-1 px-4 pt-3.5 pb-3 transition-opacity", stale && "animate-pulse opacity-45", bodyClassName)}
+      >
+        {children}
+      </div>
       <div className="flex h-11 items-center gap-3 pr-3">
         {pill}
         <div className="flex flex-1 items-center justify-center gap-2.5">{center}</div>
@@ -292,21 +288,23 @@ function CardFrame({
   );
 }
 
-/** Audio output: full-width waveform in the body, play controls in the bar. */
-function AudioCard({ src, ...frame }: { src: string; pill: React.ReactNode; controls: React.ReactNode; highlight?: boolean }) {
+/** Audio output: waveform with its play button on the right, in the body. */
+function AudioCard({
+  src,
+  ...frame
+}: {
+  src: string;
+  pill: React.ReactNode;
+  controls: React.ReactNode;
+  highlight?: boolean;
+  stale?: boolean;
+}) {
   const player = useAudioPlayer(src);
   return (
-    <CardFrame
-      {...frame}
-      bodyClassName={AUDIO_BODY}
-      center={
-        <>
-          <PlayButton player={player} />
-          <TimeLabel player={player} />
-        </>
-      }
-    >
-      <WaveView player={player} className={AUDIO_WAVE} />
+    <CardFrame {...frame} bodyClassName={AUDIO_BODY}>
+      <PlayerRow player={player} className={AUDIO_WAVE}>
+        <WaveView player={player} className="h-auto" />
+      </PlayerRow>
     </CardFrame>
   );
 }

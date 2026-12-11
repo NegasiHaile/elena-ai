@@ -65,7 +65,7 @@ function useBoxSize<T extends HTMLElement>() {
 
 /**
  * Playback for one clip, backed by a wavesurfer.js instance that renders into
- * <WaveView>. Pass the player to <WaveView>, <PlayButton> and <TimeLabel>
+ * <WaveView>. Pass the player to <WaveView> and <PlayButton>
  * wherever they go. Only one player plays at a time.
  */
 export function useAudioPlayer(src: string) {
@@ -196,8 +196,8 @@ export function WaveView({ player, className }: { player: AudioPlayer; className
       <div className="relative min-h-0 flex-1">
         <div ref={setContainer} className={cn("absolute inset-0", !ready && "invisible")} />
         {!ready && (
-          // Loading or undecodable: flat centre line.
-          <div className={cn("absolute inset-x-0 top-1/2 h-px bg-(--wave)", !failed && "animate-pulse")} />
+          // Loading (pulsing) or undecodable (still): a muted placeholder wave.
+          <WaveSkeleton className="absolute inset-0" animated={!failed} />
         )}
       </div>
     </div>
@@ -251,33 +251,74 @@ export function PlayButton({ player, className }: { player: AudioPlayer; classNa
       onClick={player.toggle}
       aria-label={player.playing ? "Pause" : "Play"}
       className={cn(
-        "grid size-8 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground transition-colors hover:bg-brand-hover focus-visible:ring-[3px] focus-visible:ring-brand/40 focus-visible:outline-none",
+        // Hover: darker fill, a soft brand halo and a slight lift; press: a slight dip.
+        "grid size-10 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground transition-[background-color,box-shadow,transform] duration-150",
+        "hover:bg-brand-hover hover:scale-105 hover:shadow-[0_0_0_5px_color-mix(in_oklab,var(--brand)_22%,transparent)] active:scale-95",
+        "focus-visible:ring-[3px] focus-visible:ring-brand/40 focus-visible:outline-none",
         className,
       )}
     >
-      {player.playing ? <Pause className="size-3.5 fill-current" /> : <Play className="ml-0.5 size-3.5 fill-current" />}
+      {player.playing ? <Pause className="size-4 fill-current" /> : <Play className="ml-0.5 size-4 fill-current" />}
     </button>
   );
 }
 
-export function TimeLabel({ player }: { player: AudioPlayer }) {
-  return (
-    <span className="text-muted-foreground font-mono text-xs whitespace-nowrap tabular-nums">
-      {fmt(player.time)} / {fmt(player.duration)}
-    </span>
-  );
-}
-
-/** Self-contained player: full-width waveform with controls underneath. */
+/** Self-contained player: waveform with the play button on its right. */
 export function WaveformPlayer({ src, className }: { src: string; className?: string }) {
   const player = useAudioPlayer(src);
   return (
-    <div className={cn("space-y-2.5", className)}>
+    <PlayerRow player={player} className={className}>
       <WaveView player={player} />
-      <div className="flex items-center gap-2.5">
+    </PlayerRow>
+  );
+}
+
+/**
+ * Wave with its play button on the right. The button is centred on the wave
+ * itself, below the time band.
+ */
+export function PlayerRow({ player, className, children }: { player: AudioPlayer; className?: string; children: React.ReactNode }) {
+  return (
+    <div className={cn("flex min-w-0 items-stretch gap-3", className)}>
+      <div className="flex min-w-0 flex-1">{children}</div>
+      <div className="grid shrink-0 place-items-center" style={{ paddingTop: TIMELINE }}>
         <PlayButton player={player} />
-        <TimeLabel player={player} />
       </div>
+    </div>
+  );
+}
+
+/* ─── Loading placeholder ────────────────────────────────────────────── */
+
+/**
+ * Speech-like height (percent of the box) for bar `i`. Deterministic, so the
+ * server and browser render the same placeholder.
+ */
+function skeletonBar(i: number) {
+  // Words (loud stretches with quiet gaps between) × per-bar variation.
+  const phrase = Math.abs(Math.sin(i / 14)) ** 1.5 * (0.6 + 0.4 * Math.sin(i / 37 + 2));
+  const detail = 0.45 + 0.55 * Math.abs(Math.sin(i * 2.3 + 2 * Math.sin(i / 2.1)));
+  return Math.max(4, Math.round(phrase * detail * 95));
+}
+
+/**
+ * Loading skeleton for audio: thin bars in the muted wave colour, same line
+ * width and spacing as the real waveform, filling the full width of its box
+ * (give it a height). The bar count follows the measured width.
+ */
+export function WaveSkeleton({ className, animated = true }: { className?: string; animated?: boolean }) {
+  const [box, { width }] = useBoxSize<HTMLDivElement>();
+  // Before the first measurement (and on the server) render a typical width.
+  const count = Math.max(1, Math.floor(((width || 720) + PITCH - LINE) / PITCH));
+  return (
+    <div
+      ref={box}
+      aria-hidden
+      className={cn("flex h-full w-full items-center justify-between overflow-hidden", animated && "animate-pulse", className)}
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <span key={i} className="shrink-0 bg-(--wave) opacity-50" style={{ width: LINE, height: `${skeletonBar(i)}%` }} />
+      ))}
     </div>
   );
 }

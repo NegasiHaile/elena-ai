@@ -1,73 +1,130 @@
-# Quanqua Board
+<p align="center">
+  <img src="public/logo.png" alt="ELENA AI" width="420" />
+</p>
 
-Blind, human-ranked evaluation of open-source **translation**, **speech-to-text** and **text-to-speech** models for **African languages**, with leaderboards per domain (general, health, education, agriculture, sport, culture, news, politics, tech, legal, construction, business, environment).
+<p align="center"><strong>African Language Leaderboard</strong></p>
 
-## Languages
+ELENA AI is a blind, human-ranked leaderboard for open-source **machine translation (MT)**, **speech-to-text (ASR)** and **text-to-speech (TTS)** models in **African languages**. People who speak a language compare anonymous model outputs, rank and score them, and only then see which models they judged. Every vote feeds a leaderboard per service, language and domain.
 
-The arena covers African languages only (`src/lib/languages.ts`). English, French and Chinese are included as *bridge* languages for translation only, so people (for example refugees) can judge translation between their language and the languages they need. Every translation must have an African language on at least one side; ASR and TTS are African-only.
+_Elena_ is the one that won every fight; all other fighters are ranked after it.
 
-The sample prompts are written in English. On the ASR and TTS pages they are machine-translated into the selected language (strongest NLLB model first) and, for ASR, spoken with MMS-TTS. Results are cached in `data/samples/`, so each sample is generated once. Human-written sample sets per language would make these pages stronger.
+![ELENA AI translation arena: source text on the left, three anonymous model outputs on the right](docs/demo.png)
+
+## What it covers
+
+| Service              | Languages                                                                    | Models                                                                              |
+| -------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Translation (MT)     | 54 African languages, to and from each other and English, French and Chinese | NLLB-200 (600M, 1.3B, 3.3B), M2M100 1.2B, MADLAD-400 MT 3B                          |
+| Speech to text (ASR) | 43 African languages                                                         | Whisper Large v3, Whisper Large v3 Turbo, Whisper Small, MMS-1B All, SeamlessM4T v2 |
+| Text to speech (TTS) | 30 African languages                                                         | MMS-TTS, SeamlessM4T v2                                                             |
+
+English, French and Chinese are _bridge_ languages for translation only, so people (for example refugees) can judge translation between their language and the languages they need. Every translation has an African language on at least one side.
+
+Each vote is tagged with one of 13 domains: General, Health, Education, Agriculture, Sport, Culture, News, Politics, Tech, Legal, Construction, Business and Environment.
 
 ## How a round works
 
-1. Pick languages and enter text (or record/upload audio), or step through the built-in sample prompts with **Prev / Next**. `/` opens the MT page.
-2. The server picks 2–3 random eligible models, runs them in parallel and returns the outputs as **Model A / B (/ C)**. If a model fails, another eligible model takes its place; if none is left, the round continues with two.
-3. The person orders the outputs best to worst (↑ ↓), gives each 1–5 stars, picks the domain and can add a reference output.
-4. On submit the model names are revealed and the vote is added to the leaderboard (Elo from the order, plus average star score).
+1. Pick the language(s), then type text (up to 250 words for MT, 100 for TTS), record or upload audio, or step through the built-in samples with **Prev / Next**.
+2. The server picks 2–3 random models that support the selection, runs them in parallel and returns their outputs as **Model A, B and C**. If a model fails, another eligible model takes its place.
+3. Order the outputs best to worst (↑ ↓), give each 1–5 stars and pick the domain.
+4. Submit: the model names are revealed and the vote is added to the leaderboard.
 
-Which model sits behind each slot is sealed in an AES-256-GCM token, so the browser cannot see or tamper with it before voting. Each battle accepts exactly one vote.
+If only one model supports a language, the round shows that single output to rate with stars. It counts towards votes and the average score, but not towards the ranking.
+
+Which model sits behind each slot is sealed in an AES-256-GCM token, so the browser cannot see or change it before voting. Each round accepts exactly one vote.
+
+## Ratings
+
+Each ranking counts as pairwise results between its outputs (with three: 1st beats 2nd and 3rd, 2nd beats 3rd), scored with Elo (start 1000, K = 16) and replayed in vote order for the selected service, language and domain. Models with fewer than 5 votes in a view are shown as provisional.
 
 ## Getting started
+
+Requires Node.js 20 or later.
 
 ```bash
 cp .env.example .env.local   # add HF_TOKEN to run real models
 npm install
-npm run dev
+npm run dev                  # http://localhost:3000
 ```
 
-Without `HF_TOKEN` the app runs in **demo mode**: outputs are placeholders and votes go to a separate file (`data/votes.demo.jsonl`), so they never mix with real results.
+Without `HF_TOKEN` the app runs in **demo mode**: outputs are placeholders, and votes go to a separate file (`data/votes.demo.jsonl`) so they never mix with real results.
 
-## Models
+### Configuration
 
-All models are open-source and called through Hugging Face Inference by default (`src/lib/models.ts`).
+| Variable                 | Purpose                                                                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `HF_TOKEN`               | Hugging Face access token. Without it the app runs in demo mode.                                                       |
+| `BATTLE_SECRET`          | Secret used to seal round tokens. Required in production.                                                              |
+| `SITE_URL`               | Public address of the site, e.g. `https://your-domain`. Needed in production so link previews use absolute image URLs. |
+| `HF_ENDPOINT_<MODEL_ID>` | Dedicated endpoint for one model (see below).                                                                          |
+| `INFERENCE_MODE`         | Set to `demo` to force demo mode.                                                                                      |
+| `HF_INFERENCE_BASE_URL`  | Base URL for hosted inference (default: the Hugging Face router).                                                      |
+| `INFERENCE_TIMEOUT_MS`   | Per-model timeout (default 60000).                                                                                     |
+| `DATA_DIR`               | Where votes and generated samples are stored (default `./data`).                                                       |
 
-| Task | Models |
-| --- | --- |
-| Translation | NLLB-200 (600M, 1.3B, 3.3B), M2M100 1.2B, MADLAD-400 3B |
-| Speech to text | Whisper Large v3, Whisper Large v3 Turbo, Whisper Small, MMS-1B All, Distil-Whisper Large v3 |
-| Text to speech | MMS-TTS, Kokoro, Bark Small, Parler-TTS Mini, SpeechT5 |
-
-Not every model is deployed on the free serverless tier. For reliable results, point a model at a dedicated Inference Endpoint or your own server:
+Models are called through Hugging Face Inference by default. Not every model is available on the free serverless tier, so for reliable results point a model at a dedicated Inference Endpoint or your own server:
 
 ```bash
 HF_ENDPOINT_NLLB_200_3_3B=https://your-endpoint.endpoints.huggingface.cloud
 ```
 
-The variable name is `HF_ENDPOINT_` plus the model id in upper case, with non-alphanumerics replaced by `_`.
+The variable name is `HF_ENDPOINT_` plus the model id in upper case, with anything other than letters and digits replaced by `_`.
 
-Every language that at least one model supports is listed. With two or more models a round shows 2–3 outputs to rank; when only one model supports the selection, the round shows that single output to rate with stars (no ranking, no Elo change; it counts towards votes and average score). MMS coverage per language (`mms` for ASR, `mmsTts` for TTS) was checked against the `facebook/mms-1b-all` adapters and the `facebook/mms-tts-*` checkpoints on Hugging Face.
+SeamlessM4T v2 has no hosted pipeline, so it needs a dedicated endpoint (`HF_ENDPOINT_SEAMLESS_M4T_V2_ASR`, `HF_ENDPOINT_SEAMLESS_M4T_V2_TTS`). The endpoint accepts `{ inputs, parameters: { task, src_lang?, tgt_lang } }`, where ASR inputs are base64 audio, and returns `{ text }` or audio bytes. Without one it fails, and another eligible model takes its slot.
 
-SeamlessM4T v2 (`hf-seamless`) has no hosted pipeline, so it needs a dedicated endpoint (`HF_ENDPOINT_SEAMLESS_M4T_V2_ASR`, `HF_ENDPOINT_SEAMLESS_M4T_V2_TTS`) that accepts `{ inputs, parameters: { task, src_lang?, tgt_lang } }` (ASR inputs are base64 audio) and returns `{ text }` or audio bytes. Without one it fails and another eligible model takes its slot. To add a model, add an entry to `MODELS` with its `supports()` rule and adapter.
+## Customising
 
-## Ratings
+Languages, services, domains and the app name each live in one file under `src/constants/`. Edit them there and the pickers, leaderboard, About page and API validation all follow.
 
-Each ranking counts as pairwise results between its outputs (with three: 1st > 2nd, 1st > 3rd, 2nd > 3rd), scored with Elo (start 1000, K = 16) and replayed in vote order for the selected task and domain. Models with fewer than 5 votes in a view are shown as provisional.
+| File                              | What it holds                                                                                                                                                              |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/constants/languages.ts`      | Every language: name, native name, ISO 639-1 / 639-3 codes, which services it is offered for (`services: { mt, asr, tts }`) and the code each model family uses (`models`) |
+| `src/constants/services.ts`       | MT, ASR and TTS: labels, descriptions, page links and icons                                                                                                                |
+| `src/constants/domains.ts`        | The 13 domains: labels, descriptions and icons                                                                                                                             |
+| `src/constants/sample-prompts.ts` | The built-in English sample prompts                                                                                                                                        |
+| `src/constants/app.ts`            | App name, tagline and the meaning of the name                                                                                                                              |
+
+A language appears for a service only when its flag is `true`. It also needs a model code for that service: in development the server logs a warning for any language that has a service switched on but no model to run it. Language and domain ids are stored with every vote, so don't change them for existing entries.
+
+To add a model, add an entry to `MODELS` in `src/lib/models.ts` with its `supports()` rule and adapter.
+
+The sample prompts are written in English. On the ASR and TTS pages they are machine-translated into the selected language (strongest NLLB model first) and, for ASR, spoken with MMS-TTS. Results are cached in `data/samples/`, so each sample is generated once.
 
 ## Project layout
 
 ```
-src/app/                    pages and API routes (/api/battles, /api/votes)
-src/components/eval/        evaluation UI: workspaces, ranking panel, stars, domain chips, recorder
-src/lib/models.ts           model registry
-src/lib/inference/          Hugging Face and demo providers
-src/lib/battle.ts           battle orchestration and voting
-src/lib/battle-token.ts     sealed battle tokens
-src/lib/store.ts            append-only vote ledger (JSON Lines)
-src/lib/ratings.ts          Elo leaderboard
+src/app/                  pages, API routes (/api/battles, /api/votes, /api/samples), icons, manifest
+src/constants/            languages, services, domains, sample prompts, app name
+src/components/eval/      evaluation UI: workspaces, language bar, output cards, waveform player, recorder
+src/components/           site header, leaderboard filters, tab bars
+src/lib/models.ts         model registry
+src/lib/support.ts        which models and languages a request can use
+src/lib/inference/        Hugging Face and demo providers
+src/lib/battle.ts         rounds and voting
+src/lib/battle-token.ts   sealed round tokens
+src/lib/store.ts          append-only vote ledger (JSON Lines)
+src/lib/ratings.ts        Elo leaderboard
+public/                   logo files
+docs/                     README images
 ```
+
+## Logo files
+
+All logo versions are generated from `public/logo.png` (orange wordmark on black):
+
+| File                                                 | Use                                                              |
+| ---------------------------------------------------- | ---------------------------------------------------------------- |
+| `public/logo-wordmark.png`                           | Site header in light mode (brand colour, transparent background) |
+| `public/logo-wordmark-white.png`                     | Site header in dark mode (white, transparent background)         |
+| `public/logo-mark.png`, `public/logo-mark-white.png` | The "E" mark alone, transparent, brand colour / white            |
+| `src/app/favicon.ico`, `src/app/icon.png`            | Browser tab icon                                                 |
+| `src/app/apple-icon.png`                             | iPhone / iPad home screen                                        |
+| `public/icon-192.png`, `public/icon-512.png`         | Installed app icons (`src/app/manifest.ts`)                      |
+| `src/app/opengraph-image.png`                        | Link previews when the site is shared                            |
 
 ## Next steps
 
 - Move the vote ledger to Postgres (only `src/lib/store.ts` changes).
 - Add rate limiting and sign-in to reduce vote spam.
-- Add bootstrapped confidence intervals to the leaderboard.
+- Add confidence intervals to the leaderboard.
+- Replace the machine-translated samples with human-written sample sets per language.

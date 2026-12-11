@@ -1,6 +1,6 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import type { Task } from "./models";
+import type { Task } from "@/constants/services";
 
 /**
  * A battle is stateless: which model sits behind slot A/B/C is sealed in an

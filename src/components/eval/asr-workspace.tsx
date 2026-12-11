@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import type { Language } from "@/lib/languages";
+import type { Language } from "@/constants/languages";
 import { AudioInput } from "./audio-input";
 import { ActionButton } from "./buttons";
 import { EvalPanel } from "./eval-panel";
@@ -44,10 +44,9 @@ export function AsrWorkspace({ languages }: { languages: Language[] }) {
   function fetchOnly(i: number, lang: string, autorun = false) {
     const id = ++request.current;
     fetchSample(i, lang, "audio")
-      .then(({ file, text }) => {
+      .then((file) => {
         if (id !== request.current) return;
         setAudio(file);
-        prompt.fill(text);
         if (autorun) run(file, lang);
       })
       .catch((error: Error) => id === request.current && toast.error(error.message))
@@ -101,7 +100,6 @@ export function AsrWorkspace({ languages }: { languages: Language[] }) {
             onChange={takeAudio}
             disabled={running}
             loading={loading}
-            caption={samples && prompt.text ? `“${prompt.text}”` : undefined}
             action={
               <ActionButton onClick={() => run()} disabled={!audio || loading || running}>
                 {running ? "Transcribing…" : "Transcribe"}
@@ -115,7 +113,6 @@ export function AsrWorkspace({ languages }: { languages: Language[] }) {
             battle={battle}
             domain={prompt.domain}
             onDomainChange={prompt.setDomain}
-            allowReference
             emptyText="Transcript"
             pager={
               samples

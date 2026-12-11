@@ -1,6 +1,6 @@
 "use client";
 
-import { getLanguage, LANGUAGES } from "@/lib/languages";
+import { getLanguage, languagesFor } from "@/constants/languages";
 import { countWords, MAX_WORDS } from "@/lib/limits";
 import { ActionButton } from "./buttons";
 import { EvalPanel } from "./eval-panel";
@@ -10,6 +10,8 @@ import { SourceText, WorkspaceGrid } from "./source-text";
 import { useBattle } from "./use-battle";
 
 const FALLBACK = "am";
+/** Languages switched on for translation in src/constants/languages.ts. */
+const MT_LANGUAGES = languagesFor("mt");
 const isBridge = (code: string) => !!getLanguage(code)?.bridge;
 
 export function MtWorkspace() {
@@ -56,8 +58,8 @@ export function MtWorkspace() {
   return (
     <div className="space-y-3">
       <LanguageBar
-        source={{ choice: source, languages: LANGUAGES, label: "Source languages" }}
-        target={{ choice: target, languages: LANGUAGES, label: "Target languages" }}
+        source={{ choice: source, languages: MT_LANGUAGES, label: "Source languages" }}
+        target={{ choice: target, languages: MT_LANGUAGES, label: "Target languages" }}
         onSelectSource={selectSource}
         onSelectTarget={selectTarget}
         onSwap={swap}
@@ -96,7 +98,6 @@ export function MtWorkspace() {
             battle={battle}
             domain={prompt.domain}
             onDomainChange={prompt.setDomain}
-            allowReference
             emptyText="Translation"
             outputDir={getLanguage(target.value)?.rtl ? "rtl" : "ltr"}
             pager={

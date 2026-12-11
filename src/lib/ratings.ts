@@ -1,5 +1,6 @@
-import type { DomainId } from "./domains";
-import { modelsForTask, toModelInfo, type ModelInfo, type Task } from "./models";
+import type { DomainId } from "@/constants/domains";
+import { modelsForTask, toModelInfo, type ModelInfo } from "./models";
+import { type Task } from "@/constants/services";
 import type { Vote } from "./store";
 
 export const INITIAL_RATING = 1000;

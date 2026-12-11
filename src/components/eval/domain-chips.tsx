@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
-import { DOMAINS, type DomainId } from "@/lib/domains";
+import { DOMAINS, type DomainId } from "@/constants/domains";
 import { cn } from "@/lib/utils";
 
 export function DomainChips({

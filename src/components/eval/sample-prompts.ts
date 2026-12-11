@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { DEFAULT_DOMAIN, SAMPLE_PROMPTS, type DomainId } from "@/lib/domains";
+import { DEFAULT_DOMAIN, type DomainId } from "@/constants/domains";
+import { SAMPLE_PROMPTS } from "@/constants/sample-prompts";
 
 export type DataSource = "samples" | "custom";
 
@@ -12,7 +13,7 @@ export const DATA_OPTIONS: { value: DataSource; label: string }[] = [
 
 /** Fetch sample i in a language: its text, or (as="audio") the spoken clip as a File plus its script. */
 export async function fetchSample(i: number, lang: string): Promise<string>;
-export async function fetchSample(i: number, lang: string, as: "audio"): Promise<{ file: File; text: string }>;
+export async function fetchSample(i: number, lang: string, as: "audio"): Promise<File>;
 export async function fetchSample(i: number, lang: string, as?: "audio") {
   const res = await fetch(`/api/samples/${i}?lang=${encodeURIComponent(lang)}${as ? "&as=audio" : ""}`);
   if (!res.ok) {
@@ -24,8 +25,7 @@ export async function fetchSample(i: number, lang: string, as?: "audio") {
   const blob = await res.blob();
   const type = blob.type || "audio/wav";
   const ext = type.split("/")[1]?.replace("x-", "") || "wav";
-  const file = new File([blob], `sample-${String(i + 1).padStart(2, "0")}-${lang}.${ext}`, { type });
-  return { file, text: decodeURIComponent(res.headers.get("X-Sample-Text") ?? "") };
+  return new File([blob], `sample-${String(i + 1).padStart(2, "0")}-${lang}.${ext}`, { type });
 }
 
 export const AUDIO_DATA_OPTIONS: { value: DataSource; label: string }[] = [

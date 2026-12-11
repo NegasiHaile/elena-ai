@@ -1,15 +1,20 @@
-import { AFRICAN_LANGUAGES, type Language } from "./languages";
-import { MIN_BATTLE_SIZE, MODELS, type Task } from "./models";
+import { LANGUAGES, type Language } from "@/constants/languages";
+import { serviceForTask, type Task } from "@/constants/services";
+import { MODELS } from "./models";
 
 type Ctx = { source?: Language; target?: Language; language?: Language };
 
 /**
- * Whether the arena covers this request at all: speech tasks are African-only,
- * and a translation needs an African language on at least one side.
+ * Whether the arena offers this request, going by the `services` flags in
+ * src/constants/languages.ts. A translation also needs an African language on
+ * at least one side (bridge languages can't be paired with each other).
  */
 export function inScope(task: Task, ctx: Ctx) {
-  if (task === "translation") return !ctx.source?.bridge || !ctx.target?.bridge;
-  return !!ctx.language && !ctx.language.bridge;
+  if (task === "translation") {
+    const { source, target } = ctx;
+    return !!source?.services.mt && !!target?.services.mt && !(source.bridge && target.bridge);
+  }
+  return !!ctx.language?.services[serviceForTask(task).id];
 }
 
 export function eligibleModels(task: Task, ctx: Ctx) {
@@ -17,7 +22,26 @@ export function eligibleModels(task: Task, ctx: Ctx) {
   return MODELS.filter((m) => m.task === task && m.supports(ctx));
 }
 
-/** Languages at least one model supports (single-language tasks). One model means a rate-only round. */
-export function arenaLanguages(task: Exclude<Task, "translation">) {
-  return AFRICAN_LANGUAGES.filter((language) => eligibleModels(task, { language }).length >= MIN_BATTLE_SIZE);
+// In development, point out languages that have a service switched on but no model code to run it.
+if (process.env.NODE_ENV === "development") {
+  const partner = (language: Language) => LANGUAGES.find((l) => l.code !== language.code && l.services.mt && !l.bridge);
+  const unrunnable = LANGUAGES.flatMap((language) => {
+    const missing: string[] = [];
+    const other = partner(language);
+    if (
+      language.services.mt &&
+      other &&
+      !eligibleModels("translation", { source: language, target: other }).length &&
+      !eligibleModels("translation", { source: other, target: language }).length
+    ) {
+      missing.push("mt");
+    }
+    for (const task of ["asr", "tts"] as const) {
+      if (language.services[task] && !eligibleModels(task, { language }).length) missing.push(task);
+    }
+    return missing.length ? [`${language.name} (${missing.join(", ")})`] : [];
+  });
+  if (unrunnable.length) {
+    console.warn(`[languages] Service on but no model has a code for it: ${unrunnable.join("; ")}`);
+  }
 }

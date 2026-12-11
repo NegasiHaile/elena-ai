@@ -72,8 +72,8 @@ export async function runHuggingFace(model: ModelSpec, req: InferenceRequest): P
         JSON.stringify({
           inputs: req.text,
           parameters: {
-            src_lang: isNllb ? req.source.nllb : req.source.m2m,
-            tgt_lang: isNllb ? req.target.nllb : req.target.m2m,
+            src_lang: isNllb ? req.source.models.nllb : req.source.models.m2m,
+            tgt_lang: isNllb ? req.target.models.nllb : req.target.models.m2m,
           },
         }),
         "application/json",
@@ -85,7 +85,7 @@ export async function runHuggingFace(model: ModelSpec, req: InferenceRequest): P
       const res = await post(
         model,
         req,
-        JSON.stringify({ inputs: `<2${req.target.madlad}> ${req.text}`, parameters: { max_new_tokens: 512 } }),
+        JSON.stringify({ inputs: `<2${req.target.models.madlad}> ${req.text}`, parameters: { max_new_tokens: 512 } }),
         "application/json",
       );
       return { kind: "text", text: pickText(await res.json(), ["generated_text", "translation_text"]) };
@@ -106,7 +106,7 @@ export async function runHuggingFace(model: ModelSpec, req: InferenceRequest): P
       if (req.task === "asr") {
         const body = {
           inputs: Buffer.from(req.audio.bytes).toString("base64"),
-          parameters: { task: "asr", tgt_lang: req.language.seamless },
+          parameters: { task: "asr", tgt_lang: req.language.models.seamless },
         };
         const res = await post(model, req, JSON.stringify(body), "application/json");
         return { kind: "text", text: pickText(await res.json(), ["text", "generated_text"]) };
@@ -114,7 +114,7 @@ export async function runHuggingFace(model: ModelSpec, req: InferenceRequest): P
       if (req.task === "tts") {
         const body = {
           inputs: req.text,
-          parameters: { task: "tts", src_lang: req.language.seamless, tgt_lang: req.language.seamless },
+          parameters: { task: "tts", src_lang: req.language.models.seamless, tgt_lang: req.language.models.seamless },
         };
         return audioOutput(model, await post(model, req, JSON.stringify(body), "application/json"));
       }

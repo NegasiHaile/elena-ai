@@ -1,20 +1,19 @@
 "use client";
 
-import { Info, Languages, Menu, Mic, Trophy, Volume2, X } from "lucide-react";
+import { Info, Menu, Trophy, X, type LucideIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { APP_TAGLINE, APP_NAME } from "@/constants/app";
+import { DEFAULT_SERVICE, SERVICE_LIST, SERVICES } from "@/constants/services";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
 
-type NavItem = { href: string; label: string; long: string; hint: string; icon: typeof Mic };
+type NavItem = { href: string; label: string; long: string; hint: string; icon: LucideIcon };
 
 /** Evaluation pages first, then the results and the about page. */
-const EVALUATE: NavItem[] = [
-  { href: "/mt", label: "MT", long: "Translation", hint: "Compare translations blind", icon: Languages },
-  { href: "/asr", label: "ASR", long: "Speech to Text", hint: "Compare transcripts of speech", icon: Mic },
-  { href: "/tts", label: "TTS", long: "Text to Speech", hint: "Compare synthetic voices", icon: Volume2 },
-];
+const EVALUATE: NavItem[] = SERVICE_LIST.map((s) => ({ href: s.href, label: s.short, long: s.name, hint: s.hint, icon: s.icon }));
 const MORE: NavItem[] = [
   { href: "/leaderboard", label: "Leaderboard", long: "Leaderboard", hint: "Rankings by task, language and domain", icon: Trophy },
   { href: "/about", label: "About", long: "About", hint: "Leaderboard, benchmark, private evaluation", icon: Info },
@@ -42,9 +41,29 @@ export function SiteHeader() {
   return (
     <header ref={root} className="bg-background/90 sticky top-0 z-40 border-b backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-[1680px] items-center gap-3 px-4 sm:px-6 md:h-16 lg:px-12">
-        <Link href="/mt" className="flex shrink-0 items-center gap-2.5" onClick={() => setMenu(false)}>
-          <Logo />
-          <span className="text-[17px] font-semibold tracking-tight md:text-[19px]">Quanqua Board</span>
+        <Link
+          href={SERVICES[DEFAULT_SERVICE].href}
+          title={`${APP_NAME} · ${APP_TAGLINE}`}
+          className="flex shrink-0 items-center"
+          onClick={() => setMenu(false)}
+        >
+          {/* Wordmark generated from public/logo.png: brand colour in light mode, white in dark mode. */}
+          <Image
+            src="/logo-wordmark.png"
+            alt={APP_NAME}
+            width={1718}
+            height={207}
+            priority
+            className="h-[18px] w-auto md:h-5 dark:hidden"
+          />
+          <Image
+            src="/logo-wordmark-white.png"
+            alt={APP_NAME}
+            width={1718}
+            height={207}
+            priority
+            className="hidden h-[18px] w-auto md:h-5 dark:block"
+          />
         </Link>
 
         {/* Phones: the current page next to the brand. */}
@@ -167,16 +186,5 @@ function MenuGroup({
         })}
       </ul>
     </div>
-  );
-}
-
-/** Brand mark: a "Q" monogram (ring with a tail) on a terracotta tile. */
-function Logo() {
-  return (
-    <svg viewBox="0 0 28 28" className="size-7 shrink-0" aria-hidden="true">
-      <rect width="28" height="28" rx="8" className="fill-brand" />
-      <circle cx="13.25" cy="13.25" r="6" fill="none" strokeWidth="3" className="stroke-brand-foreground" />
-      <path d="M17.6 17.6 L21.5 21.5" strokeWidth="3" strokeLinecap="round" className="stroke-brand-foreground" />
-    </svg>
   );
 }

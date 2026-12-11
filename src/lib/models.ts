@@ -1,32 +1,7 @@
-import type { Language } from "./languages";
+import type { Language } from "@/constants/languages";
+import type { Task } from "@/constants/services";
 
-export const TASKS = ["translation", "asr", "tts"] as const;
-export type Task = (typeof TASKS)[number];
-
-export const TASK_META: Record<Task, { label: string; short: string; href: string; description: string }> = {
-  translation: {
-    label: "Translation",
-    short: "MT",
-    href: "/mt",
-    description: "Enter text, compare anonymous translations, rank them.",
-  },
-  asr: {
-    label: "Speech to Text",
-    short: "ASR",
-    href: "/asr",
-    description: "Record or upload audio, compare anonymous transcripts, rank them.",
-  },
-  tts: {
-    label: "Text to Speech",
-    short: "TTS",
-    href: "/tts",
-    description: "Enter text, listen to anonymous voices, rank them.",
-  },
-};
-
-export function isTask(value: unknown): value is Task {
-  return typeof value === "string" && (TASKS as readonly string[]).includes(value);
-}
+export type { Task };
 
 /**
  * How a model is called. Each adapter lives in `src/lib/inference`.
@@ -70,7 +45,7 @@ export const MODELS: ModelSpec[] = [
     url: hf("facebook/nllb-200-distilled-600M"),
     adapter: "hf-translation",
     repo: fixed("facebook/nllb-200-distilled-600M"),
-    supports: ({ source, target }) => !!source?.nllb && !!target?.nllb,
+    supports: ({ source, target }) => !!source?.models.nllb && !!target?.models.nllb,
   },
   {
     id: "nllb-200-distilled-1.3b",
@@ -82,7 +57,7 @@ export const MODELS: ModelSpec[] = [
     url: hf("facebook/nllb-200-distilled-1.3B"),
     adapter: "hf-translation",
     repo: fixed("facebook/nllb-200-distilled-1.3B"),
-    supports: ({ source, target }) => !!source?.nllb && !!target?.nllb,
+    supports: ({ source, target }) => !!source?.models.nllb && !!target?.models.nllb,
   },
   {
     id: "nllb-200-3.3b",
@@ -94,7 +69,7 @@ export const MODELS: ModelSpec[] = [
     url: hf("facebook/nllb-200-3.3B"),
     adapter: "hf-translation",
     repo: fixed("facebook/nllb-200-3.3B"),
-    supports: ({ source, target }) => !!source?.nllb && !!target?.nllb,
+    supports: ({ source, target }) => !!source?.models.nllb && !!target?.models.nllb,
   },
   {
     id: "m2m100-1.2b",
@@ -106,7 +81,7 @@ export const MODELS: ModelSpec[] = [
     url: hf("facebook/m2m100_1.2B"),
     adapter: "hf-translation",
     repo: fixed("facebook/m2m100_1.2B"),
-    supports: ({ source, target }) => !!source?.m2m && !!target?.m2m,
+    supports: ({ source, target }) => !!source?.models.m2m && !!target?.models.m2m,
   },
   {
     id: "madlad400-3b-mt",
@@ -118,7 +93,7 @@ export const MODELS: ModelSpec[] = [
     url: hf("google/madlad400-3b-mt"),
     adapter: "hf-madlad",
     repo: fixed("google/madlad400-3b-mt"),
-    supports: ({ target }) => !!target?.madlad,
+    supports: ({ target }) => !!target?.models.madlad,
   },
 
   // ── Speech to text ──────────────────────────────────────────
@@ -132,7 +107,7 @@ export const MODELS: ModelSpec[] = [
     url: hf("openai/whisper-large-v3"),
     adapter: "hf-asr",
     repo: fixed("openai/whisper-large-v3"),
-    supports: ({ language }) => !!language?.whisper,
+    supports: ({ language }) => !!language?.models.whisper,
   },
   {
     id: "whisper-large-v3-turbo",
@@ -144,7 +119,7 @@ export const MODELS: ModelSpec[] = [
     url: hf("openai/whisper-large-v3-turbo"),
     adapter: "hf-asr",
     repo: fixed("openai/whisper-large-v3-turbo"),
-    supports: ({ language }) => !!language?.whisper,
+    supports: ({ language }) => !!language?.models.whisper,
   },
   {
     id: "whisper-small",
@@ -156,7 +131,7 @@ export const MODELS: ModelSpec[] = [
     url: hf("openai/whisper-small"),
     adapter: "hf-asr",
     repo: fixed("openai/whisper-small"),
-    supports: ({ language }) => !!language?.whisper,
+    supports: ({ language }) => !!language?.models.whisper,
   },
   {
     id: "mms-1b-all",
@@ -168,7 +143,7 @@ export const MODELS: ModelSpec[] = [
     url: hf("facebook/mms-1b-all"),
     adapter: "hf-asr",
     repo: fixed("facebook/mms-1b-all"),
-    supports: ({ language }) => !!language?.mms,
+    supports: ({ language }) => !!language?.models.mms,
   },
 
   {
@@ -181,7 +156,7 @@ export const MODELS: ModelSpec[] = [
     url: hf("facebook/seamless-m4t-v2-large"),
     adapter: "hf-seamless",
     repo: fixed("facebook/seamless-m4t-v2-large"),
-    supports: ({ language }) => !!language?.seamless,
+    supports: ({ language }) => !!language?.models.seamless,
   },
 
   // ── Text to speech ──────────────────────────────────────────
@@ -194,8 +169,8 @@ export const MODELS: ModelSpec[] = [
     params: "36M",
     url: hf("facebook/mms-tts"),
     adapter: "hf-tts",
-    repo: ({ language }) => `facebook/mms-tts-${language?.mmsTts}`,
-    supports: ({ language }) => !!language?.mmsTts,
+    repo: ({ language }) => `facebook/mms-tts-${language?.models.mmsTts}`,
+    supports: ({ language }) => !!language?.models.mmsTts,
   },
   {
     id: "seamless-m4t-v2-tts",
@@ -207,7 +182,7 @@ export const MODELS: ModelSpec[] = [
     url: hf("facebook/seamless-m4t-v2-large"),
     adapter: "hf-seamless",
     repo: fixed("facebook/seamless-m4t-v2-large"),
-    supports: ({ language }) => !!language?.seamlessTts,
+    supports: ({ language }) => !!language?.models.seamlessTts,
   },
 ];
 

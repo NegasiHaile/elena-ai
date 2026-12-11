@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowLeftRight, Check, ChevronDown, ChevronUp, History, Search } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Language } from "@/lib/languages";
+import type { Language } from "@/constants/languages";
 import { cn } from "@/lib/utils";
 
 /* ─── State ──────────────────────────────────────────────────────────── */
@@ -92,7 +92,7 @@ export function TabSelect<T extends string>({
                 <SelectPrimitive.Item
                   key={o.value}
                   value={o.value}
-                  className="data-[highlighted]:bg-muted data-[state=checked]:bg-brand-soft data-[state=checked]:text-brand-strong flex h-10 cursor-default items-center gap-2 rounded-md pr-3 pl-2 text-[15px] outline-none select-none"
+                  className="data-[highlighted]:bg-muted data-[state=checked]:bg-brand-soft data-[state=checked]:text-brand-strong flex h-10 cursor-pointer items-center gap-2 rounded-md pr-3 pl-2 text-[15px] outline-none select-none"
                 >
                   <span className="grid size-5 shrink-0 place-items-center">
                     <SelectPrimitive.ItemIndicator>
@@ -228,7 +228,7 @@ function Tabs({
   other,
 }: {
   side: SideProps;
-  /** Language selected on the other side: shown but disabled among the recents. */
+  /** Language selected on the other side: still clickable; picking it swaps the two sides. */
   other?: string;
   /** Show only the selected language until lg (translation bar, where two sides + Data share a row). */
   compact?: boolean;
@@ -252,13 +252,11 @@ function Tabs({
             type="button"
             role="tab"
             aria-selected={selected}
-            disabled={code === other}
-            title={code === other ? `${lang.name} is selected on the other side` : undefined}
+            title={code === other ? `${lang.name} is on the other side — choosing it swaps the languages` : undefined}
             onClick={() => onPick(code)}
             // On small screens only the selected language shows, and it may truncate so everything fits.
             className={cn(
               tabClass(selected),
-              "disabled:pointer-events-none disabled:opacity-40",
               compact
                 ? !selected ? "hidden lg:block" : "max-lg:min-w-0 max-lg:shrink max-lg:truncate"
                 : !selected ? "hidden sm:block" : "max-sm:min-w-0 max-sm:shrink max-sm:truncate",
@@ -290,14 +288,12 @@ function PickerItem({
   onClick,
   title,
   icon,
-  muted,
   children,
 }: {
   selected: boolean;
   onClick: () => void;
   title: string;
   icon?: React.ReactNode;
-  muted?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -307,11 +303,7 @@ function PickerItem({
       title={title}
       className={cn(
         "flex h-10 w-full items-center gap-2 rounded-md pr-3 pl-2 text-left text-[15px] transition-colors",
-        selected
-          ? "bg-brand-soft text-brand-strong"
-          : muted
-            ? "text-muted-foreground hover:bg-muted"
-            : "hover:bg-muted text-foreground/90",
+        selected ? "bg-brand-soft text-brand-strong" : "hover:bg-muted text-foreground/90",
       )}
     >
       <span className="text-muted-foreground grid size-5 shrink-0 place-items-center">
@@ -405,7 +397,6 @@ export function LanguagePicker({
                     onClick={() => onPick(lang.code)}
                     title={swaps ? `${lang.name} is on the other side — choosing it swaps the languages` : lang.native}
                     icon={swaps ? <ArrowLeftRight className="size-4" /> : recent ? <History className="size-4" /> : null}
-                    muted={swaps}
                   >
                     {lang.name}
                   </PickerItem>

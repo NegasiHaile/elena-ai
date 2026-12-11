@@ -1,8 +1,8 @@
 import "server-only";
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { DomainId } from "./domains";
-import type { Task } from "./models";
+import type { DomainId } from "@/constants/domains";
+import type { Task } from "@/constants/services";
 
 /**
  * Append-only vote ledger (JSON Lines). Simple and durable for a single
@@ -17,7 +17,6 @@ export type Vote = {
   scores?: Record<string, number>; // model id → 1–5 stars
   meta: Record<string, string>;
   input?: string;
-  reference?: string; // optional human reference output
   createdAt: string;
 };
 

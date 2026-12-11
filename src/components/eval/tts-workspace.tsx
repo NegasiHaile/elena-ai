@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import type { Language } from "@/lib/languages";
+import type { Language } from "@/constants/languages";
 import { countWords, MAX_WORDS } from "@/lib/limits";
 import { ActionButton } from "./buttons";
 import { EvalPanel } from "./eval-panel";

@@ -1,32 +1,4 @@
-export const DOMAINS = [
-  { id: "general", label: "General" },
-  { id: "health", label: "Health" },
-  { id: "education", label: "Education" },
-  { id: "agriculture", label: "Agriculture" },
-  { id: "sport", label: "Sport" },
-  { id: "culture", label: "Culture" },
-  { id: "news", label: "News" },
-  { id: "politics", label: "Politics" },
-  { id: "tech", label: "Tech" },
-  { id: "legal", label: "Legal" },
-  { id: "construction", label: "Construction" },
-  { id: "business", label: "Business" },
-  { id: "environment", label: "Environment" },
-] as const;
-
-export type DomainId = (typeof DOMAINS)[number]["id"];
-
-export const DEFAULT_DOMAIN: DomainId = "general";
-
-export const DOMAIN_IDS = DOMAINS.map((d) => d.id) as DomainId[];
-
-export function isDomain(value: unknown): value is DomainId {
-  return typeof value === "string" && (DOMAIN_IDS as string[]).includes(value);
-}
-
-export function domainLabel(id: string) {
-  return DOMAINS.find((d) => d.id === id)?.label ?? id;
-}
+import type { DomainId } from "./domains";
 
 /** Built-in English prompt set, browsable with Prev / Next. */
 export const SAMPLE_PROMPTS: { domain: DomainId; text: string }[] = [

@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import type { Reveal } from "@/lib/battle";
-import type { DomainId } from "@/lib/domains";
+import type { DomainId } from "@/constants/domains";
 import type { BattleOutput } from "@/lib/inference/types";
 
 export type BattleState =
@@ -16,7 +16,6 @@ export type VotePayload = {
   ranking: number[];
   scores: number[];
   domain: DomainId;
-  reference?: string;
 };
 
 async function request<T>(url: string, init: RequestInit): Promise<T> {

@@ -6,7 +6,7 @@ export const maxDuration = 120;
 /**
  * A built-in sample prompt in the given language.
  *   ?lang=sw            → { text }
- *   ?lang=sw&as=audio   → the spoken sample (ASR input); its script in X-Sample-Text
+ *   ?lang=sw&as=audio   → the spoken sample (ASR input)
  */
 export async function GET(request: Request, ctx: RouteContext<"/api/samples/[index]">) {
   const { index } = await ctx.params;
@@ -18,11 +18,10 @@ export async function GET(request: Request, ctx: RouteContext<"/api/samples/[ind
   try {
     if (params.get("as") !== "audio") return Response.json({ text: await sampleText(i, lang) });
 
-    const { bytes, type, text } = await sampleAudio(i, lang);
+    const { bytes, type } = await sampleAudio(i, lang);
     return new Response(new Uint8Array(bytes), {
       headers: {
         "Content-Type": type,
-        "X-Sample-Text": encodeURIComponent(text),
         "Cache-Control": "private, max-age=3600",
       },
     });

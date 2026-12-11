@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { BattleError, startBattle } from "@/lib/battle";
 import type { InferenceRequest } from "@/lib/inference";
-import { getLanguage } from "@/lib/languages";
+import { getLanguage } from "@/constants/languages";
 import { countWords, MAX_TEXT, MAX_WORDS } from "@/lib/limits";
 
 export const runtime = "nodejs";

@@ -4,7 +4,7 @@ import { ArrowLeftRight, ChevronDown, ChevronUp } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LanguagePicker, tabClass } from "@/components/eval/language-bar";
-import type { Language } from "@/lib/languages";
+import type { Language } from "@/constants/languages";
 import { cn } from "@/lib/utils";
 
 type Side = { key: "from" | "to" | "lang"; label: string; any: string; value: string };

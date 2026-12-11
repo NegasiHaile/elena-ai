@@ -2,7 +2,6 @@
 export const MAX_WORDS = { translation: 250, tts: 100 } as const;
 /** Hard character cap behind the word limit (guards against one endless "word"). */
 export const MAX_TEXT = 5000;
-export const MAX_REFERENCE = 2500;
 
 const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity: "word" }) : null;
 

@@ -6,13 +6,12 @@ import { toast } from "sonner";
 import { OutlineButton } from "./buttons";
 import { InputPane } from "./source-text";
 import { cn } from "@/lib/utils";
-import { LiveWave, WaveformPlayer } from "./waveform";
+import { LiveWave, WaveformPlayer, WaveSkeleton } from "./waveform";
 
 const MAX_SECONDS = 30;
 const MAX_BYTES = 10 * 1024 * 1024;
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-const size = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
 type Props = {
   value: File | null;
@@ -21,12 +20,11 @@ type Props = {
   /** Input is being fetched (e.g. a built-in sample). */
   loading?: boolean;
   /** Shown under the player, e.g. the script of a sample clip. */
-  caption?: React.ReactNode;
   action: React.ReactNode;
 };
 
 /** Audio input in the shared input box: record (with live waveform), upload or drop a file. */
-export function AudioInput({ value, onChange, disabled, loading, caption, action }: Props) {
+export function AudioInput({ value, onChange, disabled, loading, action }: Props) {
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null); // set while recording
   const [elapsed, setElapsed] = useState(0);
   const recording = analyser !== null;
@@ -90,7 +88,7 @@ export function AudioInput({ value, onChange, disabled, loading, caption, action
     : loading
       ? "Loading sample…"
       : value
-        ? `${value.name} · ${size(value.size)}`
+        ? null // a loaded clip needs no caption: the player shows its length
         : `Up to ${MAX_SECONDS}s · 10 MB`;
 
   return (
@@ -121,10 +119,7 @@ export function AudioInput({ value, onChange, disabled, loading, caption, action
         ) : loading ? (
           <WavePlaceholder />
         ) : value ? (
-          <>
-            <FilePlayer key={`${value.name}-${value.size}-${value.lastModified}`} file={value} />
-            {caption && <p className="text-muted-foreground max-w-prose text-center text-sm leading-relaxed">{caption}</p>}
-          </>
+          <FilePlayer key={`${value.name}-${value.size}-${value.lastModified}`} file={value} />
         ) : (
           <>
             <div className="flex flex-wrap justify-center gap-2">
@@ -173,10 +168,11 @@ function FilePlayer({ file }: { file: File }) {
   );
 }
 
+/** Same footprint as the player's wave (time band + wave) while a sample loads. */
 function WavePlaceholder() {
   return (
-    <div className="relative h-[150px] w-full">
-      <div className="absolute inset-x-0 top-1/2 h-px animate-pulse bg-(--wave)" />
+    <div className="h-[150px] w-full pt-[18px]">
+      <WaveSkeleton />
     </div>
   );
 }

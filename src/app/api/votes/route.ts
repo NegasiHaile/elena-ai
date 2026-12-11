@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { BattleError, submitVote } from "@/lib/battle";
-import { DOMAIN_IDS, type DomainId } from "@/lib/domains";
-import { MAX_REFERENCE } from "@/lib/limits";
+import { DOMAIN_IDS, type DomainId } from "@/constants/domains";
 import { MAX_BATTLE_SIZE, MIN_BATTLE_SIZE } from "@/lib/models";
 
 export const runtime = "nodejs";
@@ -12,7 +11,6 @@ const body = z.object({
   ranking: z.array(z.number().int()).min(MIN_BATTLE_SIZE).max(MAX_BATTLE_SIZE),
   scores: z.array(z.number().int().min(1).max(5)).min(MIN_BATTLE_SIZE).max(MAX_BATTLE_SIZE),
   domain: z.enum(DOMAIN_IDS as [DomainId, ...DomainId[]]),
-  reference: z.string().trim().max(MAX_REFERENCE).optional(),
 });
 
 export async function POST(request: Request) {

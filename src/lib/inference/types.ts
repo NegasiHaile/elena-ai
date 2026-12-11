@@ -1,4 +1,4 @@
-import type { Language } from "../languages";
+import type { Language } from "@/constants/languages";
 
 export type BattleOutput =
   | { kind: "text"; text: string }

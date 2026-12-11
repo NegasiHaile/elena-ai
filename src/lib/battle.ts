@@ -1,11 +1,12 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { openBattle, sealBattle } from "./battle-token";
-import type { DomainId } from "./domains";
+import type { DomainId } from "@/constants/domains";
 import { inferenceMode, runModel, type BattleOutput, type InferenceRequest } from "./inference";
 import { getModel, MAX_BATTLE_SIZE, MIN_BATTLE_SIZE, toModelInfo, type ModelInfo, type ModelSpec } from "./models";
 import { computeLeaderboard } from "./ratings";
 import { appendVote, readVotes } from "./store";
+import { serviceForTask } from "@/constants/services";
 import { eligibleModels, inScope } from "./support";
 
 export class BattleError extends Error {
@@ -28,6 +29,16 @@ function shuffle<T>(items: T[]) {
 
 const COMPARE_SIZE = 2;
 
+/** Why a request is outside the languages switched on in src/constants/languages.ts. */
+function outOfScope(req: InferenceRequest) {
+  if (req.task === "translation") {
+    const off = [req.source, req.target].find((l) => !l.services.mt);
+    if (off) return `${off.name} isn't offered for translation.`;
+    return "Translation needs an African language on at least one side.";
+  }
+  return `${req.language.name} isn't offered for ${serviceForTask(req.task).name.toLowerCase()} yet.`;
+}
+
 export type StartedBattle = { token: string; outputs: BattleOutput[]; demo: boolean };
 
 /**
@@ -40,12 +51,7 @@ export type StartedBattle = { token: string; outputs: BattleOutput[]; demo: bool
 export async function startBattle(req: InferenceRequest): Promise<StartedBattle> {
   const ctx = req.task === "translation" ? { source: req.source, target: req.target } : { language: req.language };
   if (!inScope(req.task, ctx)) {
-    throw new BattleError(
-      req.task === "translation"
-        ? "Translation needs an African language on at least one side."
-        : "Speech rounds are for African languages.",
-      422,
-    );
+    throw new BattleError(outOfScope(req), 422);
   }
   const pool = shuffle(eligibleModels(req.task, ctx));
   if (pool.length < MIN_BATTLE_SIZE) {
@@ -105,10 +111,9 @@ export type VoteInput = {
   /** 1–5 stars per slot (A, B, C). */
   scores: number[];
   domain: DomainId;
-  reference?: string;
 };
 
-export async function submitVote({ token, ranking, scores, domain, reference }: VoteInput): Promise<Reveal> {
+export async function submitVote({ token, ranking, scores, domain }: VoteInput): Promise<Reveal> {
   const battle = openBattle(token);
   if (!battle) throw new BattleError("This round has expired. Start a new one.", 410);
 
@@ -128,7 +133,6 @@ export async function submitVote({ token, ranking, scores, domain, reference }: 
       scores: Object.fromEntries(battle.models.map((id, slot) => [id, scores[slot]])),
       meta: battle.meta,
       input: battle.input,
-      reference: reference || undefined,
       createdAt: new Date().toISOString(),
     },
     battle.demo,

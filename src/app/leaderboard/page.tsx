@@ -1,15 +1,16 @@
-import { Star } from "lucide-react";
+import { LayoutGrid, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LeaderboardFilters } from "@/components/leaderboard-filters";
+import { TabLink } from "@/components/tab-link";
+import { TabStrip } from "@/components/tab-strip";
 import { Badge } from "@/components/ui/badge";
 import { actionClass } from "@/components/eval/buttons";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DOMAINS, domainLabel, isDomain, type DomainId } from "@/lib/domains";
+import { DOMAINS, domainLabel, isDomain, type DomainId } from "@/constants/domains";
 import { inferenceMode } from "@/lib/inference";
-import { getLanguage, LANGUAGES } from "@/lib/languages";
-import { arenaLanguages } from "@/lib/support";
-import { isTask, TASK_META, TASKS, type Task } from "@/lib/models";
+import { getLanguage, languagesFor } from "@/constants/languages";
+import { DEFAULT_SERVICE, isTask, serviceForTask, SERVICE_LIST, SERVICES, type Task } from "@/constants/services";
 import { computeLeaderboard, MIN_VOTES } from "@/lib/ratings";
 import { readVotes } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -24,7 +25,8 @@ const nameOf = (code: string) => getLanguage(code)?.name ?? code;
 
 export default async function LeaderboardPage({ searchParams }: PageProps<"/leaderboard">) {
   const params = await searchParams;
-  const task: Task = isTask(params.task) ? params.task : "translation";
+  const task: Task = isTask(params.task) ? params.task : SERVICES[DEFAULT_SERVICE].task;
+  const service = serviceForTask(task);
   const domain: DomainId | "all" = isDomain(params.domain) ? params.domain : "all";
   const demo = inferenceMode() === "demo";
 
@@ -52,7 +54,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
   const href = (t: Task, d: DomainId | "all") => `/leaderboard?${new URLSearchParams(query(t, d))}`;
 
   // Language filter: same picker as the eval pages; "" means any / overall.
-  const filterLanguages = task === "translation" ? LANGUAGES : arenaLanguages(task);
+  const filterLanguages = languagesFor(service.id);
   const sides =
     task === "translation"
       ? [
@@ -76,7 +78,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
         <div className="space-y-2">
           <p className="text-muted-foreground font-mono text-xs tracking-wider uppercase">Leaderboard</p>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            {TASK_META[task].label}
+            {service.name}
             <span className="text-muted-foreground">
               {" "}
               · {scope} · {domain === "all" ? "All domains" : domainLabel(domain)}
@@ -86,48 +88,34 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
             {total.toLocaleString()} {total === 1 ? "vote" : "votes"} from blind rankings.
           </p>
         </div>
-        <Link href={TASK_META[task].href} className={actionClass}>
-          Evaluate {TASK_META[task].short}
+        <Link href={service.href} className={actionClass}>
+          Evaluate {service.short}
         </Link>
       </header>
 
-      <div className="space-y-3">
-        <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <nav aria-label="Task" className="bg-muted inline-flex rounded-lg p-1">
-            {TASKS.map((t) => (
-              <Link
-                key={t}
-                href={href(t, domain)}
-                aria-current={t === task ? "page" : undefined}
-                className={cn(
-                  "rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
-                  t === task
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <span className="sm:hidden">{TASK_META[t].short}</span>
-                <span className="hidden sm:inline">{TASK_META[t].label}</span>
-              </Link>
+      <div className="space-y-4">
+        {/* Services: underline tabs on a divider; domains below: filled tabs. */}
+        <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b">
+          <TabStrip label="Service" className="-mb-px max-w-full">
+            {SERVICE_LIST.map(({ task: t, short, name, icon }) => (
+              <TabLink key={t} href={href(t, domain)} icon={icon} current={t === task} variant="underline">
+                <span className="sm:hidden">{short}</span>
+                <span className="hidden sm:inline">{name}</span>
+              </TabLink>
             ))}
-          </nav>
+          </TabStrip>
           <LeaderboardFilters key={task} languages={filterLanguages} sides={sides} query={query(task, domain)} />
         </div>
-        <nav aria-label="Domain" className="flex flex-wrap gap-2.5">
-          {(["all", ...DOMAINS.map((d) => d.id)] as const).map((d) => (
-            <Link
-              key={d}
-              href={href(task, d)}
-              aria-current={d === domain ? "page" : undefined}
-              className={cn(
-                "flex h-8 items-center rounded-md px-2.5 font-mono text-[13px] shadow-[0_1px_2px_rgb(0_0_0/0.12)] transition-colors",
-                d === domain ? "bg-foreground text-background" : "bg-muted text-foreground/80 hover:bg-muted/70",
-              )}
-            >
-              {d === "all" ? "All" : domainLabel(d)}
-            </Link>
+        <TabStrip label="Domain">
+          <TabLink href={href(task, "all")} icon={LayoutGrid} current={domain === "all"}>
+            All
+          </TabLink>
+          {DOMAINS.map((d) => (
+            <TabLink key={d.id} href={href(task, d.id)} icon={d.icon} current={d.id === domain}>
+              {d.label}
+            </TabLink>
           ))}
-        </nav>
+        </TabStrip>
       </div>
 
       <div className="overflow-x-auto rounded-xl border">

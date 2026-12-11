@@ -1,9 +1,9 @@
 import "server-only";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { SAMPLE_PROMPTS } from "./domains";
+import { SAMPLE_PROMPTS } from "@/constants/sample-prompts";
 import { inferenceMode, runModel } from "./inference";
-import { getLanguage, type Language } from "./languages";
+import { getLanguage, type Language } from "@/constants/languages";
 import type { ModelSpec } from "./models";
 import { eligibleModels } from "./support";
 import { DATA_DIR } from "./store";
@@ -26,7 +26,7 @@ export class SampleError extends Error {
   }
 }
 
-export type SampleAudio = { bytes: Buffer; type: string; text: string };
+export type SampleAudio = { bytes: Buffer; type: string };
 
 /** Preference order, strongest first; anything else eligible comes after. */
 const TRANSLATORS = ["nllb-200-3.3b", "nllb-200-distilled-1.3b", "madlad400-3b-mt", "nllb-200-distilled-600m", "m2m100-1.2b"];
@@ -115,6 +115,5 @@ export async function sampleAudio(index: number, code: string): Promise<SampleAu
   return {
     bytes: Buffer.from(url.slice(comma + 1), "base64"),
     type: url.slice(5, url.indexOf(";")) || "audio/wav",
-    text,
   };
 }
