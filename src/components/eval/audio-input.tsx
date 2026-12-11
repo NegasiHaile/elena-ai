@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { OutlineButton } from "./buttons";
 import { InputPane } from "./source-text";
+import { cn } from "@/lib/utils";
 import { LiveWave, WaveformPlayer } from "./waveform";
 
 const MAX_SECONDS = 30;
@@ -95,7 +96,8 @@ export function AudioInput({ value, onChange, disabled, loading, caption, action
   return (
     <InputPane meta={meta} action={action} onClear={value && !recording && !disabled ? () => onChange(null) : undefined}>
       <div
-        className="flex flex-1 flex-col items-center justify-center gap-5 px-6 py-8"
+        // Extra top room when a clip is shown, so the clear ✕ doesn't cover the wave's end-time label.
+        className={cn("flex flex-1 flex-col items-center justify-center gap-5 px-6 py-8", value && !recording && !loading && "pt-13")}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();

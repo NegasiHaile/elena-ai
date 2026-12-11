@@ -5,26 +5,28 @@ import { useTheme } from "next-themes";
 import { useEffect, useId, useRef, useState } from "react";
 import WaveSurfer from "wavesurfer.js";
 import HoverPlugin from "wavesurfer.js/plugins/hover";
-import TimelinePlugin from "wavesurfer.js/plugins/timeline";
 import { cn } from "@/lib/utils";
 
 /*
  * Playback waveforms are rendered by wavesurfer.js (thin bars, brand-coloured
- * played part, timeline + hover plugins). The live recording view below is a
+ * played part, hover plugin). The live recording view below is a
  * small custom canvas, since it draws a microphone stream, not a file.
  */
 
 const LINE = 1; // live wave: line width…
 const PITCH = 3; // …and spacing, matching wavesurfer's barWidth + barGap
-const TIMELINE = 18; // px band for the time labels
+const TIMELINE = 18; // px band for the start / end labels
 const PLAY_EVENT = "qb:audio-play";
 
-/** mm:ss, or mm:ss.s for sub-second steps. */
-function fmt(t: number, fine = false) {
-  if (!Number.isFinite(t)) t = 0;
+/** mm:ss, or mm:ss.cc with `decimals` fractional digits. */
+function fmt(t: number, decimals = 0) {
+  if (!Number.isFinite(t) || t < 0) t = 0;
   const m = Math.floor(t / 60);
-  const s = t - m * 60;
-  return `${String(m).padStart(2, "0")}:${fine ? s.toFixed(1).padStart(4, "0") : String(Math.floor(s)).padStart(2, "0")}`;
+  const sec = t - m * 60;
+  const ss = decimals
+    ? sec.toFixed(decimals).padStart(3 + decimals, "0")
+    : String(Math.floor(sec)).padStart(2, "0");
+  return `${String(m).padStart(2, "0")}:${ss}`;
 }
 
 /** Size a canvas for its CSS box at device pixel ratio; returns a 2D context in CSS pixels. */
@@ -69,9 +71,8 @@ function useBoxSize<T extends HTMLElement>() {
 export function useAudioPlayer(src: string) {
   const id = useId();
   const { resolvedTheme } = useTheme();
-  // Callback refs (set by <WaveView>), kept in state so the instance is built once both exist.
+  // Callback ref (set by <WaveView>), kept in state so the instance is built once it exists.
   const [el, setContainer] = useState<HTMLDivElement | null>(null);
-  const [timelineEl, setTimeline] = useState<HTMLDivElement | null>(null);
   const ws = useRef<WaveSurfer | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -86,30 +87,20 @@ export function useAudioPlayer(src: string) {
       url: src,
       height: "auto",
       ...waveColors(el),
-      cursorColor: "color-mix(in oklab, var(--playhead) 80%, transparent)",
-      cursorWidth: 1,
+      // No play line: progress is shown only by the played part's colour.
+      cursorWidth: 0,
       barWidth: LINE,
       barGap: PITCH - LINE,
       barMinHeight: 1,
       normalize: true,
       dragToSeek: true,
       plugins: [
-        ...(timelineEl
-          ? [
-              TimelinePlugin.create({
-                container: timelineEl,
-                height: TIMELINE,
-                formatTimeCallback: (t) => fmt(t, t % 1 !== 0),
-                secondaryLabelOpacity: 0.6,
-              }),
-            ]
-          : []),
         HoverPlugin.create({
           lineColor: "color-mix(in oklab, var(--playhead) 35%, transparent)",
           lineWidth: 1,
           labelColor: "var(--wave-label)",
           labelSize: 10,
-          formatTimeCallback: (t) => fmt(t),
+          formatTimeCallback: (t) => fmt(t, 2), // e.g. 00:02.35
         }),
       ],
     });
@@ -127,6 +118,7 @@ export function useAudioPlayer(src: string) {
       instance.on("pause", () => setPlaying(false)),
       instance.on("finish", () => setPlaying(false)),
       instance.on("timeupdate", (t) => setTime(t)),
+      instance.on("seeking", (t) => setTime(t)), // seeks while paused emit no timeupdate
     ];
     const onOther = (e: Event) => (e as CustomEvent<string>).detail !== id && instance.pause();
     window.addEventListener(PLAY_EVENT, onOther);
@@ -141,7 +133,7 @@ export function useAudioPlayer(src: string) {
       setTime(0);
       setDuration(0);
     };
-  }, [src, id, el, timelineEl]);
+  }, [src, id, el]);
 
   // Theme switch: next-themes applies its class after this effect runs, so read the colours a frame later.
   useEffect(() => {
@@ -160,7 +152,14 @@ export function useAudioPlayer(src: string) {
     ws.current.seekTo(Math.min(Math.max(ratio, 0), 1));
   }
 
-  return { setContainer, setTimeline, ready, failed, playing, time, duration, toggle, seek };
+  /** Move by `seconds` from the live position (not React state, which lags on fast key repeats). */
+  function step(seconds: number) {
+    const w = ws.current;
+    if (!w || !duration) return;
+    seek((w.getCurrentTime() + seconds) / duration);
+  }
+
+  return { setContainer, ready, failed, playing, time, duration, toggle, seek, step };
 }
 
 export type AudioPlayer = ReturnType<typeof useAudioPlayer>;
@@ -169,9 +168,7 @@ export type AudioPlayer = ReturnType<typeof useAudioPlayer>;
 
 /** Waveform with time labels, playhead and hover line. Click / drag seeks, arrow keys step, Space plays. */
 export function WaveView({ player, className }: { player: AudioPlayer; className?: string }) {
-  const { ready, failed, time, duration } = player;
-  const progress = duration ? Math.min(time / duration, 1) : 0;
-
+  const { ready, failed, time, duration, setContainer } = player;
   return (
     <div
       role="slider"
@@ -182,8 +179,9 @@ export function WaveView({ player, className }: { player: AudioPlayer; className
       aria-valuenow={Math.round(time)}
       aria-valuetext={`${fmt(time)} of ${fmt(duration)}`}
       onKeyDown={(e) => {
-        if (e.key === "ArrowRight") player.seek(progress + 0.05);
-        if (e.key === "ArrowLeft") player.seek(progress - 0.05);
+        const delta = Math.max(duration * 0.05, 0.1);
+        if (e.key === "ArrowRight") player.step(delta);
+        if (e.key === "ArrowLeft") player.step(-delta);
         if (e.key === " " || e.key === "Enter") {
           e.preventDefault();
           player.toggle();
@@ -194,14 +192,55 @@ export function WaveView({ player, className }: { player: AudioPlayer; className
         className,
       )}
     >
-      <div ref={player.setTimeline} className="relative shrink-0 text-(--wave-label)" style={{ height: TIMELINE }} />
+      <TimeBand duration={ready ? duration : 0} />
       <div className="relative min-h-0 flex-1">
-        <div ref={player.setContainer} className={cn("absolute inset-0", !ready && "invisible")} />
+        <div ref={setContainer} className={cn("absolute inset-0", !ready && "invisible")} />
         {!ready && (
           // Loading or undecodable: flat centre line.
           <div className={cn("absolute inset-x-0 top-1/2 h-px bg-(--wave)", !failed && "animate-pulse")} />
         )}
       </div>
+    </div>
+  );
+}
+
+/** Labels gap at least this many px apart, so they never collide. */
+const LABEL_GAP = 46;
+const LABEL_STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
+
+/**
+ * Time labels above the wave: start on the left, total length on the right and
+ * every second in between when there is room (wide screens); on narrow screens
+ * or long clips it steps by 2s, 5s, 10s… instead.
+ */
+function TimeBand({ duration }: { duration: number }) {
+  const [box, { width }] = useBoxSize<HTMLDivElement>();
+  const ticks: number[] = [];
+  if (duration > 0 && width > 0) {
+    const pxPerSec = width / duration;
+    const step = LABEL_STEPS.find((s) => s * pxPerSec >= LABEL_GAP) ?? 1200;
+    // The start/end labels are edge-aligned, so a centred tick needs extra room from them.
+    const edge = LABEL_GAP + 12;
+    for (let t = step; t < duration; t += step) {
+      if (t * pxPerSec < edge || (duration - t) * pxPerSec < edge || fmt(t) === fmt(duration)) continue;
+      ticks.push(t);
+    }
+  }
+  const label = "absolute top-1/2 -translate-y-1/2";
+  return (
+    <div
+      ref={box}
+      className="relative shrink-0 font-mono text-[11px] whitespace-nowrap text-(--wave-label) tabular-nums"
+      style={{ height: TIMELINE }}
+      aria-hidden
+    >
+      <span className={cn(label, "left-1")}>{fmt(0)}</span>
+      {ticks.map((t) => (
+        <span key={t} className={cn(label, "-translate-x-1/2")} style={{ left: `${(t / duration) * 100}%` }}>
+          {fmt(t)}
+        </span>
+      ))}
+      <span className={cn(label, "right-1")}>{duration ? fmt(duration) : "--:--"}</span>
     </div>
   );
 }
