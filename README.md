@@ -6,7 +6,7 @@
 
 ELENA AI is a blind, human-ranked leaderboard for **machine translation (MT)**, **speech-to-text (ASR)** and **text-to-speech (TTS)** models in **African languages**. People who speak a language compare anonymous model outputs, rank and score them, and only then see which models they judged. Every vote feeds a leaderboard per service, language and domain.
 
-_Elena_ is the one that won every fight; all other fighters are ranked after it.
+_Elena_: winner of winners, the one that has won every competition.
 
 ![ELENA AI translation arena: an English instruction to take amoxicillin for pneumonia on the left, three anonymous Tigrinya translations on the right](docs/demo.png)
 

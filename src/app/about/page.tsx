@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { STATIC } from "@/lib/static";
-import { actionClass } from "@/components/eval/buttons";
-import { APP_NAME, APP_NAME_MEANING } from "@/constants/app";
+import { AboutHero } from "@/components/about-hero";
+import { APP_NAME } from "@/constants/app";
 import { DOMAINS } from "@/constants/domains";
 import { languagesFor } from "@/constants/languages";
 import { modelsForTask } from "@/lib/models";
-import { DEFAULT_SERVICE, SERVICE_LIST, SERVICES } from "@/constants/services";
+import { SERVICE_LIST } from "@/constants/services";
 
 export const metadata: Metadata = {
   title: "About",
@@ -36,37 +36,12 @@ export default async function AboutPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-16 pb-10">
-      {/* Intro */}
-      <section className="max-w-3xl space-y-5 pt-2">
-        <p className="text-muted-foreground font-mono text-xs tracking-wider uppercase">About</p>
-        <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-[42px]">
-          Measuring how well AI works for African languages, judged by the people who speak them.
-        </h1>
-        <p className="text-muted-foreground text-lg leading-relaxed">
-          {APP_NAME} is a leaderboard for machine translation, speech recognition and speech synthesis in African
-          languages. It is also an evaluation benchmark built from human judgements, and a private benchmarking service
-          that keeps test data out of training sets.
-        </p>
-        <p className="text-muted-foreground border-l-2 border-(--surface-border) pl-4 text-[15px] leading-relaxed italic">
-          {APP_NAME_MEANING}
-        </p>
-        <div className="flex flex-wrap gap-3 pt-1">
-          <Link href={SERVICES[DEFAULT_SERVICE].href} className={actionClass}>
-            Start evaluating
-          </Link>
-          <Link
-            href="/leaderboard"
-            className="border-input hover:bg-muted inline-flex h-10 items-center gap-2 rounded-md border px-5 text-sm font-medium transition-colors"
-          >
-            <Trophy className="size-4" /> View leaderboard
-          </Link>
-        </div>
-      </section>
+      <AboutHero />
 
       {/* Three things we are */}
       <section className="grid gap-4 md:grid-cols-3">
         <Pillar icon={Trophy} title="Leaderboard">
-          Models compete in blind rounds, open-source or not. People rank and score their outputs without knowing which model produced
+          Models compete in blind rounds. People rank and score their outputs without knowing which model produced
           them, and the results feed per-domain and per-language rankings.
         </Pillar>
         <Pillar icon={Database} title="Evaluation benchmark">
@@ -159,7 +134,7 @@ export default async function AboutPage() {
             translation.
           </Principle>
           <Principle icon={Trophy} title="Any model people use">
-            We evaluate the models people actually use for African languages, open-source or not. Every model is judged
+            We evaluate the models people actually use for African languages. Every model is judged
             on its outputs alone.
           </Principle>
         </div>

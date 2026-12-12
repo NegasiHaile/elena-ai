@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   // Absolute base for link-preview images (opengraph-image.png); set SITE_URL in production.
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
   title: { default: `${APP_NAME} · ${APP_TAGLINE}`, template: `%s · ${APP_NAME}` },
-  description: "Blind, human evaluation of translation, speech-to-text and text-to-speech models for African languages, open-source or not, across domains.",
+  description: "Blind, human evaluation of translation, speech-to-text and text-to-speech models for African languages, across domains.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
