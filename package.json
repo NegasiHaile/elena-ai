@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "node scripts/deploy.mjs",
+    "check:sample-data": "node --no-warnings scripts/check-sample-data.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

@@ -10,7 +10,7 @@ pinned: false
 
 # ELENA AI model server
 
-Runs the open models that Hugging Face's hosted inference doesn't serve, for the
+Runs the models that Hugging Face's hosted inference doesn't serve, for the
 ELENA AI leaderboard: NLLB-200 (600M, 1.3B, 3.3B), M2M100 1.2B, MADLAD-400 3B,
 Whisper Small, MMS-1B All, MMS-TTS and SeamlessM4T v2.
 

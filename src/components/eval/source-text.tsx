@@ -28,8 +28,9 @@ export function InputPane({
   return (
     <div
       className={cn(
-        "border-(--surface-border) focus-within:border-ring focus-within:ring-ring/30 dark:bg-input/20 flex flex-1 flex-col overflow-hidden rounded-lg border transition-[border-color,box-shadow] focus-within:ring-[3px]",
-        error && "border-destructive focus-within:border-destructive focus-within:ring-destructive/25",
+        // Focus shows as a border colour change only.
+        "border-(--surface-border) focus-within:border-ring dark:bg-input/20 flex flex-1 flex-col overflow-hidden rounded-lg border transition-colors",
+        error && "border-destructive focus-within:border-destructive",
         className,
       )}
     >

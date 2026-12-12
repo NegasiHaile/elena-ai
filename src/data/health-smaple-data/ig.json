@@ -1,0 +1,283 @@
+{
+  "$schema": "./schema.json",
+  "language": "ig",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo by an AI model, not a professional translator. Confidence is medium to low: the sentences follow standard Igbo orthography (no tone marks), but several medical terms (pneumonia, sputum, ovary, pus) are best guesses, so a fluent Igbo speaker should check every output."
+  },
+  "samples": {
+    "amoxicillin-pneumonia": [
+      {
+        "text": "Ṅụọ ọgwụ nje gị (amoxicillin 500 mg) ugboro atọ n'ụbọchị ruo ụbọchị ise iji gwọọ ọrịa ngụgụ (pneumonia) gị, ma ṅụchaa ha n'agbanyeghị na ahụ dị gị mma. Lọghachi n'ụlọ ọgwụ ozugbo ma ọ bụrụ na ọ na-esiri gị ike iku ume, ị na-akwa ụkwara ọbara, ma ọ bụ na ahụ ọkụ ka na-eme gị mgbe ụbọchị atọ gachara.",
+        "quality": "good"
+      },
+      {
+        "text": "Ṅụọ antibiotics gị (amoxicillin 500 mg) ugboro atọ kwa ụbọchị maka ụbọchị ise iji gwọọ pneumonia gị, ma mechaa ha ọbụna ma ọ bụrụ na ị na-eche na ọ ka mma. Bịaghachi n'ụlọ ọgwụ ozugbo ma iku ume siri ike, ị kwaa ọbara, ma ọ bụ ka nwere fever mgbe ụbọchị atọ gasịrị.",
+        "quality": "fair",
+        "note": "Leaves 'antibiotics', 'pneumonia' and 'fever' in English."
+      },
+      {
+        "text": "Ṅụọ amoxicillin 500 mg ugboro atọ n'ụbọchị ruo ụbọchị ise maka ọrịa ngụgụ. Ị nwere ike ịkwụsị ya ma ahụ dị gị mma. Lọghachi n'ụlọ ọgwụ ma ọ bụrụ na ị na-akwa ụkwara ọbara.",
+        "quality": "poor",
+        "note": "Says the patient may stop when they feel better, the opposite of the source, and drops the breathing and fever warnings."
+      }
+    ],
+    "malaria-artemether": [
+      {
+        "text": "Malaria rapid test gị bụ positive maka Plasmodium falciparum. Were artemether-lumefantrine ugboro abụọ kwa ụbọchị maka ụbọchị atọ, ya na nri ma ọ bụ mmiri ara ehi.",
+        "quality": "fair",
+        "note": "Leaves 'malaria rapid test' and 'positive' in English and drops 'always'."
+      },
+      {
+        "text": "Nnwale ịba gị gosiri na i nwere Plasmodium falciparum. Ṅụọ artemether-lumefantrine ugboro abụọ n'ụbọchị ruo izu atọ, n'afọ efu.",
+        "quality": "poor",
+        "note": "Says three weeks instead of three days, and 'on an empty stomach' instead of with food or milk."
+      },
+      {
+        "text": "Nnwale ngwa ngwa nke ịba gosiri na i nwere Plasmodium falciparum. Ṅụọ artemether-lumefantrine ugboro abụọ n'ụbọchị ruo ụbọchị atọ, mgbe niile ya na nri ma ọ bụ mmiri ara ehi.",
+        "quality": "good"
+      }
+    ],
+    "amlodipine-blood-pressure": [
+      {
+        "text": "Ọbara mgbali gị bụ 160 n'elu 100. Ṅụọ amlodipine 5 mg ugboro atọ kwa ụbọchị, tinyekwuo nnu n'ime nri gị, ma lọghachi n'izu abụọ.",
+        "quality": "poor",
+        "note": "Says three times a day instead of every morning, and add more salt instead of less."
+      },
+      {
+        "text": "Ọbara mgbali gị bụ 160 n'elu 100. Ṅụọ amlodipine 5 mg kwa ụtụtụ, belata nnu n'ime nri gị, ma lọghachi n'izu abụọ ka anyị nwee ike ịlele ya ọzọ.",
+        "quality": "good"
+      },
+      {
+        "text": "Blood pressure gị bụ 160 karịa 100. Were amlodipine 5 mg ụtụtụ ọ bụla, belata nnu na nri, ma bịaghachi n'izu abụọ.",
+        "quality": "fair",
+        "note": "Leaves 'blood pressure' in English, renders 'over' as 'more than', and drops 'so we can check it again'."
+      }
+    ],
+    "warfarin-ibuprofen": [
+      {
+        "text": "Aṅụla ibuprofen mgbe ị na-aṅụ warfarin, n'ihi na ọ na-eme ka ihe ize ndụ nke ọbara ọgbụgba dịkwuo elu. Kama nke ahụ, jiri paracetamol maka ihe mgbu ahụ.",
+        "quality": "good"
+      },
+      {
+        "text": "Ewela ibuprofen mgbe ị nọ na warfarin, n'ihi na ọ na-abawanye risk nke bleeding. Jiri paracetamol maka pain kama.",
+        "quality": "fair",
+        "note": "Leaves 'risk', 'bleeding' and 'pain' in English; literal word order."
+      },
+      {
+        "text": "Were ibuprofen na warfarin ọnụ, n'ihi na ọ na-ebelata ọbara ọgbụgba. Ewela paracetamol.",
+        "quality": "poor",
+        "note": "Lost negation: tells the patient to take ibuprofen with warfarin, and forbids paracetamol."
+      }
+    ],
+    "ors-zinc-child": [
+      {
+        "text": "Nye nwa gị oral rehydration solution mgbe ọ bụla loose stool gasịrị, ya na otu zinc tablet kwa ụbọchị maka ụbọchị iri.",
+        "quality": "fair",
+        "note": "Leaves 'oral rehydration solution', 'loose stool' and 'tablet' in English."
+      },
+      {
+        "text": "Nye nwa gị mmiri ORS mgbe ọ bụla o nyụsịrị nsị mmiri, tinyere mkpụrụ ọgwụ zinc iri kwa ụbọchị.",
+        "quality": "poor",
+        "note": "Says ten zinc tablets a day instead of one tablet a day for ten days."
+      },
+      {
+        "text": "Nye nwa gị mmiri ORS (mmiri nnu na shuga) mgbe ọ bụla o nyụsịrị nsị mmiri, tinyere otu mkpụrụ ọgwụ zinc kwa ụbọchị ruo ụbọchị iri.",
+        "quality": "good"
+      }
+    ],
+    "promethazine-drowsy": [
+      {
+        "text": "Promethazine nwere ike ime ka ụra na-atụ gị. Akwọla ụgbọ ala mgbe ị ṅụchara ya.",
+        "quality": "poor",
+        "note": "Drops the machinery and alcohol warnings."
+      },
+      {
+        "text": "Promethazine nwere ike ime ka ụra na-atụ gị. Akwọla ụgbọ ala ma ọ bụ arụla ọrụ igwe mgbe ị ṅụchara ya, ma zere mmanya mgbe ị na-aṅụ ọgwụ a.",
+        "quality": "good"
+      },
+      {
+        "text": "Promethazine nwere ike ime gị drowsy. Akwọla ụgbọ ala ma ọ bụ operate machinery mgbe i were ya, ma zere alcohol mgbe ị nọ na ọgwụ a.",
+        "quality": "fair",
+        "note": "Leaves 'drowsy', 'operate machinery' and 'alcohol' in English."
+      }
+    ],
+    "metformin-diabetes": [
+      {
+        "text": "Shuga dị n'ọbara gị tupu i rie nri bụ 9.2 mmol/L, HbA1c gị bụkwa 8.1%, nke na-egosi na i nwere ọrịa shuga ụdị nke abụọ. Anyị ga-amalite inye gị metformin 500 mg otu ugboro n'ụbọchị ya na nri abalị gị.",
+        "quality": "good"
+      },
+      {
+        "text": "Fasting blood glucose gị bụ 9.2 mmol/L, HbA1c gị bụ 8.1%, nke na-akwado type 2 diabetes. Anyị ga-amalite metformin 500 mg otu ugboro kwa ụbọchị ya na nri anyasị.",
+        "quality": "fair",
+        "note": "Leaves 'fasting blood glucose' and 'type 2 diabetes' in English."
+      },
+      {
+        "text": "Shuga dị n'ọbara gị bụ 9.2 mmol/L, HbA1c gị bụ 8.1%. Anyị ga-amalite metformin 500 mg ugboro abụọ n'ụbọchị tupu nri ụtụtụ.",
+        "quality": "poor",
+        "note": "Says twice a day before breakfast instead of once with the evening meal, and drops the diagnosis."
+      }
+    ],
+    "tb-chest-xray": [
+      {
+        "text": "Chest X-ray gosiri cavity n'upper lobe nke ngụgụ aka nri gị. Anyị chọrọ sputum samples abụọ iji test maka ụkwara nta tupu anyị amalite ọgwụgwọ.",
+        "quality": "fair",
+        "note": "Leaves 'cavity', 'upper lobe', 'sputum samples' and 'test' in English."
+      },
+      {
+        "text": "Foto X-ray nke obi gị gosiri oghere na ngụgụ aka ekpe gị. Anyị chọrọ ihe nlele ọbara abụọ iji nyochaa maka ụkwara nta.",
+        "quality": "poor",
+        "note": "Says the left lung instead of the right upper lobe, and blood samples instead of sputum."
+      },
+      {
+        "text": "Foto X-ray nke obi gị gosiri oghere n'akụkụ elu nke ngụgụ aka nri gị. Anyị chọrọ ihe nlele abụọ nke ihe ị na-akwapụta n'ụkwara iji nyochaa maka ụkwara nta tupu anyị amalite ọgwụgwọ.",
+        "quality": "good"
+      }
+    ],
+    "hiv-viral-load": [
+      {
+        "text": "Ọnụọgụ nje HIV dị n'ọbara gị dị elu, nke pụtara na ọgwụgwọ ahụ anaghị arụ ọrụ. Na-aṅụ tenofovir na dolutegravir kwa ụbọchị.",
+        "quality": "poor",
+        "note": "Says the viral load is high and the treatment is failing, and drops lamivudine."
+      },
+      {
+        "text": "Ọnụọgụ nje HIV n'ọbara gị dị ala nke na a naghị ahụzi ya, nke pụtara na ọgwụgwọ ahụ na-arụ ọrụ. Na-aṅụ tenofovir, lamivudine na dolutegravir kwa ụbọchị n'otu oge ahụ.",
+        "quality": "good"
+      },
+      {
+        "text": "HIV viral load gị bụ undetectable, nke pụtara na treatment na-arụ ọrụ. Gaa n'ihu na-aṅụ tenofovir, lamivudine na dolutegravir kwa ụbọchị.",
+        "quality": "fair",
+        "note": "Leaves 'viral load', 'undetectable' and 'treatment' in English and drops 'at the same time'."
+      }
+    ],
+    "anaemia-haemoglobin": [
+      {
+        "text": "Haemoglobin gị bụ 7.5 g/dL, nke bụ ụkọ ọbara siri ike. Anyị ga-enye gị ferrous sulfate na folic acid, ma nwalee ọbara gị ọzọ n'izu anọ.",
+        "quality": "good"
+      },
+      {
+        "text": "Haemoglobin gị bụ 7.5 g/dL, nke a bụ severe anaemia. Anyị ga-enye gị ferrous sulfate na folic acid, ma test ọbara gị ọzọ n'izu anọ.",
+        "quality": "fair",
+        "note": "Leaves 'severe anaemia' and 'test' in English."
+      },
+      {
+        "text": "Haemoglobin gị bụ 5.7 g/dL, nke bụ ụkọ ọbara siri ike. Anyị ga-enye gị ferrous sulfate na folic acid, ma nwalee ọbara gị ọzọ n'ọnwa anọ.",
+        "quality": "poor",
+        "note": "Swaps the digits (5.7 instead of 7.5 g/dL) and says four months instead of four weeks."
+      }
+    ],
+    "ovarian-cyst": [
+      {
+        "text": "Ultrasound gosiri cyst 4 cm na left ovary gị. O nwere ike ịbụ benign, mana anyị ga-emeghachi scan n'izu isii.",
+        "quality": "fair",
+        "note": "Leaves 'cyst', 'left ovary', 'benign' and 'scan' in English and drops 'to make sure it has not grown'."
+      },
+      {
+        "text": "Ultrasound gosiri akpa mmiri nke ruru 4 cm n'akpa akwa gị nke aka nri. Ọ bụ ọrịa kansa, anyị ga-eme nyocha ọzọ n'izu isii.",
+        "quality": "poor",
+        "note": "Says the right ovary instead of the left, and says it is cancer instead of most likely benign."
+      },
+      {
+        "text": "Ultrasound gosiri akpa mmiri (cyst) nke ruru 4 cm n'akpa akwa (ovary) gị nke aka ekpe. O yikarịrị ka ọ bụghị ihe ọjọọ, mana anyị ga-eme nyocha ahụ ọzọ n'izu isii iji hụ na o tobughị.",
+        "quality": "good"
+      }
+    ],
+    "uti-symptoms": [
+      {
+        "text": "Dọkịta, kemgbe izu abụọ gara aga, ọ na-ere m ọkụ mgbe m na-anyụ mamịrị, m na-agakwa n'ụlọ mposi otu ugboro n'ụbọchị abụọ. Ọ bụ ọrịa nje?",
+        "quality": "poor",
+        "note": "Says for two weeks instead of since yesterday, and once every two days instead of every hour."
+      },
+      {
+        "text": "Dọkịta, kemgbe ụnyaahụ, ọ na-ere m ọkụ mgbe m na-anyụ mamịrị, m na-agakwa n'ụlọ mposi kwa elekere. Ọ bụ ọrịa nje?",
+        "quality": "good"
+      },
+      {
+        "text": "Dọkịta, kemgbe ụnyaahụ enwere m burning pain mgbe m na-anyụ mamịrị, m na-achọ ịga toilet kwa awa. Nke a ọ bụ infection?",
+        "quality": "fair",
+        "note": "Leaves 'burning pain', 'toilet' and 'infection' in English."
+      }
+    ],
+    "chest-pain-stairs": [
+      {
+        "text": "Obi m na-akpachi m mgbe m na-arịgo steepụ, ihe mgbu ahụ na-agbasa ruo n'aka ekpe m na agba m. Ọ kwesịrị ịtụ m ụjọ?",
+        "quality": "good"
+      },
+      {
+        "text": "Chest m na-adị tight mgbe m na-arịgo stairs, pain ahụ na-agbasa n'aka ekpe m na jaw m. Ekwesịrị m ichegbu onwe m?",
+        "quality": "fair",
+        "note": "Leaves 'chest', 'tight', 'stairs', 'pain' and 'jaw' in English."
+      },
+      {
+        "text": "Obi m na-akpachi m mgbe m na-arịgo steepụ, ihe mgbu ahụ na-agbasa ruo n'aka nri m na azụ m. Ọ kwesịrị ịtụ m ụjọ?",
+        "quality": "poor",
+        "note": "Says the right arm instead of the left, and the back instead of the jaw."
+      }
+    ],
+    "pregnancy-vomiting": [
+      {
+        "text": "Adị m pregnant izu asatọ, m na-agbọ agbọ ụtụtụ ọ bụla. Ọ bụ safe ịṅụ medicine a, ka ọ ga-emerụ baby m?",
+        "quality": "fair",
+        "note": "Leaves 'pregnant', 'safe', 'medicine' and 'baby' in English."
+      },
+      {
+        "text": "Afọ ime m dị ọnwa asatọ, m na-agbọkwa agbọ kwa abalị. Ọ dị mma ka m ṅụọ ọgwụ a?",
+        "quality": "poor",
+        "note": "Says eight months instead of eight weeks and every night instead of every morning, and drops the question about the baby."
+      },
+      {
+        "text": "Afọ ime m dị izu asatọ, m na-agbọkwa agbọ kwa ụtụtụ. Ọ dị mma ka m ṅụọ ọgwụ a, ka ọ nwere ike imerụ nwa m ahụ?",
+        "quality": "good"
+      }
+    ],
+    "insulin-ran-out": [
+      {
+        "text": "Insulin m gwụrụ n'izu gara aga, ugbu a agụụ na-agụ m mgbe niile, m naghị anyụ mamịrị. Gịnị ka m ga-eme?",
+        "quality": "poor",
+        "note": "Says hungry instead of thirsty, and not urinating instead of urinating a lot; drops the weakness."
+      },
+      {
+        "text": "Insulin m gwụrụ n'izu gara aga, ugbu a akpịrị na-akpọ m nkụ mgbe niile, m na-anyụ mamịrị nke ukwuu, ike agwụkwala m nke ukwuu. Gịnị ka m ga-eme?",
+        "quality": "good"
+      },
+      {
+        "text": "M run out nke insulin izu gara aga, ugbu a m na-enwe thirst oge niile, m na-anyụ mamịrị ọtụtụ, ma ana m eche weak nke ukwuu. Kedu ihe m kwesịrị ime?",
+        "quality": "fair",
+        "note": "Leaves 'run out', 'thirst' and 'weak' in English."
+      }
+    ],
+    "anaesthesia-fasting": [
+      {
+        "text": "A ga-awa gị ahụ echi n'ụtụtụ, a ga-enye gị ọgwụ ga-eme ka i rahụ ụra kpamkpam. Erila, aṅụkwala ihe ọ bụla mgbe etiti abalị gachara, ma yipụ ihe ịchọ mma ọ bụla tupu ị bịa.",
+        "quality": "good"
+      },
+      {
+        "text": "Ị ga-enwe operation n'okpuru general anaesthesia echi ụtụtụ. Erila ma ọ bụ aṅụla ihe ọ bụla mgbe midnight gachara, ma wepụ jewellery tupu ị bịa.",
+        "quality": "fair",
+        "note": "Leaves 'operation', 'general anaesthesia', 'midnight' and 'jewellery' in English."
+      },
+      {
+        "text": "A ga-awa gị ahụ echi n'ụtụtụ. Erila nri mgbe etiti abalị gachara, mana ị nwere ike ịṅụ mmiri n'ụtụtụ.",
+        "quality": "poor",
+        "note": "Invents permission to drink water in the morning, and drops removing jewellery."
+      }
+    ],
+    "caesarean-wound": [
+      {
+        "text": "Mgbe caesarean section gachara, debe wound ahụ ọcha ma kpọọ nkụ. Bịaghachi ozugbo ma i nwee fever, heavy bleeding ma ọ bụ pus si na incision.",
+        "quality": "fair",
+        "note": "Leaves 'wound', 'fever', 'heavy bleeding', 'pus' and 'incision' in English."
+      },
+      {
+        "text": "Mgbe e mechara gị ọwa afọ, kpuchie ọnya ahụ ma hapụ ya ruo izu abụọ. Lọghachi ma ọ bụrụ na ahụ ọkụ na-eme gị.",
+        "quality": "poor",
+        "note": "Invents 'cover the wound and leave it for two weeks', drops 'clean and dry', and drops heavy bleeding and pus."
+      },
+      {
+        "text": "Mgbe e mechara gị ọwa afọ (caesarean), mee ka ọnya ahụ dị ọcha ma kpọọ nkụ. Lọghachi ozugbo ma ọ bụrụ na ahụ ọkụ na-eme gị, ọbara na-agba gị nke ukwuu, ma ọ bụ ọmụgwụ na-esi n'ebe a wara ahụ apụta.",
+        "quality": "good"
+      }
+    ]
+  }
+}

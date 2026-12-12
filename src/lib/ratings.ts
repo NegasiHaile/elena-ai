@@ -1,5 +1,6 @@
 import type { DomainId } from "@/constants/domains";
-import { modelsForTask, toModelInfo, type ModelInfo } from "./models";
+import type { LeaderboardRow } from "./api/types";
+import { modelsForTask, toModelInfo } from "./models";
 import { type Task } from "@/constants/services";
 import type { Vote } from "./store";
 
@@ -8,17 +9,7 @@ const K = 16;
 /** Models with fewer votes than this are listed but marked provisional. */
 export const MIN_VOTES = 5;
 
-export type LeaderboardRow = {
-  model: ModelInfo;
-  rating: number;
-  votes: number;
-  wins: number; // pairwise wins
-  comparisons: number; // pairwise comparisons
-  firstPlace: number;
-  /** Mean 1–5 star score, or null if never scored. */
-  avgScore: number | null;
-  provisional: boolean;
-};
+export type { LeaderboardRow } from "./api/types";
 
 /**
  * Elo over the pairwise outcomes implied by each ranking

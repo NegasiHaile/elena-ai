@@ -1,38 +1,32 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { LeaderboardScreen } from "@/components/leaderboard-screen";
 import { LeaderboardView } from "@/components/leaderboard-view";
-import { LocalLeaderboard } from "@/components/local-leaderboard";
-import { inferenceMode } from "@/lib/inference";
-import { STATIC } from "@/lib/static";
-import { readVotes } from "@/lib/store";
+import { parseLeaderboardQuery } from "@/lib/leaderboard-query";
 
 export const metadata: Metadata = { title: "Leaderboard" };
 
-export default async function LeaderboardPage({ searchParams }: PageProps<"/leaderboard">) {
-  // GitHub Pages build: no server, so filters and votes are read in the browser. Until the
-  // app's JavaScript has loaded, the page shows the overall view built into its HTML.
-  if (STATIC) {
-    return (
-      <Suspense fallback={<PrerenderedView />}>
-        <LocalLeaderboard />
-      </Suspense>
-    );
-  }
-  return <LeaderboardView params={await searchParams} votes={await readVotes(inferenceMode() === "demo")} />;
+/** Rankings come from the API (GET /api/leaderboard), fetched in the browser for the filters in the URL. */
+export default function LeaderboardPage() {
+  return (
+    <Suspense fallback={<LoadingView />}>
+      <LeaderboardScreen />
+    </Suspense>
+  );
 }
 
 /**
- * The overall leaderboard (no filters, no votes yet), written into the static HTML so the page
- * shows at once. A link with filters (?task=…) would briefly show the wrong view, so there it
- * stays hidden until the app takes over.
+ * Until the page's JavaScript runs: the overall view, loading. A link with
+ * filters (?task=…) would briefly show the wrong heading, so there it stays
+ * hidden until the app takes over.
  */
-function PrerenderedView() {
+function LoadingView() {
   return (
-    <div id="lb-prerendered">
-      <LeaderboardView params={{}} votes={[]} />
+    <div id="lb-loading">
+      <LeaderboardView query={parseLeaderboardQuery({})} data={null} />
       <script
         dangerouslySetInnerHTML={{
-          __html: `if (location.search.length > 1) document.getElementById("lb-prerendered").style.visibility = "hidden";`,
+          __html: `if (location.search.length > 1) document.getElementById("lb-loading").style.visibility = "hidden";`,
         }}
       />
     </div>

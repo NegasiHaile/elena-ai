@@ -2,15 +2,14 @@
 
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
-import type { Reveal } from "@/lib/battle";
 import type { DomainId } from "@/constants/domains";
-import type { BattleOutput } from "@/lib/inference/types";
-import { startLocalBattle, submitLocalVote } from "@/lib/local-arena";
-import { STATIC } from "@/lib/static";
+import { api } from "@/lib/api/client";
+import type { BattleOutput, BattleRequest, Reveal } from "@/lib/api/types";
 
 export type BattleState =
   | { status: "idle" }
-  | { status: "running" }
+  /** fresh: the previous round's outputs no longer apply (e.g. another language), so don't keep them on screen. */
+  | { status: "running"; fresh?: boolean }
   | { status: "rating"; token: string; outputs: BattleOutput[]; submitting: boolean }
   | { status: "revealed"; token: string; outputs: BattleOutput[]; reveal: Reveal };
 
@@ -20,28 +19,15 @@ export type VotePayload = {
   domain: DomainId;
 };
 
-async function request<T>(url: string, init: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? "Request failed");
-  return data as T;
-}
-
+/** One round at a time: start it (POST /api/battles), then vote on it (POST /api/votes). */
 export function useBattle() {
   const [state, setState] = useState<BattleState>({ status: "idle" });
 
-  const start = useCallback(async (body: FormData | Record<string, unknown>) => {
-    setState({ status: "running" });
+  const start = useCallback(async (body: BattleRequest | FormData, { fresh = false } = {}) => {
+    setState({ status: "running", fresh });
     try {
-      const init: RequestInit =
-        body instanceof FormData
-          ? { method: "POST", body }
-          : { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json" } };
-      // The static GitHub Pages build has no server: rounds run in the browser.
-      const data = STATIC
-        ? await startLocalBattle(body)
-        : await request<{ token: string; outputs: BattleOutput[] }>("/api/battles", init);
-      setState({ status: "rating", submitting: false, token: data.token, outputs: data.outputs });
+      const round = await api.startBattle(body);
+      setState({ status: "rating", submitting: false, token: round.token, outputs: round.outputs });
     } catch (err) {
       toast.error((err as Error).message);
       setState({ status: "idle" });
@@ -53,13 +39,7 @@ export function useBattle() {
       if (state.status !== "rating") return;
       setState({ ...state, submitting: true });
       try {
-        const reveal = STATIC
-          ? await submitLocalVote({ token: state.token, ...payload })
-          : await request<Reveal>("/api/votes", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ token: state.token, ...payload }),
-            });
+        const reveal = await api.vote({ token: state.token, ...payload });
         setState({ status: "revealed", token: state.token, outputs: state.outputs, reveal });
       } catch (err) {
         toast.error((err as Error).message);

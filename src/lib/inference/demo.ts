@@ -112,3 +112,59 @@ export async function runDemo(model: ModelSpec, req: InferenceRequest, { latency
       return { kind: "audio", audio: toneWav(req.text, seed) };
   }
 }
+
+/**
+ * Three ways to garble a text, one per placeholder version, so the versions in
+ * a round clearly differ: reordered words, dropped words, and a cut-off text.
+ * They are scrambled copies of the input, not translations, and each starts
+ * with "[Placeholder]" so the text itself says so.
+ */
+const VERSIONS: ((text: string, rand: () => number) => string)[] = [
+  // Version 1: neighbouring words swapped now and then.
+  (text, rand) => {
+    const words = text.split(/\s+/).filter(Boolean);
+    for (let i = 0; i < words.length - 1; i++) if (rand() < 0.18) [words[i], words[i + 1]] = [words[i + 1], words[i]];
+    return words.join(" ");
+  },
+  // Version 2: about a fifth of the words left out.
+  (text, rand) => {
+    const words = text.split(/\s+/).filter(Boolean);
+    const kept = words.filter((_, i) => i === 0 || rand() > 0.2);
+    return kept.join(" ");
+  },
+  // Version 3: stops about two thirds of the way through.
+  (text) => {
+    const words = text.split(/\s+/).filter(Boolean);
+    return words.length > 3 ? `${words.slice(0, Math.ceil(words.length * 0.65)).join(" ")} …` : `${words.join(" ")} …`;
+  },
+];
+
+/**
+ * Placeholder outputs for a whole round when no models are connected: up to
+ * three versions, each made differently (see VERSIONS), so the round has
+ * something to rank. `latency` pauses like real models would. The page shows
+ * them like any other output; the text itself marks them as placeholders.
+ */
+export async function placeholderOutputs(req: InferenceRequest, count: number, { latency = true } = {}): Promise<BattleOutput[]> {
+  const seed = hash(req.task === "asr" ? String(req.audio.bytes.byteLength) : req.text);
+  if (latency) await new Promise((r) => setTimeout(r, 500 + (seed % 600)));
+  return Array.from({ length: count }, (_, i): BattleOutput => {
+    const rand = rng(seed + i * 7919);
+    const version = VERSIONS[i % VERSIONS.length];
+    switch (req.task) {
+      case "translation":
+        // The output says itself that it is a placeholder; the page shows it like any other output.
+        return { kind: "text", text: `[Placeholder] ${version(req.text, rand) || req.text}` };
+      case "asr":
+        return {
+          kind: "text",
+          text: version(
+            `Placeholder transcript of a ${Math.max(1, Math.round(req.audio.bytes.byteLength / 16000))} second clip in ${req.language.name}.`,
+            rand,
+          ),
+        };
+      case "tts":
+        return { kind: "audio", audio: toneWav(req.text, seed + i * 7919) };
+    }
+  });
+}

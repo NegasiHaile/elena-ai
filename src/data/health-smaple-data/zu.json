@@ -1,0 +1,283 @@
+{
+  "$schema": "./schema.json",
+  "language": "zu",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator; the Zulu is fairly reliable for everyday phrasing, but some medical terms (cyst, sputum, anaesthesia) are best guesses. Have a fluent Zulu speaker check them."
+  },
+  "samples": {
+    "amoxicillin-pneumonia": [
+      {
+        "text": "Phuza ama-antibiotic akho (i-amoxicillin 500 mg) kathathu ngosuku izinsuku ezinhlanu ukwelapha inyumoniya yakho, futhi uwaqede wonke noma usuzizwa ungcono. Buyela esibhedlela ngokushesha uma kukunzima ukuphefumula, ukhwehlela igazi, noma usenemfiva ngemuva kwezinsuku ezintathu.",
+        "quality": "good"
+      },
+      {
+        "text": "Thatha i-antibiotics (amoxicillin 500 mg) izikhathi ezintathu ngosuku izinsuku ezinhlanu ukwelapha i-pneumonia, uziqede noma uzizwa ungcono. Buya esibhedlela uma unenkinga yokuphefumula, ukhwehlela igazi noma une-fever emva kwezinsuku ezintathu.",
+        "quality": "fair",
+        "note": "Leaves 'pneumonia' and 'fever' in English and drops 'at once'."
+      },
+      {
+        "text": "Phuza i-amoxicillin 500 mg kabili ngosuku izinsuku ezinhlanu ukwelapha inyumoniya. Uma usuzizwa ungcono, ungayeka ukuyiphuza. Buyela esibhedlela uma ukhwehlela igazi.",
+        "quality": "poor",
+        "note": "Twice a day instead of three times, says you may stop once you feel better, and drops the breathing and fever warnings."
+      }
+    ],
+    "malaria-artemether": [
+      {
+        "text": "I-rapid test yakho ye-malaria i-positive ku-Plasmodium falciparum. Thatha i-artemether-lumefantrine kabili ngosuku izinsuku ezintathu, njalo nokudla noma ubisi.",
+        "quality": "fair",
+        "note": "Leaves 'rapid test', 'malaria' and 'positive' in English."
+      },
+      {
+        "text": "Ukuhlolwa okusheshayo kukamalaleveva kutholile i-Plasmodium falciparum. Phuza i-artemether-lumefantrine kathathu ngosuku izinsuku ezintathu, esiswini esingenalutho.",
+        "quality": "poor",
+        "note": "Three times a day instead of twice, and says on an empty stomach instead of with food or milk."
+      },
+      {
+        "text": "Ukuhlolwa kwakho okusheshayo kukamalaleveva kukhombisa ukuthi une-Plasmodium falciparum. Phuza i-artemether-lumefantrine kabili ngosuku izinsuku ezintathu, njalo uyiphuze nokudla noma nobisi.",
+        "quality": "good"
+      }
+    ],
+    "amlodipine-blood-pressure": [
+      {
+        "text": "Umfutho wegazi lakho ungu-160 phezu kuka-100. Phuza i-amlodipine 50 mg njalo ekuseni, ubuye emasontweni amabili.",
+        "quality": "poor",
+        "note": "50 mg instead of 5 mg, and drops cutting down on salt."
+      },
+      {
+        "text": "Umfutho wegazi lakho ungu-160 phezu kuka-100. Phuza i-amlodipine 5 mg njalo ekuseni, unciphise usawoti ekudleni kwakho, bese ubuya emasontweni amabili ukuze siphinde siwuhlole.",
+        "quality": "good"
+      },
+      {
+        "text": "I-blood pressure yakho ingu-160/100. Thatha i-amlodipine 5 mg ekuseni, unciphise usawoti, ubuye emva kwamaviki amabili.",
+        "quality": "fair",
+        "note": "Leaves 'blood pressure' in English, says 'in the morning' without 'every', and drops why you come back."
+      }
+    ],
+    "warfarin-ibuprofen": [
+      {
+        "text": "Ungayiphuzi i-ibuprofen ngesikhathi usaphuza i-warfarin, ngoba yandisa ingozi yokopha. Esikhundleni salokho, phuza i-paracetamol ukuze uthulise ubuhlungu.",
+        "quality": "good"
+      },
+      {
+        "text": "Ungathathi i-ibuprofen uma usebenzisa i-warfarin, ngoba inyusa i-risk ye-bleeding. Sebenzisa i-paracetamol.",
+        "quality": "fair",
+        "note": "Leaves 'risk' and 'bleeding' in English and drops 'for the pain instead'."
+      },
+      {
+        "text": "Phuza i-ibuprofen kanye ne-warfarin, ngoba kunciphisa ingozi yokopha. Ungayisebenzisi i-paracetamol.",
+        "quality": "poor",
+        "note": "Reverses the warning: tells you to take ibuprofen with warfarin and to avoid paracetamol."
+      }
+    ],
+    "ors-zinc-child": [
+      {
+        "text": "Nika ingane yakho i-ORS ngemuva kokuhuda ngakunye, kanye nephilisi le-zinc elilodwa ngosuku.",
+        "quality": "fair",
+        "note": "Leaves ORS unexplained and drops 'for ten days'."
+      },
+      {
+        "text": "Nika ingane yakho isixazululo sokubuyisela amanzi emzimbeni kanye ngosuku, namaphilisi ayishumi e-zinc ngosuku olulodwa.",
+        "quality": "poor",
+        "note": "Once a day instead of after every loose stool, and ten zinc tablets in one day instead of one a day for ten days."
+      },
+      {
+        "text": "Nika ingane yakho isixazululo sokubuyisela amanzi emzimbeni (ORS) njalo uma ihudile, kanye nephilisi elilodwa le-zinc ngosuku izinsuku eziyishumi.",
+        "quality": "good"
+      }
+    ],
+    "promethazine-drowsy": [
+      {
+        "text": "I-promethazine ingakwenza ozele. Ungashayela imoto noma usebenzise imishini ngemuva kokuyiphuza.",
+        "quality": "poor",
+        "note": "Loses the negation (says you may drive and use machinery) and drops the alcohol warning."
+      },
+      {
+        "text": "I-promethazine ingakwenza ube nobuthongo. Ungashayeli imoto futhi ungasebenzisi imishini ngemuva kokuyiphuza, futhi ugweme utshwala ngesikhathi usaphuza lo muthi.",
+        "quality": "good"
+      },
+      {
+        "text": "I-promethazine ingakwenza u-drowsy. Ungashayeli noma u-operate i-machinery emva kokuyithatha, futhi ungaphuzi utshwala.",
+        "quality": "fair",
+        "note": "Leaves 'drowsy', 'operate' and 'machinery' in English and drops 'while you are on this medicine'."
+      }
+    ],
+    "metformin-diabetes": [
+      {
+        "text": "Ushukela wakho wegazi ngaphambi kokudla ungu-9.2 mmol/L kanti i-HbA1c yakho ingu-8.1%, okuqinisekisa ukuthi unesifo sikashukela sohlobo lwesi-2. Sizoqala i-metformin 500 mg kanye ngosuku nesidlo sakho sakusihlwa.",
+        "quality": "good"
+      },
+      {
+        "text": "I-fasting blood glucose yakho ingu-9.2 mmol/L ne-HbA1c ingu-8.1%, lokhu kuqinisekisa i-type 2 diabetes. Sizokuqalisa i-metformin 500 mg kanye ngosuku.",
+        "quality": "fair",
+        "note": "Leaves the test and diagnosis names in English and drops 'with your evening meal'."
+      },
+      {
+        "text": "Ushukela wakho wegazi ungu-9.2 mmol/L, okusho ukuthi unesifo sikashukela sohlobo loku-1. Phuza i-metformin 500 mg kabili ngosuku ekuseni.",
+        "quality": "poor",
+        "note": "Type 1 instead of type 2, twice a day in the morning instead of once with the evening meal, and drops the HbA1c."
+      }
+    ],
+    "tb-chest-xray": [
+      {
+        "text": "I-X-ray yesifuba ibonisa i-cavity engxenyeni ephezulu yephaphu lakho langakwesokudla. Sidinga amasampula amabili e-sputum ukuhlola i-TB.",
+        "quality": "fair",
+        "note": "Leaves 'cavity', 'sputum' and 'TB' in English and drops 'before we start treatment'."
+      },
+      {
+        "text": "I-X-ray yesifuba ibonisa imbobo ephashini lakho langakwesokunxele. Sizoqala ukwelashwa kwesifo sofuba namuhla.",
+        "quality": "poor",
+        "note": "Left lung instead of right, and starts TB treatment today instead of testing sputum first."
+      },
+      {
+        "text": "I-X-ray yesifuba ibonisa imbobo engxenyeni ephezulu yephaphu lakho langakwesokudla. Sidinga amasampula amabili esikhwehlela ukuze sihlolele isifo sofuba ngaphambi kokuthi siqale ukwelashwa.",
+        "quality": "good"
+      }
+    ],
+    "hiv-viral-load": [
+      {
+        "text": "I-HIV ayisekho egazini lakho, ngakho ungayeka ukuphuza i-tenofovir, i-lamivudine ne-dolutegravir.",
+        "quality": "poor",
+        "note": "Says HIV is gone and treatment can stop, the opposite of the advice."
+      },
+      {
+        "text": "Inani legciwane le-HIV egazini lakho alisabonakali, okusho ukuthi ukwelashwa kuyasebenza. Qhubeka uphuza i-tenofovir, i-lamivudine ne-dolutegravir nsuku zonke ngesikhathi esifanayo.",
+        "quality": "good"
+      },
+      {
+        "text": "I-HIV viral load yakho i-undetectable, okusho ukuthi i-treatment iyasebenza. Qhubeka uthatha i-tenofovir, i-lamivudine ne-dolutegravir nsuku zonke.",
+        "quality": "fair",
+        "note": "Leaves 'viral load', 'undetectable' and 'treatment' in English and drops 'at the same time'."
+      }
+    ],
+    "anaemia-haemoglobin": [
+      {
+        "text": "I-haemoglobin yakho ingu-7.5 g/dL, okusho ukuntula igazi okukhulu. Sizokunika i-ferrous sulfate ne-folic acid, futhi sizophinde sihlole igazi lakho emasontweni amane.",
+        "quality": "good"
+      },
+      {
+        "text": "I-haemoglobin yakho ingu-7.5 g/dL, lokho kuyi-severe anaemia. Sizokunika i-ferrous sulfate ne-folic acid, sihlole igazi futhi.",
+        "quality": "fair",
+        "note": "Leaves 'severe anaemia' in English and drops 'in four weeks'."
+      },
+      {
+        "text": "I-haemoglobin yakho ingu-75 g/dL, ukuntula igazi okuncane nje. Sizokunika amaphilisi e-iron.",
+        "quality": "poor",
+        "note": "75 instead of 7.5, 'mild' instead of severe, and drops folic acid and the repeat test."
+      }
+    ],
+    "ovarian-cyst": [
+      {
+        "text": "I-ultrasound ibonisa i-cyst engu-4 cm ku-ovary yakho yesokunxele. Ngokunokwenzeka i-benign, kodwa sizophinda i-scan emasontweni ayisithupha.",
+        "quality": "fair",
+        "note": "Leaves 'cyst', 'ovary', 'benign' and 'scan' in English and drops 'to make sure it has not grown'."
+      },
+      {
+        "text": "I-ultrasound ibonisa iqhubu elingu-4 cm ku-ovari yakho yangakwesokudla. Kungaba umdlavuza, sizophinda sihlole ezinyangeni eziyisithupha.",
+        "quality": "poor",
+        "note": "Right ovary instead of left, says it may be cancer, and six months instead of six weeks."
+      },
+      {
+        "text": "I-ultrasound ibonisa iqhubu elingu-4 cm ku-ovari yakho yangakwesokunxele. Kungenzeka kakhulu ukuthi alinangozi, kodwa sizophinda sikuskene emasontweni ayisithupha ukuze siqiniseke ukuthi alikhulile.",
+        "quality": "good"
+      }
+    ],
+    "uti-symptoms": [
+      {
+        "text": "Dokotela, ngizwa ubuhlungu uma ngichama, futhi ngiya endlini yangasese kanye ngosuku. Ingabe yisifo?",
+        "quality": "poor",
+        "note": "Once a day instead of every hour, and drops 'since yesterday' and 'burning'."
+      },
+      {
+        "text": "Dokotela, kusukela izolo ngizwa ubuhlungu obushisayo uma ngichama, futhi kudingeka ngiye endlini yangasese njalo ngehora. Ingabe lokhu kuyisifo?",
+        "quality": "good"
+      },
+      {
+        "text": "Dokotela, kusukela izolo ngiba ne-burning pain uma ngichama, futhi ngiya ku-toilet njalo ngehora. Ingabe yi-infection?",
+        "quality": "fair",
+        "note": "Leaves 'burning pain', 'toilet' and 'infection' in English."
+      }
+    ],
+    "chest-pain-stairs": [
+      {
+        "text": "Isifuba sami siyaqina uma ngikhuphuka izitebhisi, futhi ubuhlungu budlulela engalweni yami yesokunxele nasemhlathini. Ngabe kufanele ngikhathazeke?",
+        "quality": "good"
+      },
+      {
+        "text": "Isifuba sami siba tight uma ngikhwela izitebhisi, ubuhlungu buya engalweni yesokunxele. Kufanele ngikhathazeke?",
+        "quality": "fair",
+        "note": "Leaves 'tight' in English and drops the jaw."
+      },
+      {
+        "text": "Isifuba sami siyaqina uma ngikhuphuka izitebhisi, futhi ubuhlungu budlulela engalweni yami yesokudla. Akukho okukhathazayo, angithi?",
+        "quality": "poor",
+        "note": "Right arm instead of left, drops the jaw, and turns the question into reassurance."
+      }
+    ],
+    "pregnancy-vomiting": [
+      {
+        "text": "Ngikhulelwe amaviki ayisishiyagalombili, ngiyahlanza njalo ekuseni. Ingabe kuphephile ukuthatha lo muthi?",
+        "quality": "fair",
+        "note": "Drops 'or could it harm my baby'."
+      },
+      {
+        "text": "Ngikhulelwe izinyanga eziyisishiyagalombili futhi ngihlanza ebusuku. Ngingawuphuza lo muthi?",
+        "quality": "poor",
+        "note": "Eight months instead of eight weeks, night instead of morning, and drops the question about harming the baby."
+      },
+      {
+        "text": "Nginamasonto ayisishiyagalombili ngikhulelwe futhi bengihlanza njalo ekuseni. Ingabe kuphephile ukuphuza lo muthi, noma ungalimaza ingane yami?",
+        "quality": "good"
+      }
+    ],
+    "insulin-ran-out": [
+      {
+        "text": "Ngiphelelwe yi-insulin ngesonto eledlule, kodwa angomile futhi angichami kakhulu. Kufanele ngenzeni?",
+        "quality": "poor",
+        "note": "Negates the symptoms (not thirsty, not urinating much) and drops the weakness."
+      },
+      {
+        "text": "Ngiphelelwe yi-insulin ngesonto eledlule, manje ngihlala ngomile, ngichama kakhulu futhi ngizizwa ngibuthaka kakhulu. Kufanele ngenzeni?",
+        "quality": "good"
+      },
+      {
+        "text": "I-insulin yami yaphela ngeviki eledlule, manje ngihlale ngi-thirsty, ngiya kakhulu e-toilet, anginamandla. Ngenzenjani?",
+        "quality": "fair",
+        "note": "Leaves 'thirsty' and 'toilet' in English, with stiff phrasing."
+      }
+    ],
+    "anaesthesia-fasting": [
+      {
+        "text": "Uzohlinzwa kusasa ekuseni ngaphansi kokulaliswa ngokuphelele. Ungadli futhi ungaphuzi lutho emva kwaphakathi kwamabili, futhi ukhumule bonke ubucwebe ngaphambi kokuthi uze.",
+        "quality": "good"
+      },
+      {
+        "text": "Uzoba ne-operation kusasa ekuseni nge-general anaesthesia. Ungadli lutho emva kwaphakathi kwamabili, futhi ukhumule ubucwebe.",
+        "quality": "fair",
+        "note": "Leaves 'operation' and 'general anaesthesia' in English and drops 'or drink'."
+      },
+      {
+        "text": "Uzohlinzwa kusasa ekuseni. Ungaphuza amanzi noma itiye ekuseni ngaphambi kokuthi uze.",
+        "quality": "poor",
+        "note": "Allows drinking on the morning of surgery instead of nothing after midnight, and drops the jewellery instruction."
+      }
+    ],
+    "caesarean-wound": [
+      {
+        "text": "Ngemuva kwe-caesarean section, gcina isilonda sihlanzekile futhi somile. Buya ngokushesha uma une-fever, ukopha kakhulu noma kuphuma i-pus esilondeni.",
+        "quality": "fair",
+        "note": "Leaves 'caesarean section', 'fever' and 'pus' in English."
+      },
+      {
+        "text": "Emva kokuhlinzwa, hlamba inxeba lakho ngamanzi yonke imihla. Buya emva kweveki ukuba unomkhuhlane.",
+        "quality": "poor",
+        "note": "Drifts into Xhosa, says to wash the wound daily instead of keeping it dry, says come back after a week instead of at once, and drops bleeding and pus."
+      },
+      {
+        "text": "Ngemuva kokuhlinzwa ngokubeletha (i-caesarean), gcina isilonda sihlanzekile futhi somile. Buya ngokushesha uma unemfiva, wopha kakhulu noma kuphuma ubovu endaweni yokusika.",
+        "quality": "good"
+      }
+    ]
+  }
+}

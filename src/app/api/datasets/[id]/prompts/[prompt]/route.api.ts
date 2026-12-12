@@ -4,21 +4,19 @@ export const runtime = "nodejs";
 export const maxDuration = 120;
 
 /**
- * A built-in sample prompt in the given language.
- *   ?lang=sw            → { text }
- *   ?lang=sw&as=audio   → the spoken sample (ASR input)
+ * A dataset prompt in another language, for the speech pages.
+ *   ?lang=sw            → { text } (machine-translated; the prompt itself for its own language)
+ *   ?lang=sw&as=audio   → the prompt spoken in that language (speech recognition input)
  */
-export async function GET(request: Request, ctx: { params: Promise<{ index: string }> }) {
-  const { index } = await ctx.params;
+export async function GET(request: Request, ctx: { params: Promise<{ id: string; prompt: string }> }) {
+  const { id, prompt } = await ctx.params;
   const params = new URL(request.url).searchParams;
   const lang = params.get("lang") ?? "en";
-  const i = Number(index);
-  if (!Number.isInteger(i) || i < 0) return Response.json({ error: "No such sample." }, { status: 404 });
 
   try {
-    if (params.get("as") !== "audio") return Response.json({ text: await sampleText(i, lang) });
+    if (params.get("as") !== "audio") return Response.json({ text: await sampleText(id, prompt, lang) });
 
-    const { bytes, type } = await sampleAudio(i, lang);
+    const { bytes, type } = await sampleAudio(id, prompt, lang);
     return new Response(new Uint8Array(bytes), {
       headers: {
         "Content-Type": type,

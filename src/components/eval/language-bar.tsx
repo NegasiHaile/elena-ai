@@ -74,7 +74,8 @@ export function TabSelect<T extends string>({
           )}
         >
           <span className="min-w-0 truncate">
-            <SelectPrimitive.Value />
+            {/* The label is given directly: Radix only knows it once the menu's items have mounted, so the trigger would start blank. */}
+            <SelectPrimitive.Value>{options.find((o) => o.value === value)?.label}</SelectPrimitive.Value>
           </span>
           <SelectPrimitive.Icon asChild>
             <ChevronDown className="size-4 shrink-0 transition-transform in-data-[state=open]:rotate-180" />

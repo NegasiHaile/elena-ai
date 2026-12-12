@@ -188,7 +188,7 @@ function ChoiceTile({
       disabled={disabled}
       className={cn(
         "group flex items-center gap-4 rounded-xl border border-(--surface-border) px-4 py-4 text-left transition-colors outline-none sm:flex-col sm:gap-3 sm:px-5 sm:py-6 sm:text-center",
-        "hover:border-brand/60 hover:bg-brand-soft/60 focus-visible:ring-[3px] focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-45",
+        "hover:border-brand/60 hover:bg-brand-soft/60 focus-visible:border-brand disabled:pointer-events-none disabled:opacity-45",
         !primary && "border-dashed",
         active && "border-brand bg-brand-soft/60",
       )}

@@ -4,7 +4,7 @@
 
 <p align="center"><strong>African Language Leaderboard</strong></p>
 
-ELENA AI is a blind, human-ranked leaderboard for open-source **machine translation (MT)**, **speech-to-text (ASR)** and **text-to-speech (TTS)** models in **African languages**. People who speak a language compare anonymous model outputs, rank and score them, and only then see which models they judged. Every vote feeds a leaderboard per service, language and domain.
+ELENA AI is a blind, human-ranked leaderboard for **machine translation (MT)**, **speech-to-text (ASR)** and **text-to-speech (TTS)** models in **African languages**, open-source or not. People who speak a language compare anonymous model outputs, rank and score them, and only then see which models they judged. Every vote feeds a leaderboard per service, language and domain.
 
 _Elena_ is the one that won every fight; all other fighters are ranked after it.
 
@@ -103,20 +103,24 @@ Languages, services, domains and the app name each live in one file under `src/c
 | `src/constants/languages.ts`      | Every language: name, native name, ISO 639-1 / 639-3 codes, which services it is offered for (`services: { mt, asr, tts }`) and the code each model family uses (`models`) |
 | `src/constants/services.ts`       | MT, ASR and TTS: labels, descriptions, page links and icons                                                                                                                |
 | `src/constants/domains.ts`        | The 13 domains: labels, descriptions and icons                                                                                                                             |
-| `src/constants/sample-prompts.ts` | The built-in English sample prompts                                                                                                                                        |
 | `src/constants/app.ts`            | App name, tagline and the meaning of the name                                                                                                                              |
 
 A language appears for a service only when its flag is `true`. It also needs a model code for that service: in development the server logs a warning for any language that has a service switched on but no model to run it. Language and domain ids are stored with every vote, so don't change them for existing entries.
 
 To add a model, add an entry to `MODELS` in `src/lib/models.ts` with its `supports()` rule and adapter.
 
-The sample prompts are written in English. On the ASR and TTS pages they are machine-translated into the selected language (strongest NLLB model first) and, for ASR, spoken with MMS-TTS. Results are cached in `data/samples/`, so each sample is generated once.
+Sample datasets live in `src/data/`, one folder each: a `dataset.json` (name, languages and English prompts) and the model outputs in each target language. Each dataset appears by name in the translation page's Data dropdown, and a round on one of its prompts always shows its stored outputs. Custom text goes to the models, or, with no models connected, gets three placeholder versions whose text starts with "[Placeholder]". See `src/data/health-smaple-data/README.md`, and run `npm run check:sample-data` after editing.
+
+The speech pages use the default dataset's prompts, which are written in English. There they are machine-translated into the selected language (strongest NLLB model first) and, for ASR, spoken with MMS-TTS. Results are cached in `data/samples/`, so each sample is generated once.
 
 ## Project layout
 
 ```
-src/app/                  pages, API routes (/api/battles, /api/votes, /api/samples), icons, manifest
-src/constants/            languages, services, domains, sample prompts, app name
+src/app/                  pages, API routes (src/app/api), icons, manifest
+src/constants/            languages, services, domains, app name
+src/data/                 sample datasets (prompts and stored model outputs)
+src/lib/api/              the API contract (types.ts) and the page's API client (client.ts)
+src/lib/local-arena.ts    the API answered in the browser, for the static GitHub Pages build
 src/components/eval/      evaluation UI: workspaces, language bar, output cards, waveform player, recorder
 src/components/           site header, leaderboard filters, tab bars
 src/lib/models.ts         model registry
@@ -127,9 +131,28 @@ src/lib/battle.ts         rounds and voting
 src/lib/battle-token.ts   sealed round tokens
 src/lib/store.ts          append-only vote ledger (JSON Lines)
 src/lib/ratings.ts        Elo leaderboard
+src/lib/leaderboard.ts    leaderboard queries
+src/lib/datasets.ts       reading the sample datasets
 public/                   logo files
 docs/                     README images
 ```
+
+## API
+
+The page gets all its data through one client, `src/lib/api/client.ts`, from this HTTP API (request and response types in `src/lib/api/types.ts`; errors are a non-2xx status with `{ "error": "…" }`):
+
+| Request | Returns |
+| --- | --- |
+| `GET /api/datasets` | The sample datasets: id, name, source and target languages, number of prompts |
+| `GET /api/datasets/:id` | One dataset with its prompts |
+| `GET /api/datasets/:id/prompts/:prompt?lang=sw` | A prompt in a language, `{ text }` (machine-translated for the speech pages); add `&as=audio` for it spoken |
+| `POST /api/battles` | Starts a round: `{ token, outputs, origin }`. JSON for translation (`task, text, source, target`, plus `dataset` and `prompt` for a dataset prompt) and TTS (`task, text, language`); multipart form data for speech recognition (`task=asr, language, audio`) |
+| `POST /api/votes` | Records a vote (`token, ranking, scores, domain`) and reveals the models |
+| `GET /api/leaderboard?task=&domain=&from=&to=&lang=` | The rankings for those filters: `{ query, rows, total, minVotes }` |
+
+`origin` says where a round's outputs came from: `models`, `dataset` (stored outputs; these votes go to the demo leaderboard) or `placeholder` (no models connected; the text itself starts with "[Placeholder]").
+
+The app's own routes in `src/app/api` implement this API. To use a separate backend, implement the same API there and set `NEXT_PUBLIC_API_URL` to its address. The static GitHub Pages build has no server: `src/lib/local-arena.ts` answers the same requests in the browser, with votes kept in that browser.
 
 ## Logo files
 

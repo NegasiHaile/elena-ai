@@ -41,7 +41,8 @@ export function EvalPanel(props: Props) {
   const [placeholders, setPlaceholders] = useState(MAX_BATTLE_SIZE);
   if (arrived !== null && arrived !== placeholders) setPlaceholders(arrived);
   // The last round's outputs stay on screen (dimmed) while the next round runs.
-  // A deliberate "New round" (or a failed run) returns to idle and clears them.
+  // A deliberate "New round" (or a failed run) returns to idle and clears them,
+  // and a fresh run (e.g. another language) doesn't show them.
   const live = state.status === "rating" || state.status === "revealed" ? state.outputs : null;
   const [previous, setPrevious] = useState<BattleOutput[] | null>(null);
   if (live && live !== previous) setPrevious(live);
@@ -49,7 +50,7 @@ export function EvalPanel(props: Props) {
   // Fresh rating state for every round.
   const key = state.status === "rating" || state.status === "revealed" ? state.token : state.status;
   return (
-    <Panel key={key} {...props} placeholders={placeholders} stale={state.status === "running" ? previous : null} />
+    <Panel key={key} {...props} placeholders={placeholders} stale={state.status === "running" && !state.fresh ? previous : null} />
   );
 }
 
@@ -280,10 +281,11 @@ function CardFrame({
       >
         {children}
       </div>
-      <div className="flex h-11 shrink-0 items-center gap-3 pr-3">
+      {/* The Model tab sits in the card's bottom corner; everything else shares its height and centre line. */}
+      <div className="flex h-11 shrink-0 items-end gap-3 pr-3">
         {pill}
-        <div className="flex flex-1 items-center justify-center gap-2.5">{center}</div>
-        {controls}
+        <div className="flex h-8 flex-1 items-center justify-center gap-2.5">{center}</div>
+        <div className="flex h-8 shrink-0 items-center gap-3">{controls}</div>
       </div>
     </li>
   );
@@ -342,3 +344,4 @@ function PagerButton({ onClick, disabled, children }: { onClick: () => void; dis
     </OutlineButton>
   );
 }
+

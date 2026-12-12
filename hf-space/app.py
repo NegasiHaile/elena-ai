@@ -1,5 +1,5 @@
 """
-ELENA AI model server: a Hugging Face Space that runs the open models that
+ELENA AI model server: a Hugging Face Space that runs the models that
 Hugging Face's hosted inference doesn't serve (NLLB, M2M100, MADLAD, Whisper
 Small, MMS, SeamlessM4T v2). The ELENA AI app calls it from its server with
 HF_SPACE_URL (and HF_SPACE_KEY, if API_KEY is set here).

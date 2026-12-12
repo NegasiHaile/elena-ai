@@ -1,0 +1,283 @@
+{
+  "$schema": "./schema.json",
+  "language": "am",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo by an AI model, not a professional translator. The good outputs use the polite form and should be close, but medical vocabulary and phrasing need checking by a fluent Amharic speaker."
+  },
+  "samples": {
+    "amoxicillin-pneumonia": [
+      {
+        "text": "የሳንባ ምችዎን ለማከም አንቲባዮቲኩን (አሞክሲሲሊን 500 ሚ.ግ.) በቀን ሦስት ጊዜ ለአምስት ቀናት ይውሰዱ፤ ቢሻልዎትም እንኳ መድኃኒቱን ይጨርሱ። የመተንፈስ ችግር ካጋጠመዎት፣ ደም ካሳለዎት ወይም ከሦስት ቀናት በኋላም ትኩሳት ካለብዎት ወዲያውኑ ወደ ሆስፒታል ይመለሱ።",
+        "quality": "good"
+      },
+      {
+        "text": "ለ pneumonia ሕክምና antibiotics (amoxicillin 500 mg) በቀን ሦስት ጊዜ ለአምስት ቀን ውሰድ፣ ጥሩ ቢሰማህም ጨርሳቸው። መተንፈስ ከከበደህ፣ ደም ካሳልክ ወይም ከሦስት ቀን በኋላ ትኩሳት ካለህ በአንድ ጊዜ ወደ ሆስፒታል ተመለስ።",
+        "quality": "fair",
+        "note": "Leaves pneumonia, antibiotics and the drug in English, drops the polite form, and renders 'at once' too literally."
+      },
+      {
+        "text": "የሳንባ ምችዎን ለማከም አሞክሲሲሊን 500 ሚ.ግ. በቀን ሁለት ጊዜ ለአምስት ቀናት ይውሰዱ። ከሦስት ቀናት በኋላ ትኩሳት ካለብዎት ወደ ሆስፒታል ይመለሱ።",
+        "quality": "poor",
+        "note": "Says twice a day instead of three times, and drops 'finish them' and the breathing and blood warnings."
+      }
+    ],
+    "malaria-artemether": [
+      {
+        "text": "የወባ rapid test ውጤትዎ ለ Plasmodium falciparum positive ነው። Artemether-lumefantrine በቀን ሁለት ጊዜ ለሦስት ቀናት፣ ሁልጊዜ ከምግብ ወይም ከወተት ጋር።",
+        "quality": "fair",
+        "note": "Leaves the test terms and drug names in English, and the second sentence has no verb."
+      },
+      {
+        "text": "የወባ ምርመራዎ ኔጌቲቭ ነው። አርቴሜተር-ሉሜፋንትሪን በቀን ሁለት ጊዜ ለሦስት ቀናት በባዶ ሆድ ይውሰዱ።",
+        "quality": "poor",
+        "note": "Says the test is negative and to take the drug on an empty stomach instead of with food or milk."
+      },
+      {
+        "text": "የወባ ፈጣን ምርመራዎ ለፕላስሞዲየም ፋልሲፓረም ፖዘቲቭ ነው። አርቴሜተር-ሉሜፋንትሪን በቀን ሁለት ጊዜ ለሦስት ቀናት ይውሰዱ፤ ሁልጊዜም ከምግብ ወይም ከወተት ጋር ይውሰዱት።",
+        "quality": "good"
+      }
+    ],
+    "amlodipine-blood-pressure": [
+      {
+        "text": "የደም ግፊትዎ 160 በ100 ነው። አምሎዲፒን 50 ሚ.ግ. በየጠዋቱ ይውሰዱ፣ ከሁለት ሳምንት በኋላም ይመለሱ።",
+        "quality": "poor",
+        "note": "Says 50 mg instead of 5 mg, and drops the advice to reduce salt."
+      },
+      {
+        "text": "የደም ግፊትዎ 160 በ100 ነው። በየጠዋቱ አምሎዲፒን 5 ሚ.ግ. ይውሰዱ፣ በምግብዎ ውስጥ ያለውን ጨው ይቀንሱ፣ እንደገና እንድንለካው ከሁለት ሳምንት በኋላ ይመለሱ።",
+        "quality": "good"
+      },
+      {
+        "text": "የደምህ ግፊት 160 ላይ 100 ነው። Amlodipine 5 mg በእያንዳንዱ ጠዋት ውሰድ፣ ጨው ቀንስ፣ እና በሁለት ሳምንታት ተመልሰህ ና።",
+        "quality": "fair",
+        "note": "Word-for-word phrasing in the informal 'you', Latin-script drug name, and drops why to come back."
+      }
+    ],
+    "warfarin-ibuprofen": [
+      {
+        "text": "ዋርፋሪን እየወሰዱ ሳለ ኢቡፕሮፌን አይውሰዱ፤ ምክንያቱም የደም መፍሰስ አደጋን ይጨምራል። በምትኩ ለህመሙ ፓራሲታሞል ይጠቀሙ።",
+        "quality": "good"
+      },
+      {
+        "text": "Warfarin ላይ ሆነው ibuprofen መውሰድ የለብዎትም ምክንያቱም bleeding risk ይጨምራል። ለህመም paracetamol ይጠቀሙ።",
+        "quality": "fair",
+        "note": "Leaves the drug names and 'bleeding risk' in English, and renders 'while you are on' word for word."
+      },
+      {
+        "text": "ዋርፋሪን እየወሰዱ ሳለ ኢቡፕሮፌን መውሰድ ይችላሉ፤ የደም መፍሰስ አደጋን ይቀንሳል። ለህመሙ ፓራሲታሞልም መጠቀም ይችላሉ።",
+        "quality": "poor",
+        "note": "Loses the negation: says ibuprofen is fine with warfarin and lowers bleeding risk."
+      }
+    ],
+    "ors-zinc-child": [
+      {
+        "text": "ለልጅዎ ከእያንዳንዱ ፈሳሽ ሰገራ በኋላ ORS ይስጡ፣ ከ zinc tablet ጋር በቀን አንድ ለአስር ቀናት።",
+        "quality": "fair",
+        "note": "Leaves ORS and 'zinc tablet' in English with stiff word-for-word phrasing."
+      },
+      {
+        "text": "ለልጅዎ በቀን አንድ ጊዜ በአፍ የሚወሰድ የፈሳሽ መተኪያ ይስጡ፣ ከዚንክ ኪኒን ጋር በቀን ሁለት ለአምስት ቀናት።",
+        "quality": "poor",
+        "note": "Once a day instead of after every loose stool, and two zinc tablets for five days instead of one for ten."
+      },
+      {
+        "text": "ለልጅዎ ከእያንዳንዱ ተቅማጥ በኋላ በአፍ የሚወሰድ የፈሳሽ መተኪያ (ኦአርኤስ) ይስጡት፤ ከዚህ ጋርም ለአስር ቀናት በቀን አንድ የዚንክ ኪኒን ይስጡት።",
+        "quality": "good"
+      }
+    ],
+    "promethazine-drowsy": [
+      {
+        "text": "ፕሮሜታዚን እንቅልፍ ሊያመጣ ይችላል። ከወሰዱት በኋላ መኪና መንዳት ይችላሉ፣ ነገር ግን አልኮል አይጠጡ።",
+        "quality": "poor",
+        "note": "Loses the negation: says driving is fine after taking it, and drops the machinery warning."
+      },
+      {
+        "text": "ፕሮሜታዚን እንቅልፍ ሊያመጣብዎት ይችላል። ከወሰዱት በኋላ መኪና አይንዱ ወይም ማሽን አያንቀሳቅሱ፤ ይህን መድኃኒት በሚወስዱበት ጊዜም አልኮል አይጠጡ።",
+        "quality": "good"
+      },
+      {
+        "text": "Promethazine እንቅልፍ ሊያደርግዎት ይችላል። ከወሰዱ በኋላ አይንዱ ወይም machinery አያንቀሳቅሱ፣ አልኮል ያስወግዱ።",
+        "quality": "fair",
+        "note": "Keeps 'machinery' and the drug in English, awkward wording, and drops 'while you are on this medicine'."
+      }
+    ],
+    "metformin-diabetes": [
+      {
+        "text": "የጾም የደም ስኳርዎ 9.2 mmol/L፣ HbA1c ደግሞ 8.1% ነው፤ ይህም ዓይነት 2 የስኳር በሽታ እንዳለብዎ ያረጋግጣል። ሜትፎርሚን 500 ሚ.ግ. በቀን አንድ ጊዜ ከእራት ጋር እንጀምርልዎታለን።",
+        "quality": "good"
+      },
+      {
+        "text": "Fasting blood glucose ዎ 9.2 mmol/L እና HbA1c 8.1% ነው፣ ይህም type 2 diabetes ን ያረጋግጣል። Metformin 500 mg በቀን አንድ ጊዜ ከምሽት ምግብ ጋር እንጀምራለን።",
+        "quality": "fair",
+        "note": "Leaves the test name, diagnosis and drug in English."
+      },
+      {
+        "text": "የደም ስኳርዎ 92 mmol/L ነው፤ ይህም ዓይነት 1 የስኳር በሽታ ነው። ሜትፎርሚን 500 ሚ.ግ. በቀን ሦስት ጊዜ ይውሰዱ።",
+        "quality": "poor",
+        "note": "92 instead of 9.2, type 1 instead of type 2, three times a day instead of once with dinner, and drops HbA1c."
+      }
+    ],
+    "tb-chest-xray": [
+      {
+        "text": "የደረት X-ray በቀኝ ሳንባዎ upper lobe ውስጥ cavity ያሳያል። ሕክምና ከመጀመራችን በፊት ለ tuberculosis ለመመርመር ሁለት sputum samples ያስፈልጉናል።",
+        "quality": "fair",
+        "note": "Leaves the anatomy terms, tuberculosis and 'sputum samples' in English."
+      },
+      {
+        "text": "የደረት ራጅ በግራ ሳንባዎ የላይኛው ክፍል ላይ ክፍተት ያሳያል። የቲቢ ሕክምናን ዛሬ እንጀምራለን፣ ከዚያም አንድ የአክታ ናሙና እንወስዳለን።",
+        "quality": "poor",
+        "note": "Left lung instead of right, one sample instead of two, and starts treatment before testing."
+      },
+      {
+        "text": "የደረት ራጅ በቀኝ ሳንባዎ የላይኛው ክፍል ላይ ክፍተት ያሳያል። ሕክምና ከመጀመራችን በፊት የሳንባ ነቀርሳ (ቲቢ) ምርመራ ለማድረግ ሁለት የአክታ ናሙናዎች ያስፈልጉናል።",
+        "quality": "good"
+      }
+    ],
+    "hiv-viral-load": [
+      {
+        "text": "የኤች አይ ቪ ቫይረስ መጠንዎ ከፍተኛ ነው፣ ስለዚህ ሕክምናው አልሰራም። ቴኖፎቪር፣ ላሚቩዲን እና ዶሉቴግራቪርን በሳምንት አንድ ጊዜ ይውሰዱ።",
+        "quality": "poor",
+        "note": "Says the viral load is high and the treatment failed, and once a week instead of every day."
+      },
+      {
+        "text": "የኤች አይ ቪ ቫይረስ መጠንዎ በምርመራ የማይታይበት ደረጃ ላይ ነው፤ ይህም ሕክምናው እየሰራ መሆኑን ያሳያል። ቴኖፎቪር፣ ላሚቩዲን እና ዶሉቴግራቪርን በየቀኑ በተመሳሳይ ሰዓት መውሰድዎን ይቀጥሉ።",
+        "quality": "good"
+      },
+      {
+        "text": "የ HIV viral load ዎ undetectable ነው፣ ይህ ማለት ሕክምናው እየሰራ ነው። Tenofovir፣ lamivudine እና dolutegravir በየቀኑ መውሰድ ይቀጥሉ።",
+        "quality": "fair",
+        "note": "Leaves 'viral load' and 'undetectable' in English, and drops 'at the same time'."
+      }
+    ],
+    "anaemia-haemoglobin": [
+      {
+        "text": "የሂሞግሎቢን መጠንዎ 7.5 g/dL ነው፤ ይህም ከባድ የደም ማነስ ነው። ፌረስ ሰልፌት እና ፎሊክ አሲድ እንሰጥዎታለን፤ ከአራት ሳምንታት በኋላም ደምዎን እንደገና እንመረምራለን።",
+        "quality": "good"
+      },
+      {
+        "text": "Haemoglobin ዎ 7.5 g/dL ነው፣ ይህ severe anaemia ነው። Ferrous sulfate እና folic acid እንሰጥዎታለን፣ በአራት ሳምንት ደም እንደገና ይመረመራል።",
+        "quality": "fair",
+        "note": "Leaves the diagnosis and drug names in English, with stiff passive phrasing."
+      },
+      {
+        "text": "የሂሞግሎቢን መጠንዎ 7.5 g/dL ነው፤ ይህም ቀላል የደም ማነስ ስለሆነ ሕክምና አያስፈልግም። ከአራት ወር በኋላ ደምዎን እንመረምራለን።",
+        "quality": "poor",
+        "note": "Mild instead of severe, says no treatment is needed (drops both drugs), and four months instead of four weeks."
+      }
+    ],
+    "ovarian-cyst": [
+      {
+        "text": "Ultrasound በግራ ovary ዎ ላይ 4 cm cyst ያሳያል። ምናልባት benign ነው፣ ነገር ግን እንዳላደገ ለማረጋገጥ በስድስት ሳምንት scan እንደግማለን።",
+        "quality": "fair",
+        "note": "Leaves ultrasound, ovary, cyst, benign and scan in English."
+      },
+      {
+        "text": "አልትራሳውንዱ በቀኝ እንቁላል ማምረቻዎ ላይ 4 ሴ.ሜ. የሆነ ዕጢ ያሳያል። ካንሰር ሊሆን ይችላል፣ ስለዚህ ቶሎ ቀዶ ጥገና ያስፈልጋል።",
+        "quality": "poor",
+        "note": "Right ovary instead of left, says it may be cancer, and invents urgent surgery instead of a repeat scan."
+      },
+      {
+        "text": "አልትራሳውንዱ በግራ እንቁላል ማምረቻዎ (ኦቫሪ) ላይ 4 ሴ.ሜ. የሆነ ሲስት ያሳያል። ምናልባትም ጉዳት የሌለው ነው፤ ነገር ግን እንዳላደገ ለማረጋገጥ ከስድስት ሳምንት በኋላ ምርመራውን እንደግማለን።",
+        "quality": "good"
+      }
+    ],
+    "uti-symptoms": [
+      {
+        "text": "ዶክተር፣ ከትናንት ጀምሮ ሽንቴ ደም አለው፣ በቀን አንድ ጊዜ ብቻ ነው የምሸናው። ይህ ኢንፌክሽን ነው?",
+        "quality": "poor",
+        "note": "Invents blood in the urine instead of burning pain, and once a day instead of every hour."
+      },
+      {
+        "text": "ዶክተር፣ ከትናንት ጀምሮ ስሸና የሚያቃጥል ህመም አለብኝ፣ በየሰዓቱም ወደ መጸዳጃ ቤት መሄድ ያስፈልገኛል። ይህ ኢንፌክሽን ይሆን?",
+        "quality": "good"
+      },
+      {
+        "text": "ዶክተር፣ ከትናንት ጀምሮ ሽንት ስሸና burning pain አለኝ፣ በየሰዓቱ toilet መሄድ አለብኝ። ይህ infection ነው?",
+        "quality": "fair",
+        "note": "Leaves 'burning pain', 'toilet' and 'infection' in English."
+      }
+    ],
+    "chest-pain-stairs": [
+      {
+        "text": "ደረጃ ስወጣ ደረቴ ይጨመቀኛል፣ ህመሙም ወደ ግራ ክንዴና መንጋጋዬ ይዛመታል። ልጨነቅ ይገባል?",
+        "quality": "good"
+      },
+      {
+        "text": "ደረጃዎችን ስወጣ ደረቴ tight ይሰማኛል፣ እና ህመሙ ወደ ግራ እጄ እና መንጋጋ ይሰራጫል። መጨነቅ አለብኝ?",
+        "quality": "fair",
+        "note": "Keeps 'tight' in English and reads as stiff word-for-word phrasing."
+      },
+      {
+        "text": "ደረጃ ስወጣ ደረቴ ይጨመቀኛል፣ ህመሙም ወደ ቀኝ ክንዴ ይሄዳል። ችግር የለውም አይደል?",
+        "quality": "poor",
+        "note": "Right arm instead of left, drops the jaw, and turns the question into seeking reassurance."
+      }
+    ],
+    "pregnancy-vomiting": [
+      {
+        "text": "ስምንት ሳምንት pregnant ነኝ እና በየጠዋቱ vomiting አለብኝ። ይህን medicine መውሰድ safe ነው ወይስ ልጄን ሊጎዳ ይችላል?",
+        "quality": "fair",
+        "note": "Leaves several everyday words in English."
+      },
+      {
+        "text": "የስምንት ወር ነፍሰ ጡር ነኝ፣ አልፎ አልፎ ያቅለሸልሸኛል። ይህን መድኃኒት መውሰድ እችላለሁ?",
+        "quality": "poor",
+        "note": "Eight months instead of eight weeks, occasional nausea instead of vomiting every morning, and drops the question about the baby."
+      },
+      {
+        "text": "የስምንት ሳምንት ነፍሰ ጡር ነኝ፣ በየጠዋቱም እያስመለሰኝ ነው። ይህን መድኃኒት መውሰድ ችግር የለውም ወይስ ፅንሴን ሊጎዳው ይችላል?",
+        "quality": "good"
+      }
+    ],
+    "insulin-ran-out": [
+      {
+        "text": "ባለፈው ሳምንት ኢንሱሊን ጀመርኩ፣ አሁን ሁልጊዜ ይጠማኛል፣ ብዙ እሸናለሁ፣ በጣም እደክማለሁ። ምን ላድርግ?",
+        "quality": "poor",
+        "note": "Says they started insulin last week instead of running out, reversing the cause."
+      },
+      {
+        "text": "ባለፈው ሳምንት ኢንሱሊኔ አለቀብኝ፤ አሁን ሁልጊዜ ይጠማኛል፣ ብዙ ጊዜ እሸናለሁ፣ በጣምም ይደክመኛል። ምን ማድረግ አለብኝ?",
+        "quality": "good"
+      },
+      {
+        "text": "ያለፈው ሳምንት insulin ጨረስኩ፣ አሁን ሁሌ ውሃ ይጠማኛል እና ብዙ እሸናለሁ። ምን ማድረግ ይገባኛል?",
+        "quality": "fair",
+        "note": "Leaves insulin in Latin script and drops 'I feel very weak'."
+      }
+    ],
+    "anaesthesia-fasting": [
+      {
+        "text": "ነገ ጠዋት በሙሉ ሰመመን ቀዶ ጥገና ይደረግልዎታል። ከእኩለ ሌሊት በኋላ ምንም ነገር አይብሉ ወይም አይጠጡ፤ ከመምጣትዎ በፊትም ጌጣጌጥዎን በሙሉ ያውልቁ።",
+        "quality": "good"
+      },
+      {
+        "text": "ነገ ጠዋት በ general anaesthesia operation ይደረግልዎታል። ከእኩለ ሌሊት በኋላ አይብሉ አይጠጡ፣ jewellery ያውልቁ።",
+        "quality": "fair",
+        "note": "Leaves 'general anaesthesia', 'operation' and 'jewellery' in English."
+      },
+      {
+        "text": "ነገ ጠዋት ቀዶ ጥገና ይደረግልዎታል። ከእኩለ ሌሊት በኋላ ውሃ መጠጣት ይችላሉ፣ ጌጣጌጥዎንም ይዘው መምጣት ይችላሉ።",
+        "quality": "poor",
+        "note": "Allows drinking after midnight and says to keep jewellery on, dropping both instructions."
+      }
+    ],
+    "caesarean-wound": [
+      {
+        "text": "ከ caesarean section በኋላ wound ን ንጹህና ደረቅ ያድርጉ። Fever፣ ከባድ bleeding ወይም ከ incision pus ካለ ወዲያው ይምጡ።",
+        "quality": "fair",
+        "note": "Leaves most of the medical terms in English."
+      },
+      {
+        "text": "ከቄሳራዊ ቀዶ ጥገና በኋላ ቁስሉን በየቀኑ በውሃ ይጠቡት። ትኩሳት ካለብዎት በሚቀጥለው ቀጠሮ ይምጡ።",
+        "quality": "poor",
+        "note": "Says to wash the wound daily instead of keeping it dry, delays to the next appointment, and drops bleeding and pus."
+      },
+      {
+        "text": "ከቄሳራዊ ቀዶ ጥገና በኋላ ቁስሉን ንጹህና ደረቅ አድርገው ይያዙት። ትኩሳት፣ ከባድ የደም መፍሰስ ወይም ከቁስሉ መግል ቢወጣ ወዲያውኑ ይመለሱ።",
+        "quality": "good"
+      }
+    ]
+  }
+}

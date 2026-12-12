@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { BattleError, startBattle } from "@/lib/battle";
+import { BattleError, startBattle, type DatasetRef } from "@/lib/battle";
 import type { InferenceRequest } from "@/lib/inference";
 import { getLanguage } from "@/constants/languages";
 import { countWords, MAX_TEXT, MAX_WORDS } from "@/lib/limits";
@@ -19,7 +19,15 @@ const text = (maxWords: number) =>
     .refine((t) => countWords(t) <= maxWords, `Keep it to ${maxWords} words or fewer.`);
 
 const jsonBody = z.discriminatedUnion("task", [
-  z.object({ task: z.literal("translation"), text: text(MAX_WORDS.translation), source: z.string(), target: z.string() }),
+  z.object({
+    task: z.literal("translation"),
+    text: text(MAX_WORDS.translation),
+    source: z.string(),
+    target: z.string(),
+    /** A sample dataset's id and one of its prompt ids: the round shows the dataset's outputs instead of running models. */
+    dataset: z.string().optional(),
+    prompt: z.string().optional(),
+  }),
   z.object({ task: z.literal("tts"), text: text(MAX_WORDS.tts), language: z.string() }),
 ]);
 
@@ -29,7 +37,7 @@ function language(code: string) {
   return lang;
 }
 
-async function parse(request: Request): Promise<InferenceRequest> {
+async function parse(request: Request): Promise<{ req: InferenceRequest; from?: DatasetRef }> {
   const type = request.headers.get("content-type") ?? "";
 
   if (type.startsWith("multipart/form-data")) {
@@ -39,9 +47,11 @@ async function parse(request: Request): Promise<InferenceRequest> {
     if (!(audio instanceof File) || audio.size === 0) throw new BattleError("Record or upload some audio.");
     if (audio.size > MAX_AUDIO_BYTES) throw new BattleError("Audio must be smaller than 10 MB.", 413);
     return {
-      task: "asr",
-      language: language(String(form.get("language"))),
-      audio: { bytes: await audio.arrayBuffer(), type: audio.type },
+      req: {
+        task: "asr",
+        language: language(String(form.get("language"))),
+        audio: { bytes: await audio.arrayBuffer(), type: audio.type },
+      },
     };
   }
 
@@ -51,14 +61,18 @@ async function parse(request: Request): Promise<InferenceRequest> {
 
   if (body.task === "translation") {
     if (body.source === body.target) throw new BattleError("Choose two different languages.");
-    return { task: "translation", text: body.text, source: language(body.source), target: language(body.target) };
+    return {
+      req: { task: "translation", text: body.text, source: language(body.source), target: language(body.target) },
+      from: body.dataset && body.prompt ? { dataset: body.dataset, prompt: body.prompt } : undefined,
+    };
   }
-  return { task: "tts", text: body.text, language: language(body.language) };
+  return { req: { task: "tts", text: body.text, language: language(body.language) } };
 }
 
 export async function POST(request: Request) {
   try {
-    return NextResponse.json(await startBattle(await parse(request)));
+    const { req, from } = await parse(request);
+    return NextResponse.json(await startBattle(req, from));
   } catch (err) {
     if (err instanceof BattleError) return NextResponse.json({ error: err.message }, { status: err.status });
     console.error("[api/battles]", err);

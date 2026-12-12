@@ -1,0 +1,283 @@
+{
+  "$schema": "./schema.json",
+  "language": "ln",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator; medium confidence. Uses the common popular spelling without ɛ/ɔ or tone marks, and French loans for many medical terms. Have a fluent Lingala speaker check them."
+  },
+  "samples": {
+    "amoxicillin-pneumonia": [
+      {
+        "text": "Mela nkisi ya antibiotiki (amoxicilline 500 mg) mbala misato na mokolo, mikolo mitano, mpo na kobikisa maladi ya mpulumu na yo, mpe silisa yango ata soki omiyoki malamu. Zonga na lopitalo noki soki ozali kopema na pasi, ozali kokohola makila, to soki molunge esili te nsima ya mikolo misato.",
+        "quality": "good"
+      },
+      {
+        "text": "Zwa antibiotics (amoxicillin 500 mg) mbala misato na mokolo mikolo mitano mpo na pneumonia na yo, mpe silisa yango ata soki ozali malamu. Zonga na lopitalo soki ozali na pasi ya kopema, kokohola makila, to fever nsima ya mikolo misato.",
+        "quality": "fair",
+        "note": "Leaves antibiotics, pneumonia and fever in English and drops 'at once'."
+      },
+      {
+        "text": "Mela amoxicilline 500 mg mbala mibale na mokolo mikolo mitano mpo na maladi ya mpulumu. Soki omiyoki malamu, okoki kotika nkisi. Zonga na lopitalo soki ozali kokohola makila.",
+        "quality": "poor",
+        "note": "Twice a day instead of three times, tells the patient to stop when better, and drops the breathing and fever warnings."
+      }
+    ],
+    "malaria-artemether": [
+      {
+        "text": "Test rapide na yo ya malaria ezali positive mpo na Plasmodium falciparum. Mela artemether-lumefantrine mbala mibale na mokolo mikolo misato, elongo na bilei.",
+        "quality": "fair",
+        "note": "Leaves 'test rapide' and 'positive' in French and drops 'or milk'."
+      },
+      {
+        "text": "Ekzame ya malaria emonisi ete ozali na Plasmodium falciparum te. Mela artéméther-luméfantrine mbala mibale na mokolo, mikolo misato, na libumu mpamba.",
+        "quality": "poor",
+        "note": "Says the test is negative, and to take the drug on an empty stomach instead of with food or milk."
+      },
+      {
+        "text": "Ekzame ya noki ya malaria emonisi ete ozali na Plasmodium falciparum. Mela artéméther-luméfantrine mbala mibale na mokolo, mikolo misato, ntango nyonso elongo na bilei to miliki.",
+        "quality": "good"
+      }
+    ],
+    "amlodipine-blood-pressure": [
+      {
+        "text": "Tansion na yo ezali 160 na 100. Mela amlodipine 50 mg ntongo nyonso, kitisa mungwa na bilei na yo, mpe zonga nsima ya sanza mibale.",
+        "quality": "poor",
+        "note": "Says 50 mg instead of 5 mg, and two months instead of two weeks."
+      },
+      {
+        "text": "Tansion na yo ezali 160 na 100. Mela amlodipine 5 mg ntongo nyonso, kitisa mungwa na bilei na yo, mpe zonga nsima ya poso mibale mpo tomeka yango lisusu.",
+        "quality": "good"
+      },
+      {
+        "text": "Blood pressure na yo ezali 160/100. Mela amlodipine 5 mg ntongo nyonso, kitisa mungwa, mpe zonga nsima ya poso mibale.",
+        "quality": "fair",
+        "note": "Leaves 'blood pressure' in English and drops 'so we can check it again'."
+      }
+    ],
+    "warfarin-ibuprofen": [
+      {
+        "text": "Komela ibuprofene te ntango ozali kozwa warfarine, mpo ebakisaka likama ya kobima makila. Mpo na pasi, mela nde paracetamol.",
+        "quality": "good"
+      },
+      {
+        "text": "Kozwa ibuprofen te soki ozali na warfarin, mpo ekomata risk ya bleeding. Salela paracetamol mpo na pasi.",
+        "quality": "fair",
+        "note": "Leaves 'risk' and 'bleeding' in English, with stiff word-for-word phrasing."
+      },
+      {
+        "text": "Mela ibuprofene elongo na warfarine, mpo ekitisaka likama ya kobima makila. Okoki mpe kozwa paracetamol mpo na pasi.",
+        "quality": "poor",
+        "note": "Lost negation: tells the patient to take ibuprofen with warfarin and says it lowers the bleeding risk."
+      }
+    ],
+    "ors-zinc-child": [
+      {
+        "text": "Pesa mwana na yo oral rehydration solution nsima ya pulu nyonso, na zinc moko na mokolo mikolo zomi.",
+        "quality": "fair",
+        "note": "Leaves 'oral rehydration solution' in English and drops 'loose' and 'tablet'."
+      },
+      {
+        "text": "Pesa mwana na yo mai ya SRO mbala moko na mokolo, elongo na comprimé zomi ya zinc na mokolo, mikolo mibale.",
+        "quality": "poor",
+        "note": "ORS once a day instead of after every loose stool, and ten zinc tablets a day for two days instead of one a day for ten days."
+      },
+      {
+        "text": "Pesa mwana na yo mai ya SRO (solution ya kozongisa mai na nzoto) mbala nyonso oyo akosala pulu ya mai, elongo na comprimé moko ya zinc na mokolo, mikolo zomi.",
+        "quality": "good"
+      }
+    ],
+    "promethazine-drowsy": [
+      {
+        "text": "Prométhazine ekoki kopesa yo mpongi. Okoki kotambwisa motuka nsima ya komela yango, kasi tika masanga.",
+        "quality": "poor",
+        "note": "Lost negation: says the patient may drive after taking it, and drops the machinery warning."
+      },
+      {
+        "text": "Prométhazine ekoki kopesa yo mpongi. Kotambwisa motuka te mpe kosalisa masini te nsima ya komela yango, mpe komela masanga te ntango ozali kozwa nkisi oyo.",
+        "quality": "good"
+      },
+      {
+        "text": "Promethazine ekoki kosala ete ozala drowsy. Kotambwisa motuka te nsima ya komela yango, mpe tika alcool.",
+        "quality": "fair",
+        "note": "Leaves 'drowsy' in English and drops 'operate machinery'."
+      }
+    ],
+    "metformin-diabetes": [
+      {
+        "text": "Sukali na makila na yo liboso ya kolya ezali 9,2 mmol/L mpe HbA1c na yo ezali 8,1%, yango endimisi ete ozali na diabète ya lolenge ya 2. Tokobanda metformine 500 mg mbala moko na mokolo elongo na bilei ya mpokwa.",
+        "quality": "good"
+      },
+      {
+        "text": "Fasting blood glucose na yo ezali 9,2 mmol/L mpe HbA1c ezali 8,1%, yango elakisi diabète type 2. Tokobanda metformine 500 mg mbala moko na mokolo.",
+        "quality": "fair",
+        "note": "Leaves 'fasting blood glucose' in English and drops 'with your evening meal'."
+      },
+      {
+        "text": "Sukali na makila na yo ezali 92 mmol/L mpe HbA1c ezali 81%, yango endimisi diabète ya lolenge ya 1. Tokobanda metformine 500 mg mbala moko na mokolo elongo na bilei ya mpokwa.",
+        "quality": "poor",
+        "note": "Drops the decimal points (92 and 81%) and says type 1 instead of type 2."
+      }
+    ],
+    "tb-chest-xray": [
+      {
+        "text": "X-ray ya ntolo emonisi cavity na upper lobe ya mpulumu ya right. Tosengeli na sputum mibale mpo na test ya tuberculose liboso ya traitement.",
+        "quality": "fair",
+        "note": "Leaves most medical terms in English, including 'right', and reads word for word."
+      },
+      {
+        "text": "Radio ya ntolo emonisi libulu na mpulumu ya loboko ya mwasi. Tokobanda kisalisi ya tuberculose sika, mpe tokozwa ndakisa moko ya ntoi.",
+        "quality": "poor",
+        "note": "Says the left lung instead of the right, starts treatment before testing, and asks for one sample instead of two."
+      },
+      {
+        "text": "Radio ya ntolo emonisi libulu na eteni ya likolo ya mpulumu ya loboko ya mobali. Tosengeli kozwa bandakisa mibale ya ntoi (crachat) mpo na komeka tuberculose liboso tobanda kisalisi.",
+        "quality": "good"
+      }
+    ],
+    "hiv-viral-load": [
+      {
+        "text": "Viral load ya VIH na yo ezali likolo, yango elakisi ete kisalisi ezali kosala te. Tika komela tenofovir, lamivudine na dolutegravir.",
+        "quality": "poor",
+        "note": "Reverses the meaning: says the viral load is high and the treatment is failing, and tells the patient to stop the drugs."
+      },
+      {
+        "text": "Ebele ya virus ya VIH na makila na yo emonani lisusu te, yango elakisi ete kisalisi ezali kosala malamu. Koba komela tenofovir, lamivudine mpe dolutegravir mokolo na mokolo na ngonga moko.",
+        "quality": "good"
+      },
+      {
+        "text": "Charge virale na yo ya VIH ezali indétectable, elingi koloba traitement ezali kosala. Koba komela tenofovir, lamivudine na dolutegravir mokolo nyonso.",
+        "quality": "fair",
+        "note": "Leaves French medical terms untranslated and drops 'at the same time'."
+      }
+    ],
+    "anaemia-haemoglobin": [
+      {
+        "text": "Emoglobine na yo ezali 7,5 g/dL, yango ezali anemi makasi (makila moke mingi). Tokopesa yo sulfate ferreux mpe acide folique, mpe tokomeka makila na yo lisusu nsima ya poso minei.",
+        "quality": "good"
+      },
+      {
+        "text": "Haemoglobin na yo ezali 7,5 g/dL, ezali severe anaemia. Tokopesa yo ferrous sulfate na folic acid, mpe tokomeka makila lisusu.",
+        "quality": "fair",
+        "note": "Leaves the medical terms in English and drops 'in four weeks'."
+      },
+      {
+        "text": "Emoglobine na yo ezali 75 g/dL, yango ezali malamu. Tokopesa yo sulfate ferreux, mpe tokomeka makila na yo lisusu nsima ya sanza minei.",
+        "quality": "poor",
+        "note": "Says 75 g/dL and calls it normal, drops folic acid, and says four months instead of four weeks."
+      }
+    ],
+    "ovarian-cyst": [
+      {
+        "text": "Ultrasound emonisi cyst ya 4 cm na left ovary na yo. Ezali benign, kasi tokosala scan lisusu nsima ya poso motoba.",
+        "quality": "fair",
+        "note": "Leaves terms in English, states 'benign' as certain, and drops 'to make sure it has not grown'."
+      },
+      {
+        "text": "Echographie emonisi cyste ya 4 cm na ovaire ya loboko ya mobali. Ezali kansere, tosengeli kolongola yango nsima ya poso motoba.",
+        "quality": "poor",
+        "note": "Says the right ovary instead of the left, and invents cancer and surgery."
+      },
+      {
+        "text": "Echographie emonisi cyste ya 4 cm na ovaire na yo ya loboko ya mwasi. Mbala mingi ezali na likama te, kasi tokosala echographie lisusu nsima ya poso motoba mpo na kotala soki ekoli te.",
+        "quality": "good"
+      }
+    ],
+    "uti-symptoms": [
+      {
+        "text": "Monganga, banda lobi nazali na pasi ya moto ntango nazali kosuba, mpe nasengeli kokende na WC mbala moko na mokolo. Ezali infection?",
+        "quality": "poor",
+        "note": "Says once a day instead of every hour."
+      },
+      {
+        "text": "Monganga, banda lobi oyo eleki, nazali koyoka pasi ya kotumba ntango nazali kosuba, mpe nazali kokende na WC ngonga nyonso. Ezali maladi ya infection?",
+        "quality": "good"
+      },
+      {
+        "text": "Monganga, banda lobi nazali na burning pain soki nazali kosuba, mpe nazali kokende toilet mbala mingi. Ezali infection?",
+        "quality": "fair",
+        "note": "Leaves 'burning pain' and 'toilet' in English and says 'often' instead of every hour."
+      }
+    ],
+    "chest-pain-stairs": [
+      {
+        "text": "Ntango nazali komata escalier, ntolo na ngai ekangamaka, mpe pasi ekendaka kino na loboko na ngai ya mwasi mpe na mbanga. Nasengeli kobanga?",
+        "quality": "good"
+      },
+      {
+        "text": "Ntolo na ngai ezali tight ntango namati escalier, mpe pasi ekendaka na loboko ya mwasi. Nasengeli kobanga?",
+        "quality": "fair",
+        "note": "Leaves 'tight' in English and drops the jaw."
+      },
+      {
+        "text": "Ntolo na ngai ekangamaka ntango nazali komata escalier, mpe pasi ekendaka na loboko na ngai ya mobali. Ezali likambo moke, nasengeli kobanga te.",
+        "quality": "poor",
+        "note": "Right arm instead of left, drops the jaw, and turns the question into reassurance."
+      }
+    ],
+    "pregnancy-vomiting": [
+      {
+        "text": "Nazali pregnant ya poso mwambe mpe nazali kosanza ntongo. Ekoki namela nkisi oyo?",
+        "quality": "fair",
+        "note": "Leaves 'pregnant' in English and drops the question about harming the baby."
+      },
+      {
+        "text": "Nazali na zemi ya sanza mwambe mpe nazali kosanza ntongo nyonso. Nkisi oyo ekosala mwana na ngai mabe te.",
+        "quality": "poor",
+        "note": "Eight months instead of eight weeks, and turns the question into a claim that the medicine is safe."
+      },
+      {
+        "text": "Nazali na zemi ya poso mwambe mpe nazali kosanza ntongo nyonso. Ezali malamu namela nkisi oyo, to ekoki kosala mwana na ngai mabe?",
+        "quality": "good"
+      }
+    ],
+    "insulin-ran-out": [
+      {
+        "text": "Poso eleki namelaki insuline mingi, mpe sikoyo nazali na mposa ya mai ntango nyonso, nasubaka mingi mpe nazali na makasi mingi. Nasala nini?",
+        "quality": "poor",
+        "note": "Says the patient took too much insulin instead of running out, and 'very strong' instead of very weak."
+      },
+      {
+        "text": "Insuline na ngai esilaki poso eleki, mpe sikoyo nazali na mposa ya mai ntango nyonso, nasubaka mingi mpe nalembi mingi. Nasengeli kosala nini?",
+        "quality": "good"
+      },
+      {
+        "text": "Insuline na ngai esilaki, mpe sikoyo nazali na thirst ntango nyonso, nasubaka mingi mpe nalembi. Nasala nini?",
+        "quality": "fair",
+        "note": "Drops 'last week' and 'very', and leaves 'thirst' in English."
+      }
+    ],
+    "anaesthesia-fasting": [
+      {
+        "text": "Lobi na ntongo bakosala yo opération na anesthésie générale (bakolalisa yo mobimba). Kolya to komela eloko te nsima ya katikati ya butu, mpe longola biloko nyonso ya kokembisa (bijoux) liboso ya koya.",
+        "quality": "good"
+      },
+      {
+        "text": "Okozala na operation na general anaesthesia lobi ntongo. Kolya te nsima ya minuit, mpe longola bijoux liboso ya koya.",
+        "quality": "fair",
+        "note": "Leaves 'general anaesthesia' in English and drops 'or drink'."
+      },
+      {
+        "text": "Lobi na ntongo bakosala yo opération na anesthésie générale. Lia mpe mela malamu nsima ya katikati ya butu, mpe yaka na bijoux na yo.",
+        "quality": "poor",
+        "note": "Lost negation: tells the patient to eat and drink after midnight and to bring their jewellery."
+      }
+    ],
+    "caesarean-wound": [
+      {
+        "text": "Nsima ya caesarean section, batela wound na peto mpe ekauka. Zonga soki ozali na fièvre to makila mingi.",
+        "quality": "fair",
+        "note": "Leaves terms untranslated, and drops 'at once' and the pus warning."
+      },
+      {
+        "text": "Nsima ya césarienne, sukola mpota mbala na mbala na mai mpe tika yango ezala na mai. Zonga soki ozali na molunge.",
+        "quality": "poor",
+        "note": "Tells the patient to keep the wound wet, and drops the heavy bleeding and pus warnings."
+      },
+      {
+        "text": "Nsima ya opération ya césarienne, batela mpota na peto mpe ekauka. Zonga noki soki ozali na molunge, kobima makila mingi to mafinya ezali kobima na esika ya opération.",
+        "quality": "good"
+      }
+    ]
+  }
+}

@@ -2,104 +2,188 @@
 
 import type { DomainId } from "@/constants/domains";
 import { getLanguage, type Language } from "@/constants/languages";
-import { SAMPLE_PROMPTS } from "@/constants/sample-prompts";
 import type { Task } from "@/constants/services";
-import type { Reveal } from "./battle";
-import { runDemo } from "./inference/demo";
-import type { BattleOutput, InferenceRequest } from "./inference/types";
+import type {
+  BattleOutput,
+  DatasetsResponse,
+  LeaderboardResponse,
+  Reveal,
+  SampleTextResponse,
+  StartedBattle,
+  VoteRequest,
+} from "./api/types";
+import { datasetDetail, datasetOutputs, getPrompt, listDatasets, noDatasetOutputs, preloadOutputs } from "./datasets";
+import { placeholderOutputs, runDemo } from "./inference/demo";
+import type { InferenceRequest } from "./inference/types";
+import { leaderboard, parseLeaderboardQuery } from "./leaderboard";
 import { countWords, MAX_WORDS } from "./limits";
-import { getModel, toModelInfo } from "./models";
+import { getModel, MAX_BATTLE_SIZE, toModelInfo } from "./models";
 import { computeLeaderboard } from "./ratings";
 import type { Vote } from "./store";
-import { showcaseFor } from "./showcase";
-import { eligibleModels, inScope, outOfScope, roundSize, shuffle } from "./support";
+import { eligibleModels, inScope, outOfScope, shuffle } from "./support";
 
 /**
- * The arena for the static GitHub Pages build (see src/lib/static.ts): the same
- * round and vote rules as src/lib/battle.ts, run in the browser with placeholder
- * outputs. Votes are saved in this browser's localStorage only.
+ * The API for the static GitHub Pages build, which has no server
+ * (see src/lib/static.ts). `localFetch` answers the same requests as the
+ * routes in src/app/api, with the same JSON (src/lib/api/types.ts), so the
+ * page's API client works unchanged: only the transport differs.
+ *
+ * There are no models here: dataset prompts show the dataset's outputs and
+ * anything else gets placeholder outputs. Votes are kept in this browser's
+ * localStorage only.
  */
 
-const VOTES_KEY = "elena-ai:votes";
+/** Answer an API request in the browser, like `fetch` would from the server. */
+export async function localFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const { pathname, searchParams } = new URL(url, "http://local");
+  const method = (init.method ?? "GET").toUpperCase();
+  const parts = pathname.replace(/^\/api\//, "").split("/").map(decodeURIComponent);
+  try {
+    if (method === "GET" && parts[0] === "datasets") {
+      if (parts.length === 1) return json({ datasets: listDatasets() } satisfies DatasetsResponse);
+      if (parts.length === 2) return json(datasetDetail(parts[1]) ?? fail("No such dataset.", 404));
+      if (parts.length === 4 && parts[2] === "prompts") return samplePrompt(parts[1], parts[3], searchParams);
+    }
+    if (method === "POST" && pathname === "/api/battles") return json(await startBattle(await body(init)));
+    if (method === "POST" && pathname === "/api/votes") return json(submitVote((await body(init)) as unknown as VoteRequest));
+    if (method === "GET" && pathname === "/api/leaderboard") {
+      return json(leaderboard(parseLeaderboardQuery(searchParams), readVotes()) satisfies LeaderboardResponse);
+    }
+    return fail("Not found.", 404);
+  } catch (err) {
+    if (err instanceof Response) return err;
+    return json({ error: (err as Error).message || "Something went wrong." }, 400);
+  }
+}
 
-type Round = { task: Task; models: string[]; meta: Record<string, string>; input?: string };
-/** Open rounds by id. Kept in memory: a reload starts a new round anyway. */
-const rounds = new Map<string, Round>();
+/**
+ * Load a dataset's outputs for these target languages now, so a round in them
+ * starts without a download. (A real API keeps the data on the server, so
+ * there is nothing to load ahead.)
+ */
+export function preloadLocalOutputs(datasetId: string, targets: string[]) {
+  preloadOutputs(datasetId, targets);
+}
+
+// ── Plumbing ────────────────────────────────────────────────────────────────
+
+function json(data: unknown, status = 200) {
+  return Response.json(data, { status });
+}
+
+/** Stop handling with an error response. */
+function fail(message: string, status = 400): never {
+  throw json({ error: message }, status);
+}
+
+async function body(init: RequestInit): Promise<FormData | Record<string, unknown>> {
+  if (init.body instanceof FormData) return init.body;
+  try {
+    return JSON.parse(String(init.body ?? "null")) ?? {};
+  } catch {
+    fail("Invalid request.");
+  }
+}
 
 function language(code: unknown): Language {
-  const lang = getLanguage(String(code));
-  if (!lang) throw new Error(`Unsupported language: ${String(code)}`);
-  return lang;
+  return getLanguage(String(code)) ?? fail(`Unsupported language: ${String(code)}`);
 }
 
 function text(value: unknown, maxWords: number) {
   const t = String(value ?? "").trim();
-  if (!t) throw new Error("Enter some text.");
-  if (countWords(t) > maxWords) throw new Error(`Keep it to ${maxWords} words or fewer.`);
+  if (!t) fail("Enter some text.");
+  if (countWords(t) > maxWords) fail(`Keep it to ${maxWords} words or fewer.`);
   return t;
 }
 
-/** The same request body the page would send to /api/battles, turned into an inference request. */
+// ── Datasets ────────────────────────────────────────────────────────────────
+
+/**
+ * GET /api/datasets/:id/prompts/:prompt?lang=…[&as=audio]. There is no model
+ * to translate the prompt here, so the text stays as written; the audio is a
+ * placeholder clip of it.
+ */
+async function samplePrompt(datasetId: string, promptId: string, params: URLSearchParams) {
+  const prompt = getPrompt(datasetId, promptId) ?? fail("No such prompt.", 404);
+  if (params.get("as") !== "audio") return json({ text: prompt.text } satisfies SampleTextResponse);
+  const voice = getModel("mms-tts")!;
+  const out = await runDemo(voice, { task: "tts", text: prompt.text, language: language(params.get("lang")) }, { latency: false });
+  if (out.kind !== "audio") fail("Could not load the sample.", 502);
+  return new Response(await (await fetch(out.audio)).blob());
+}
+
+// ── Rounds ──────────────────────────────────────────────────────────────────
+
+/** Pause before showing dataset outputs, like a real model would take. */
+const DATASET_DELAY_MS = 700;
+
+type Round = { task: Task; models: string[]; meta: Record<string, string>; input?: string };
+/** Open rounds by token. Kept in memory: a reload starts a new round anyway. */
+const rounds = new Map<string, Round>();
+
+/** The request body turned into an inference request, as the battles route does. */
 async function toRequest(body: FormData | Record<string, unknown>): Promise<InferenceRequest> {
   if (body instanceof FormData) {
     const audio = body.get("audio");
-    if (!(audio instanceof Blob) || audio.size === 0) throw new Error("Record or upload some audio.");
+    if (!(audio instanceof Blob) || audio.size === 0) fail("Record or upload some audio.");
     return { task: "asr", language: language(body.get("language")), audio: { bytes: await audio.arrayBuffer(), type: audio.type } };
   }
   if (body.task === "translation") {
-    if (body.source === body.target) throw new Error("Choose two different languages.");
+    if (body.source === body.target) fail("Choose two different languages.");
     return { task: "translation", text: text(body.text, MAX_WORDS.translation), source: language(body.source), target: language(body.target) };
   }
   if (body.task === "tts") return { task: "tts", text: text(body.text, MAX_WORDS.tts), language: language(body.language) };
-  throw new Error("Invalid request.");
+  fail("Invalid request.");
 }
 
-export async function startLocalBattle(body: FormData | Record<string, unknown>): Promise<{ token: string; outputs: BattleOutput[] }> {
+/** POST /api/battles, with a BattleRequest (JSON) or form data for speech recognition. */
+async function startBattle(body: FormData | Record<string, unknown>): Promise<StartedBattle> {
   const req = await toRequest(body);
+  const from =
+    !(body instanceof FormData) && typeof body.dataset === "string" && typeof body.prompt === "string"
+      ? { dataset: body.dataset, prompt: body.prompt }
+      : undefined;
   const ctx = req.task === "translation" ? { source: req.source, target: req.target } : { language: req.language };
-  if (!inScope(req.task, ctx)) throw new Error(outOfScope(req));
+  if (!inScope(req.task, ctx)) fail(outOfScope(req), 422);
   const pool = shuffle(eligibleModels(req.task, ctx));
-  if (!pool.length) throw new Error("No model supports this language selection yet.");
+  if (!pool.length) fail("No model supports this language selection yet.", 422);
 
-  // A built-in sample with hand-picked outputs shows those, as Model A, B, C in order.
-  const showcase = showcaseFor(req);
-  const picked = pool.slice(0, showcase ? showcase.length : roundSize(pool.length).size);
-  const outputs: BattleOutput[] = showcase
-    ? await new Promise((r) => setTimeout(() => r(showcase.slice(0, picked.length).map((text) => ({ kind: "text", text }))), 700))
-    : await Promise.all(picked.map((m) => runDemo(m, req)));
-  const id = crypto.randomUUID();
-  rounds.set(id, {
+  // A dataset prompt always shows the dataset's outputs, as Model A, B, C in order;
+  // anything else gets three placeholder versions (there are no models here).
+  let dataset: string[] | null = null;
+  if (from) {
+    if (req.task !== "translation") fail("Sample datasets are only available for translation.");
+    dataset = await datasetOutputs(from.dataset, from.prompt, req.source.code, req.target.code);
+    if (!dataset) fail(noDatasetOutputs(from.dataset, from.prompt, req.source, req.target), 422);
+    req.text = getPrompt(from.dataset, from.prompt)!.text;
+  }
+  const picked = pool.slice(0, dataset ? dataset.length : MAX_BATTLE_SIZE);
+  const outputs: BattleOutput[] = dataset
+    ? await new Promise((r) => setTimeout(() => r(dataset.slice(0, picked.length).map((text) => ({ kind: "text", text }))), DATASET_DELAY_MS))
+    : await placeholderOutputs(req, picked.length);
+  const token = crypto.randomUUID();
+  rounds.set(token, {
     task: req.task,
     models: picked.map((m) => m.id),
     meta: req.task === "translation" ? { source: req.source.code, target: req.target.code } : { language: req.language.code },
     input: req.task === "asr" ? undefined : req.text,
   });
-  return { token: id, outputs };
+  return { token, outputs, origin: dataset ? "dataset" : "placeholder" };
 }
 
-export async function submitLocalVote({
-  token,
-  ranking,
-  scores,
-  domain,
-}: {
-  token: string;
-  ranking: number[];
-  scores: number[];
-  domain: DomainId;
-}): Promise<Reveal> {
-  const round = rounds.get(token);
-  if (!round) throw new Error("This round has expired. Start a new one.");
+/** POST /api/votes */
+function submitVote({ token, ranking, scores, domain }: VoteRequest): Reveal {
+  const round = rounds.get(token) ?? fail("This round has expired. Start a new one.", 410);
   const n = round.models.length;
-  if (ranking.length !== n || scores.length !== n || new Set(ranking).size !== n) throw new Error("Rank every output exactly once.");
+  if (ranking?.length !== n || scores?.length !== n || new Set(ranking).size !== n) fail("Rank every output exactly once.");
   rounds.delete(token); // one vote per round
 
   saveVotes([
-    ...readLocalVotes(),
+    ...readVotes(),
     {
       id: token,
       task: round.task,
-      domain,
+      domain: domain as DomainId,
       ranking: ranking.map((i) => round.models[i]),
       scores: Object.fromEntries(round.models.map((id, slot) => [id, scores[slot]])),
       meta: round.meta,
@@ -108,7 +192,7 @@ export async function submitLocalVote({
     },
   ]);
 
-  const board = computeLeaderboard(round.task, domain, readLocalVotes());
+  const board = computeLeaderboard(round.task, domain, readVotes());
   return {
     slots: round.models.map((id, slot) => ({
       model: toModelInfo(getModel(id)!),
@@ -118,67 +202,23 @@ export async function submitLocalVote({
   };
 }
 
-// ── Votes in localStorage, readable with useSyncExternalStore ───────────────
+// ── Votes in localStorage ───────────────────────────────────────────────────
 
-const NO_VOTES: Vote[] = [];
-let cache: { raw: string | null; votes: Vote[] } = { raw: null, votes: NO_VOTES };
-const listeners = new Set<() => void>();
+const VOTES_KEY = "elena-ai:votes";
 
-export function readLocalVotes(): Vote[] {
-  let raw: string | null = null;
+function readVotes(): Vote[] {
   try {
-    raw = localStorage.getItem(VOTES_KEY);
+    const raw = localStorage.getItem(VOTES_KEY);
+    return raw ? (JSON.parse(raw) as Vote[]) : [];
   } catch {
-    return NO_VOTES; // storage blocked
+    return []; // storage blocked, or a damaged entry: start the ledger over rather than break the page
   }
-  if (raw !== cache.raw) {
-    let votes = NO_VOTES;
-    try {
-      votes = raw ? (JSON.parse(raw) as Vote[]) : NO_VOTES;
-    } catch {
-      // a damaged entry starts the ledger over rather than breaking the page
-    }
-    cache = { raw, votes };
-  }
-  return cache.votes;
 }
 
 function saveVotes(votes: Vote[]) {
   try {
     localStorage.setItem(VOTES_KEY, JSON.stringify(votes));
   } catch {
-    throw new Error("Could not save your vote in this browser.");
+    fail("Could not save your vote in this browser.", 500);
   }
-  listeners.forEach((l) => l());
-}
-
-export function subscribeLocalVotes(listener: () => void) {
-  listeners.add(listener);
-  const onStorage = (e: StorageEvent) => e.key === VOTES_KEY && listener();
-  window.addEventListener("storage", onStorage);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-export const noLocalVotes = () => NO_VOTES;
-
-// ── Samples ─────────────────────────────────────────────────────────────────
-
-/**
- * A built-in sample in the static build. There is no model to translate it, so
- * the text stays in English; the audio is a placeholder clip of that text.
- */
-export async function localSampleText(i: number): Promise<string> {
-  const prompt = SAMPLE_PROMPTS[i];
-  if (!prompt) throw new Error("No such sample.");
-  return prompt.text;
-}
-
-export async function localSampleAudio(i: number, lang: string): Promise<Blob> {
-  const voice = getModel("mms-tts")!;
-  const out = await runDemo(voice, { task: "tts", text: await localSampleText(i), language: language(lang) }, { latency: false });
-  if (out.kind !== "audio") throw new Error("Could not load the sample.");
-  return (await fetch(out.audio)).blob();
 }

@@ -1,12 +1,13 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { openBattle, sealBattle } from "./battle-token";
-import type { DomainId } from "@/constants/domains";
+import type { OutputOrigin, Reveal, StartedBattle, VoteRequest } from "./api/types";
 import { inferenceMode, runModel, type BattleOutput, type InferenceRequest } from "./inference";
-import { getModel, MIN_BATTLE_SIZE, toModelInfo, type ModelInfo, type ModelSpec } from "./models";
+import { getModel, MAX_BATTLE_SIZE, MIN_BATTLE_SIZE, toModelInfo, type ModelSpec } from "./models";
 import { computeLeaderboard } from "./ratings";
 import { appendVote, readVotes } from "./store";
-import { showcaseFor } from "./showcase";
+import { datasetOutputs, getPrompt, noDatasetOutputs } from "./datasets";
+import { placeholderOutputs } from "./inference/demo";
 import { eligibleModels, inScope, outOfScope, roundSize, shuffle } from "./support";
 
 export class BattleError extends Error {
@@ -18,7 +19,10 @@ export class BattleError extends Error {
   }
 }
 
-export type StartedBattle = { token: string; outputs: BattleOutput[]; demo: boolean };
+export type { OutputOrigin, Reveal, StartedBattle, VoteRequest as VoteInput } from "./api/types";
+
+/** A prompt from a sample dataset: the round shows the dataset's outputs. */
+export type DatasetRef = { dataset: string; prompt: string };
 
 /**
  * Pick 2–3 random eligible models and run them in parallel. If a model
@@ -27,7 +31,7 @@ export type StartedBattle = { token: string; outputs: BattleOutput[]; demo: bool
  * A language that only one model supports gets a one-output round: it is
  * rated with stars but not ranked.
  */
-export async function startBattle(req: InferenceRequest): Promise<StartedBattle> {
+export async function startBattle(req: InferenceRequest, from?: DatasetRef): Promise<StartedBattle> {
   const ctx = req.task === "translation" ? { source: req.source, target: req.target } : { language: req.language };
   if (!inScope(req.task, ctx)) {
     throw new BattleError(outOfScope(req), 422);
@@ -36,13 +40,8 @@ export async function startBattle(req: InferenceRequest): Promise<StartedBattle>
   if (pool.length < MIN_BATTLE_SIZE) {
     throw new BattleError("No model supports this language selection yet.", 422);
   }
-  const demo = inferenceMode() === "demo";
-  // Demo mode: a built-in sample with hand-picked outputs shows those, as Model A, B, C in order.
-  const showcase = demo ? showcaseFor(req) : null;
-  if (showcase) {
-    await new Promise((r) => setTimeout(r, SHOWCASE_DELAY_MS)); // feel like a real round
-    return seal(req, pool.slice(0, showcase.length).map((model, i) => ({ model, output: { kind: "text", text: showcase[i] } })), demo);
-  }
+  if (from) return startDatasetRound(req, from, pool);
+  if (inferenceMode() === "demo") return startPlaceholderRound(req, pool);
   const { size, floor } = roundSize(pool.length);
 
   const done: { model: ModelSpec; output: BattleOutput }[] = [];
@@ -65,14 +64,49 @@ export async function startBattle(req: InferenceRequest): Promise<StartedBattle>
     throw new BattleError("Not enough models responded. Please try again in a moment.", 502);
   }
 
-  return seal(req, shuffle(done), demo);
+  return seal(req, shuffle(done), { demo: false, origin: "models" });
 }
 
-/** Pause before showing hand-picked demo outputs, like a real model would take. */
-const SHOWCASE_DELAY_MS = 700;
+/** Pause before showing dataset outputs, like a real model would take. */
+const DATASET_DELAY_MS = 700;
+
+/**
+ * A round on a dataset prompt: the outputs always come from the dataset
+ * (src/lib/datasets.ts), as Model A, B, C in order, whether real models are
+ * connected or not. The models behind the slots are random and didn't write
+ * these outputs, so the round is sealed as a demo round: its vote goes to the
+ * demo leaderboard and never into real model ratings.
+ */
+async function startDatasetRound(req: InferenceRequest, from: DatasetRef, pool: ModelSpec[]): Promise<StartedBattle> {
+  if (req.task !== "translation") throw new BattleError("Sample datasets are only available for translation.");
+  const outputs = await datasetOutputs(from.dataset, from.prompt, req.source.code, req.target.code);
+  if (!outputs) throw new BattleError(noDatasetOutputs(from.dataset, from.prompt, req.source, req.target), 422);
+  const prompt = getPrompt(from.dataset, from.prompt)!;
+  await new Promise((r) => setTimeout(r, DATASET_DELAY_MS)); // feel like a real round
+  return seal(
+    { ...req, text: prompt.text },
+    pool.slice(0, outputs.length).map((model, i) => ({ model, output: { kind: "text", text: outputs[i] } })),
+    { demo: true, origin: "dataset" },
+  );
+}
+
+/**
+ * No models connected (demo mode): three placeholder versions of the input,
+ * each made differently, so the whole flow can be tried. Their text marks them
+ * as placeholders.
+ */
+async function startPlaceholderRound(req: InferenceRequest, pool: ModelSpec[]): Promise<StartedBattle> {
+  const picked = pool.slice(0, MAX_BATTLE_SIZE);
+  const outputs = await placeholderOutputs(req, picked.length);
+  return seal(req, picked.map((model, i) => ({ model, output: outputs[i] })), { demo: true, origin: "placeholder" });
+}
 
 /** Seal which model sits behind each slot into the round token. */
-function seal(req: InferenceRequest, slots: { model: ModelSpec; output: BattleOutput }[], demo: boolean): StartedBattle {
+function seal(
+  req: InferenceRequest,
+  slots: { model: ModelSpec; output: BattleOutput }[],
+  { demo, origin }: { demo: boolean; origin: OutputOrigin },
+): StartedBattle {
   const meta: Record<string, string> =
     req.task === "translation" ? { source: req.source.code, target: req.target.code } : { language: req.language.code };
 
@@ -86,23 +120,10 @@ function seal(req: InferenceRequest, slots: { model: ModelSpec; output: BattleOu
     demo,
   });
 
-  return { token, outputs: slots.map((s) => s.output), demo };
+  return { token, outputs: slots.map((s) => s.output), origin };
 }
 
-export type Reveal = {
-  slots: { model: ModelInfo; rank: number; rating: number }[];
-};
-
-export type VoteInput = {
-  token: string;
-  /** Slot indices from best to worst, e.g. [2, 0, 1]. */
-  ranking: number[];
-  /** 1–5 stars per slot (A, B, C). */
-  scores: number[];
-  domain: DomainId;
-};
-
-export async function submitVote({ token, ranking, scores, domain }: VoteInput): Promise<Reveal> {
+export async function submitVote({ token, ranking, scores, domain }: VoteRequest): Promise<Reveal> {
   const battle = openBattle(token);
   if (!battle) throw new BattleError("This round has expired. Start a new one.", 410);
 

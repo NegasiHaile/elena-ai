@@ -1,27 +1,32 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import type { Language } from "@/constants/languages";
+import type { DatasetDetail, DatasetPrompt } from "@/lib/api/types";
 import { countWords, MAX_WORDS } from "@/lib/limits";
 import { ActionButton } from "./buttons";
+import { useSampleDatasets } from "./datasets";
 import { EvalPanel } from "./eval-panel";
 import { LanguageBar, TabSelect, useLanguageChoice } from "./language-bar";
-import { DATA_OPTIONS, fetchSample, prefetchNextSample, usePromptSource } from "./sample-prompts";
-import { STATIC } from "@/lib/static";
+import { fetchPrompt, prefetchNext, usePromptSource, type DataSource } from "./sample-prompts";
 import { SourceText, WorkspaceGrid } from "./source-text";
 import { useBattle } from "./use-battle";
 
+/**
+ * Text-to-speech: custom text, or the first sample dataset's prompts in the
+ * selected language (GET /api/datasets/:id/prompts/:prompt?lang=). The page
+ * opens on custom text and moves to the first prompt once the samples arrive,
+ * unless the person has already started typing.
+ */
 export function TtsWorkspace({ languages }: { languages: Language[] }) {
   const codes = languages.map((l) => l.code);
   const language = useLanguageChoice(
     codes.includes("ar") ? "ar" : codes[0],
     ["ar", "yo", "sn"].filter((c) => codes.includes(c)),
   );
-  // The static build's samples are the English prompts, so the first one is in the page from the start;
-  // a server translates samples into the selected language, so it starts blank and loading.
-  const prompt = usePromptSource({ blank: !STATIC });
-  const [loading, setLoading] = useState(!STATIC);
+  const prompt = usePromptSource();
+  const [loading, setLoading] = useState(false);
   const request = useRef(0);
   const battle = useBattle();
   const running = battle.state.status === "running";
@@ -33,61 +38,58 @@ export function TtsWorkspace({ languages }: { languages: Language[] }) {
     battle.start({ task: "tts", text, language: lang });
   }
 
-  /** Show sample i in `lang` (translated on the server); later requests win. */
-  function fetchInto(i: number, lang: string, autorun = false) {
+  // When the samples arrive, show the first prompt, unless the person is already on their own text.
+  const samples = useSampleDatasets(({ first }) => {
+    if (!prompt.text && battle.state.status === "idle") fetchInto(first, prompt.load(0, first.prompts), language.value);
+  });
+  const dataset = samples?.first ?? null;
+
+  /** Show prompt `shown` of `from` in `lang` (translated by the API); later requests win. */
+  function fetchInto(from: DatasetDetail, shown: DatasetPrompt, lang: string, autorun = false) {
     prompt.fill("");
     setLoading(true);
-    fetchOnly(i, lang, autorun);
-  }
-
-  function fetchOnly(i: number, lang: string, autorun = false) {
     const id = ++request.current;
-    fetchSample(i, lang)
+    fetchPrompt(from.id, shown, lang)
       .then((text) => {
         if (id !== request.current) return;
         prompt.fill(text);
         if (autorun) run(text, lang);
-        prefetchNextSample(i, lang);
+        prefetchNext(from.id, from.prompts, shown, lang);
       })
       .catch((error: Error) => id === request.current && toast.error(error.message))
       .finally(() => id === request.current && setLoading(false));
   }
 
   function goTo(i: number) {
-    prompt.load(i);
-    fetchInto(i, language.value, true);
+    if (!dataset) return;
+    fetchInto(dataset, prompt.load(i, dataset.prompts), language.value, true);
   }
 
   function selectLanguage(code: string) {
     language.select(code);
-    if (prompt.source === "samples") fetchInto(prompt.index, code);
+    if (dataset && prompt.prompt) fetchInto(dataset, prompt.prompt, code);
   }
 
-  // Initial state is already blank and loading; just fetch the first sample.
-  useEffect(() => {
-    if (STATIC) prefetchNextSample(0, language.value);
-    else fetchOnly(0, language.value);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  function chooseData(v: DataSource) {
+    if (v === prompt.source) return;
+    request.current++;
+    setLoading(false);
+    battle.reset();
+    if (v === "custom" || !dataset) return prompt.choose("custom");
+    fetchInto(dataset, prompt.load(prompt.hasPrompts ? prompt.index : 0, dataset.prompts), language.value);
+  }
+
+  const options: { value: DataSource; label: string }[] = [
+    ...(dataset ? [{ value: "samples" as const, label: "Sample prompts" }] : []),
+    { value: "custom", label: "Custom text" },
+  ];
 
   return (
     <div className="space-y-3">
       <LanguageBar
         source={{ choice: language, languages, label: "Languages" }}
         onSelectSource={selectLanguage}
-        extra={
-          <TabSelect
-            label="Data"
-            value={prompt.source}
-            options={DATA_OPTIONS}
-            onChange={(v) => {
-              request.current++;
-              setLoading(false);
-              prompt.choose(v);
-              if (v === "samples") fetchInto(prompt.index, language.value);
-            }}
-          />
-        }
+        extra={<TabSelect label="Data" value={prompt.source} options={options} onChange={chooseData} />}
       />
       <WorkspaceGrid
         left={

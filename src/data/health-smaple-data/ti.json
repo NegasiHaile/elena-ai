@@ -1,0 +1,283 @@
+{
+  "$schema": "./schema.json",
+  "language": "ti",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator. Have a fluent Tigrinya speaker check them."
+  },
+  "samples": {
+    "amoxicillin-pneumonia": [
+      {
+        "text": "ንሕማም ሳንቡእካ ንምፍዋስ ጸረ-ነፍሳትካ (ኣሞክሲሲሊን 500 ሚሊግራም) ኣብ መዓልቲ ሰለስተ ግዜ ንሓሙሽተ መዓልታት ውሰድ፡ ዋላ’ውን ጽቡቕ እንተተሰምዓካ ድማ ምውዳእ። ምትንፋስ እንተጸጊምካ፡ ደም ክትስዓል እንተጸጊምካ፡ ወይ ድሕሪ ሰለስተ መዓልቲ ጌና ሰዓል እንተሃልዩካ ብሓንሳብ ናብ ሆስፒታል ተመለስ።",
+        "quality": "fair",
+        "note": "Says cough (ሰዓል) where the source says fever after three days."
+      },
+      {
+        "text": "ጸረ-ነፍሳትካ (ኣሞክሲኪሊን 500 mg) ኒሞንያኻ ንምሕካም ኣብ መዓልቲ ሰለስተ ግዜ ወሲድካ፡ ዋላ\"ውን ጽቡቕ ይስመዓካ እንተ\"ሎ ወድኣዮ። ምትንፋስ፡ ደም ምስዓል፡ ወይ እውን ድሕሪ ሰለስተ መዓልቲ ረስኒ ምስዝህልወካ፡ ናብ ሕክምና ብቕልጡፍ ተመለስ።",
+        "quality": "fair",
+        "note": "Drops 'for five days'; stray quote marks inside words."
+      },
+      {
+        "text": "ንሕማም ሳንቡእ (Pneumonia) ንምሕካም፡ እቲ ኣንቲባዮቲክስ (Amoxicillin 500 mg) ኣብ መዓልቲ ሰለስተ ግዜ፡ ንሓሙሽተ መዓልታት ውሰዶ። ዋላ እኳ ጽቡቕ እንተተሰሚዑካ፡ እቲ መድሃኒት ክሳብ መወዳእታ ክትውድኦ ኣለካ። ምስትንፋስ እንተኣጸጊሙካ፡ ደም ዝተሓወሶ ሳዓል እንተሳዒልካ፡ ወይ ድማ ድሕሪ ሰለስተ መዓልታት ረስኒ እንተዘይጠፊኡ፡ ብቕልጡፍ ናብ ሆስፒታል ተመለስ።",
+        "quality": "good"
+      }
+    ],
+    "malaria-artemether": [
+      {
+        "text": "ውጽኢት ቅልጡፍ መርመራ ዓሶኻ Plasmodium falciparum positive እዩ። Artemether-lumefantrine ንሰለስተ መዓልቲ ኣብ መዓልቲ ክልተ ሳዕ ውሰድ፡ ወትሩ ምስ መግቢ ወይ ምስ ጸባ።",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      },
+      {
+        "text": "መርመራ ዓሶ ፖዘቲቭ እዩ። ኣርተመተር-ሉመፋንትሪን ኣብ መዓልቲ ሓደ ግዜ ን3 መዓልቲ ውሰድ።",
+        "quality": "poor",
+        "note": "Once a day instead of twice, and drops 'with food or milk'."
+      },
+      {
+        "text": "ቅልጡፍ መርመራ ዓሶ ንፕላስሞድየም ፋልሲፓረም ኣወንታዊ ኮይኑ ኣሎ። ኣርተመተር-ሉመፋንትሪን ኣብ መዓልቲ ክልተ ግዜ ን3 መዓልቲ ውሰድ፡ ኩሉ ግዜ ምስ መግቢ ወይ ጸባ።",
+        "quality": "good"
+      }
+    ],
+    "amlodipine-blood-pressure": [
+      {
+        "text": "ጸቕጢ ደምካ ልዑል እዩ። ኣምሎዲፒን 5 ሚሊግራም ውሰድ፡ ጨው ድማ ቀንስ።",
+        "quality": "poor",
+        "note": "Drops the reading, 'every morning' and the two-week follow-up."
+      },
+      {
+        "text": "ጸቕጢ ደምካ 160 ብ 100 እዩ። ኩሉ ንግሆ ኣምሎዲፒን 5 ሚሊግራም ውሰድ፡ ኣብ መግብኻ ዘሎ ጨው ቀንስ፡ ደጊምና ክንርእዮ ድማ ድሕሪ ክልተ ሰሙን ተመለስ።",
+        "quality": "good"
+      },
+      {
+        "text": "ፕረሸርካ 160/100 እዩ። Amlodipine 5 mg ወትሩ ንግሆ ውሰድ፡ ጨው ኣጉድል፡ ድሕሪ 2 ሰሙን ንምርመራ ተመለስ።",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      }
+    ],
+    "warfarin-ibuprofen": [
+      {
+        "text": "ዋርፋሪን እናወሰድካ ከለኻ ኢቡፕሮፌን ኣይትውሰድ፡ ምኽንያቱ ሓደጋ ምፍሳስ ደም የዛይድ። ኣብ ክንዲኡ ንቓንዛ ፓራሲታሞል ተጠቐም።",
+        "quality": "good"
+      },
+      {
+        "text": "Warfarin ኣብ እትወስደሉ እዋን ibuprofen ምውሳድ ክልኩል እዩ፡ ደም ናይ ምፍሳስ ተኽእሎ ስለ ዘብዝሖ። ንቓንዛኻ paracetamol ውሰድ።",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      },
+      {
+        "text": "ኢቡፕሮፌን ምስ ዋርፋሪን ውሰድ፡ ደም ምፍሳስ ንምክልኻል። ንቓንዛ ፓራሲታሞል ውን ክትጥቀም ትኽእል።",
+        "quality": "poor",
+        "note": "Reverses the warning (take ibuprofen with warfarin)."
+      }
+    ],
+    "ors-zinc-child": [
+      {
+        "text": "ውላድካ ድሕሪ ነፍሲ ወከፍ ምንቅርፋጽ ORS ይስተ፡ ከምኡ'ውን Zinc tablet ሓደ ብመዓልቲ ንዓሰርተ መዓልታት ሃቦ።",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      },
+      {
+        "text": "ንውላድካ ማይ ሃቦ፡ ዚንክ ከኒና ድማ ን10 መዓልቲ።",
+        "quality": "poor",
+        "note": "Plain water instead of ORS, and drops 'after every loose stool'."
+      },
+      {
+        "text": "ንውላድካ ድሕሪ ነፍሲ ወከፍ ውሕጅ ቀልቀል ብኣፍ ዝውሰድ ፈሳሲ (ORS) ሃቦ፡ ምስኡ ድማ ን10 መዓልቲ ኣብ መዓልቲ ሓደ ከኒና ዚንክ።",
+        "quality": "good"
+      }
+    ],
+    "promethazine-drowsy": [
+      {
+        "text": "ፕሮመታዚን ድቃስ የምጽእ። ድሕሪ ምውሳድካ መኪና ኣይትዝውር።",
+        "quality": "poor",
+        "note": "Drops the machinery and alcohol warnings."
+      },
+      {
+        "text": "ፕሮመታዚን ድቃስ ከምጽኣልካ ይኽእል እዩ። ድሕሪ ምውሳድካ መኪና ኣይትዝውር ወይ ማሽን ኣይትስርሕ፡ ነዚ መድሃኒት ኣብ እትወስደሉ እዋን ድማ ኣልኮል ኣይትስተ።",
+        "quality": "good"
+      },
+      {
+        "text": "Promethazine ደቃሲ ክገብረካ ይኽእል። ምስ ወሰድካዮ ኣይትዝወር፡ ማሺናት ኣይትጠቐም፡ መስተ ድማ ኣርሕቕ።",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      }
+    ],
+    "metformin-diabetes": [
+      {
+        "text": "ብጾም ዝተለክዐ ሽኮር ደምካ 9.2 mmol/L፡ HbA1c ድማ 8.1% እዩ፡ እዚ ድማ ሕማም ሽኮር ዓይነት 2 ከም ዘለካ የረጋግጽ። ሜትፎርሚን 500 ሚሊግራም ኣብ መዓልቲ ሓደ ግዜ ምስ ድራርካ ክንጅምረልካ ኢና።",
+        "quality": "good"
+      },
+      {
+        "text": "ናይ ጾም glucose 9.2 mmol/L ከምኡ'ውን HbA1c 8.1% ስለ ዝኾነ፡ type 2 diabetes ኣለካ። Metformin 500 mg ሓደ ግዜ ብመዓልቲ ምስ መግቢ ምሸት ክትጅምር ኢኻ።",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      },
+      {
+        "text": "ሽኮር ደምካ 9.2 እዩ፡ ሕማም ሽኮር ዓይነት 1 ኣለካ። ሜትፎርሚን 500 ሚሊግራም ኣብ መዓልቲ ክልተ ግዜ ውሰድ።",
+        "quality": "poor",
+        "note": "Type 1 instead of type 2, twice a day instead of once, drops HbA1c."
+      }
+    ],
+    "tb-chest-xray": [
+      {
+        "text": "Chest X-ray ኣብ upper lobe ናይ የማናይ ሳንቡእካ cavity ኣርእዩ። ንTB ንምምርማር ቅድሚ ሕክምና 2 sputum ናሙናታት ክንወስድ ኢና።",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      },
+      {
+        "text": "ራጅ ኣብ ጸጋማይ ሳንቡእካ ጸገም የርኢ። ሕክምና ዓባይ ሰዓል ሎሚ ክንጅምር ኢና።",
+        "quality": "poor",
+        "note": "Left lung instead of right, skips the sputum test and starts treatment at once."
+      },
+      {
+        "text": "ራጅ ኣፍልቢ ኣብ ላዕለዋይ ክፋል የማናይ ሳንቡእካ ቀዳድ የርኢ። ሕክምና ቅድሚ ምጅማርና ንዓባይ ሰዓል (ቲቢ) ንምምርማር ክልተ ናሙና ሓኽታ የድልየና።",
+        "quality": "good"
+      }
+    ],
+    "hiv-viral-load": [
+      {
+        "text": "HIV ካብ ደምካ ጠፊኡ እዩ፡ ስለዚ ቴኖፎቪር፡ ላሚቩዲንን ዶሉተግራቪርን ምውሳድ ጠጠው ከተብሎ ትኽእል ኢኻ።",
+        "quality": "poor",
+        "note": "Says HIV is gone and treatment can stop (the opposite of the advice)."
+      },
+      {
+        "text": "መጠን ቫይረስ HIV ኣብ ደምካ ዘይልከዕ ኮይኑ ኣሎ፡ እዚ ማለት እቲ ሕክምና ይሰርሕ ኣሎ ማለት እዩ። ቴኖፎቪር፡ ላሚቩዲንን ዶሉተግራቪርን ኩሉ መዓልቲ ኣብ ሓደ ሰዓት ምውሳድ ቀጽል።",
+        "quality": "good"
+      },
+      {
+        "text": "HIV viral loadካ undetectable እዩ፡ ሕክምናኻ ውጽኢት ይህብ ኣሎ። Tenofovir, lamivudine ከምኡ'ውን dolutegravir መዓልታዊ ብተመሳሳሊ ሰዓት ውሰድ።",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      }
+    ],
+    "anaemia-haemoglobin": [
+      {
+        "text": "ሄሞግሎቢንካ 7.5 g/dL እዩ፡ እዚ ድማ ከቢድ ሕጽረት ደም እዩ። ፌረስ ሰልፌትን ፎሊክ ኣሲድን ክንህበካ ኢና፡ ድሕሪ ኣርባዕተ ሰሙን ድማ ደምካ ደጊምና ክንምርምሮ ኢና።",
+        "quality": "good"
+      },
+      {
+        "text": "Haemoglobin 7.5 g/dL ስለ ዝኾነ ከቢድ anaemia ኣለካ። Ferrous sulfate ን folic acid ን ክትወስድ ኢኻ፡ ድሕሪ 4 ሰሙን ደም ክትምርመር ኢኻ።",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      },
+      {
+        "text": "ሄሞግሎቢንካ 75 እዩ፡ ቀሊል ሕጽረት ደም ኣለካ። ከኒና ሓጺን ክንህበካ ኢና።",
+        "quality": "poor",
+        "note": "75 instead of 7.5, 'mild' instead of severe, drops folic acid and the follow-up."
+      }
+    ],
+    "ovarian-cyst": [
+      {
+        "text": "Ultrasound ኣብ left ovary 4 cm cyst ኣርእዩ። Benign ክኸውን ይኽእል እዩ፡ ግን ከይዓበየ ንምፍላጥ ድሕሪ 6 ሰሙን scan ክንደግም ኢና።",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      },
+      {
+        "text": "ኣልትራሳውንድ ኣብ የማናይ ኦቫሪኺ 4 ሴ.ሜ ሲስት የርኢ፡ ካንሰር ክኸውን ይኽእል እዩ።",
+        "quality": "poor",
+        "note": "Right ovary instead of left, says it may be cancer, drops the repeat scan."
+      },
+      {
+        "text": "ኣልትራሳውንድ ኣብ ጸጋማይ ኦቫሪኺ ዓቐኑ 4 ሴ.ሜ ዝኾነ ሲስት የርኢ። ብዝበዝሐ ዘይኣደገኛ እዩ፡ ግን ከም ዘይዓበየ ንምርግጋጽ ድሕሪ ሽዱሽተ ሰሙን ደጊምና ክንርእዮ ኢና።",
+        "quality": "good"
+      }
+    ],
+    "uti-symptoms": [
+      {
+        "text": "ዶክተር፡ ትማሊ ሽንቲ ሓሪሩኒ። ረኽሲ ድዩ?",
+        "quality": "poor",
+        "note": "Drops 'every hour' and 'since yesterday'."
+      },
+      {
+        "text": "ዶክተር፡ ካብ ትማሊ ጀሚረ ሽንቲ ክሸይን ከለኹ ዝሓርር ቃንዛ ኣለኒ፡ ኩሉ ሰዓት ድማ ናብ ሽቓቕ ክኸይድ የድልየኒ። እዚ ረኽሲ ድዩ?",
+        "quality": "good"
+      },
+      {
+        "text": "ዶክተር፡ ካብ ትማሊ ኣትሒዙ ክሸይን ከለኹ የቃጽለኒ፡ ኣብ ሰዓት ሓደ ግዜ ድማ ሽንቲ ይመጸኒ። infection ድዩ?",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      }
+    ],
+    "chest-pain-stairs": [
+      {
+        "text": "ኣስካላ ክድይብ ከለኹ ኣፍልበይ ይጸቕጠኒ፡ ቃንዛኡ ድማ ናብ ጸጋማይ ኢደይን መንጋጋይን ይዝርጋሕ። ክሻቐል ይግባእ ድዩ?",
+        "quality": "good"
+      },
+      {
+        "text": "መደያይቦ ክድይብ ከለኹ ደረተይ ይጸበኒ፡ እቲ ቃንዛ ናብ ጸጋማይ ቅልጽመይን መንጋጋይን ይሓልፍ። ሓደገኛ ድዩ?",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      },
+      {
+        "text": "ኣስካላ ክድይብ ከለኹ ኣፍልበይ ይደክም፡ ኢደይ ድማ የቐንዙኒ። ጸገም ኣለዎ ድዩ?",
+        "quality": "poor",
+        "note": "'tired' instead of tight, and loses 'left arm and jaw'."
+      }
+    ],
+    "pregnancy-vomiting": [
+      {
+        "text": "8 ሰሙን ነፍሰ-ጾር እየ፡ ወትሩ ንግሆ ይተፍኣኒ። ነዚ መድሃኒት ክወስዶ ይኽእል ድየ፡ ወይስ ነቲ ዕሸል ይጎድኦ?",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      },
+      {
+        "text": "ሸሞንተ ወርሒ ጥንሲ ኣለኒ፡ ንግሆ ይተፍኣኒ። መድሃኒት ክወስድ ይኽእል ድየ?",
+        "quality": "poor",
+        "note": "Eight months instead of eight weeks, drops the question about harming the baby."
+      },
+      {
+        "text": "ናይ ሸሞንተ ሰሙን ጥንሲ ኣለኒ፡ ኩሉ ንግሆ ድማ እተፍእ ኣለኹ። እዚ መድሃኒት ምውሳድ ውሑስ ድዩ፡ ወይስ ንህጻነይ ክጎድኦ ይኽእል?",
+        "quality": "good"
+      }
+    ],
+    "insulin-ran-out": [
+      {
+        "text": "ኢንሱሊን ኣቋሪጸ፡ ሕጂ ጽቡቕ ይስምዓኒ ኣሎ። እንታይ ክገብር ኣለኒ?",
+        "quality": "poor",
+        "note": "Says they feel fine, losing every warning symptom."
+      },
+      {
+        "text": "ኣብ ዝሓለፈ ሰሙን ኢንሱሊን ተወዲኡኒ፡ ሕጂ ኩሉ ግዜ ይጸምኣኒ፡ ብዙሕ እሸይን፡ ኣዝየ ድማ ይደክም ኣለኹ። እንታይ ክገብር ኣለኒ?",
+        "quality": "good"
+      },
+      {
+        "text": "ቅድሚ ሰሙን insulin ተወዲኡ፡ ሕጂ ወትሩ ማይ ይጸምኣኒ፡ ብዙሕ ሽንቲ ይመጸኒ፡ ሓይሊ ድማ የብለይን። እንታይ ይሕሸኒ?",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      }
+    ],
+    "anaesthesia-fasting": [
+      {
+        "text": "ጽባሕ ንግሆ ብሓፈሻዊ መደንዘዚ መጥባሕቲ ክግበረልካ እዩ። ድሕሪ ፍርቂ ለይቲ ዝኾነ ነገር ኣይትብላዕ ኣይትስተ፡ ቅድሚ ምምጻእካ ድማ ኩሉ ስልማት ኣውጽእ።",
+        "quality": "good"
+      },
+      {
+        "text": "ጽባሕ ንግሆ ብ general anaesthesia operation ክትግበር ኢኻ። ካብ ፍርቂ ለይቲ ንደሓር ምብላዕን ምስታይን ክልኩል እዩ፡ ስልማትካ ድማ ኣውጽእ።",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      },
+      {
+        "text": "ጽባሕ ንግሆ መጥባሕቲ ኣለካ። ቅድሚ ምምጻእካ ቁርሲ ብላዕ።",
+        "quality": "poor",
+        "note": "Tells the patient to eat breakfast before surgery (the opposite of fasting)."
+      }
+    ],
+    "caesarean-wound": [
+      {
+        "text": "ድሕሪ C-section፡ ቑስልኺ ጽሩይን ዝነቐጸን ኣጽንሕዮ። Fever፡ ብዙሕ ደም ወይ ካብ incision መግሊ እንተ ርኢኺ ቀልጢፍኪ ናብ ሆስፒታል ምጹ።",
+        "quality": "fair",
+        "note": "Mixes in English terms and Latin-script drug names."
+      },
+      {
+        "text": "ድሕሪ መጥባሕቲ ቁስሊ ብማይ ሕጸብዮ። ረስኒ እንተሃልዩኪ ተመለሲ።",
+        "quality": "poor",
+        "note": "Says to wash the wound with water (not keep it dry), drops bleeding and pus."
+      },
+      {
+        "text": "ድሕሪ መጥባሕቲ ቄሳር፡ ቑስልኺ ንጹህን ደረቕን ሓልውዮ። ረስኒ፡ ብዙሕ ምፍሳስ ደም ወይ ካብቲ ዝተቐደ ቦታ መግሊ እንተ መጺኡኺ ብቕልጡፍ ተመለሲ።",
+        "quality": "good"
+      }
+    ]
+  }
+}

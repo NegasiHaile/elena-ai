@@ -66,7 +66,7 @@ export default async function AboutPage() {
       {/* Three things we are */}
       <section className="grid gap-4 md:grid-cols-3">
         <Pillar icon={Trophy} title="Leaderboard">
-          Open models compete in blind rounds. People rank and score their outputs without knowing which model produced
+          Models compete in blind rounds, open-source or not. People rank and score their outputs without knowing which model produced
           them, and the results feed per-domain and per-language rankings.
         </Pillar>
         <Pillar icon={Database} title="Evaluation benchmark">
@@ -99,7 +99,7 @@ export default async function AboutPage() {
                 <p className="mt-4 text-4xl font-semibold tracking-tight tabular-nums">{languages}</p>
                 <p className="text-muted-foreground text-sm">{note}</p>
                 <p className="text-muted-foreground mt-3 text-sm">
-                  {modelsForTask(service.task).length} open models ·{" "}
+                  {modelsForTask(service.task).length} models ·{" "}
                   <span className="text-brand group-hover:underline">Evaluate →</span>
                 </p>
               </Link>
@@ -158,8 +158,9 @@ export default async function AboutPage() {
             The arena covers African languages only. English, French and Chinese appear only as the other side of a
             translation.
           </Principle>
-          <Principle icon={Trophy} title="Open models">
-            We start with open-source models so anyone can reproduce, inspect and improve on the results.
+          <Principle icon={Trophy} title="Any model people use">
+            We evaluate the models people actually use for African languages, open-source or not. Every model is judged
+            on its outputs alone.
           </Principle>
         </div>
       </section>

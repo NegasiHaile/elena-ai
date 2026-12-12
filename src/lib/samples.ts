@@ -2,19 +2,21 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { SAMPLE_PROMPTS } from "@/constants/sample-prompts";
+import { getDataset } from "@/data";
+import { getPrompt } from "./datasets";
 import { inferenceMode, runModel } from "./inference";
-import { getLanguage, type Language } from "@/constants/languages";
+import { getLanguage } from "@/constants/languages";
 import type { ModelSpec } from "./models";
 import { eligibleModels } from "./support";
 import { DATA_DIR } from "./store";
 
 /**
- * Built-in sample prompts in any arena language.
+ * Dataset prompts in any arena language, for the speech pages
+ * (GET /api/datasets/:id/prompts/:prompt?lang=…).
  *
  * The prompts are written in English. For speech pages they are translated into
- * the selected language with the strongest open MT model, then spoken with an
- * open TTS model for ASR input. Every step is cached on disk per inference mode,
+ * the selected language with the strongest MT model, then spoken with a
+ * TTS model for ASR input. Every step is cached on disk per inference mode,
  * so a sample is generated once.
  */
 
@@ -73,27 +75,27 @@ async function firstOk<T>(models: ModelSpec[], call: (model: ModelSpec) => Promi
   throw lastError ?? new SampleError("No model can prepare this sample.");
 }
 
-function resolve(index: number, code: string): { prompt: (typeof SAMPLE_PROMPTS)[number]; language: Language } {
-  const prompt = SAMPLE_PROMPTS[index];
-  if (!prompt) throw new SampleError("No such sample.", 404);
+function resolve(datasetId: string, promptId: string, code: string) {
+  const prompt = getPrompt(datasetId, promptId);
+  if (!prompt) throw new SampleError("No such prompt.", 404);
   const language = getLanguage(code);
   if (!language) throw new SampleError(`Unsupported language: ${code}`);
-  return { prompt, language };
+  const source = getLanguage(getDataset(datasetId)!.source)!; // the language the prompts are written in
+  return { prompt, language, source };
 }
 
-/** Cache name for sample `index`: includes a fingerprint of the English text, so editing a prompt never serves a stale translation. */
-const cacheName = (index: number, code: string, ext: string) =>
-  `${code}-${index}-${createHash("sha1").update(SAMPLE_PROMPTS[index].text).digest("hex").slice(0, 8)}.${ext}`;
+/** Cache name for a prompt: includes a fingerprint of its text, so editing a prompt never serves a stale translation. */
+const cacheName = (datasetId: string, prompt: { id: string; text: string }, code: string, ext: string) =>
+  `${datasetId}-${prompt.id}-${code}-${createHash("sha1").update(prompt.text).digest("hex").slice(0, 8)}.${ext}`;
 
-export async function sampleText(index: number, code: string): Promise<string> {
-  const { prompt, language } = resolve(index, code);
-  if (language.code === "en") return prompt.text;
+export async function sampleText(datasetId: string, promptId: string, code: string): Promise<string> {
+  const { prompt, language, source } = resolve(datasetId, promptId, code);
+  if (language.code === source.code) return prompt.text;
 
-  const source = getLanguage("en")!;
   const models = ordered(eligibleModels("translation", { source, target: language }), TRANSLATORS);
   if (!models.length) throw new SampleError(`No translation model covers ${language.name}.`);
 
-  return cached(cacheName(index, language.code, "txt"), () =>
+  return cached(cacheName(datasetId, prompt, language.code, "txt"), () =>
     firstOk(models, async (model) => {
       const out = await runModel(model, { task: "translation", text: prompt.text, source, target: language }, { latency: false });
       return out.kind === "text" && out.text.trim() ? out.text.trim() : undefined;
@@ -101,16 +103,16 @@ export async function sampleText(index: number, code: string): Promise<string> {
   );
 }
 
-export async function sampleAudio(index: number, code: string): Promise<SampleAudio> {
-  const { language } = resolve(index, code);
+export async function sampleAudio(datasetId: string, promptId: string, code: string): Promise<SampleAudio> {
+  const { prompt, language } = resolve(datasetId, promptId, code);
   const models = ordered(
     eligibleModels("tts", { language }),
     VOICES,
   );
   if (!models.length) throw new SampleError(`No speech model can voice ${language.name} samples yet.`);
 
-  const text = await sampleText(index, code);
-  const url = await cached(cacheName(index, language.code, "dataurl"), () =>
+  const text = await sampleText(datasetId, promptId, code);
+  const url = await cached(cacheName(datasetId, prompt, language.code, "dataurl"), () =>
     firstOk(models, async (model) => {
       const out = await runModel(model, { task: "tts", text, language }, { latency: false });
       return out.kind === "audio" ? out.audio : undefined;

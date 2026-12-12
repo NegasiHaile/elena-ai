@@ -6,46 +6,31 @@ import { TabStrip } from "@/components/tab-strip";
 import { Badge } from "@/components/ui/badge";
 import { actionClass } from "@/components/eval/buttons";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { DOMAINS, domainLabel, isDomain, type DomainId } from "@/constants/domains";
+import { DOMAINS, domainLabel, type DomainId } from "@/constants/domains";
 import { getLanguage, languagesFor } from "@/constants/languages";
-import { DEFAULT_SERVICE, isTask, serviceForTask, SERVICE_LIST, SERVICES, type Task } from "@/constants/services";
-import { computeLeaderboard, MIN_VOTES } from "@/lib/ratings";
-import type { Vote } from "@/lib/store";
+import { serviceForTask, SERVICE_LIST, type Task } from "@/constants/services";
+import type { LeaderboardQuery, LeaderboardResponse } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 const pct = (n: number, d: number) => (d ? `${Math.round((n / d) * 100)}%` : "—");
-const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
-/** A valid language code from the URL, or "" (overall). */
-const langParam = (v: string | string[] | undefined) => (getLanguage(one(v) ?? "") ? one(v)! : "");
 const nameOf = (code: string) => getLanguage(code)?.name ?? code;
 
 /** Arrow between the parts of the heading: service › language › domain. */
 const Crumb = () => <ChevronRight aria-hidden className="mx-0.5 inline size-[0.8em] -translate-y-[0.06em] stroke-[2.5]" />;
 
-type Params = Record<string, string | string[] | undefined>;
+/** Placeholder rows while the leaderboard loads. */
+const LOADING_ROWS = 5;
 
 /**
- * The leaderboard for the filters in `params` (the URL query), computed from `votes`.
- * Rendered on the server from the vote ledger, or in the browser from local votes
- * in the static GitHub Pages build.
+ * The leaderboard for `query` (the filters in the URL). `data` is what
+ * GET /api/leaderboard returned for it, or null while it loads: the heading,
+ * tabs and filters show at once, the table fills in when the data arrives.
  */
-export function LeaderboardView({ params, votes: allVotes }: { params: Params; votes: Vote[] }) {
-  const task: Task = isTask(params.task) ? params.task : SERVICES[DEFAULT_SERVICE].task;
+export function LeaderboardView({ query: current, data }: { query: LeaderboardQuery; data: LeaderboardResponse | null }) {
+  const { task, domain, from, to, lang } = current;
   const service = serviceForTask(task);
-  const domain: DomainId | "all" = isDomain(params.domain) ? params.domain : "all";
-
-  // Language filter: direction for translation (either side may be "any"), one language otherwise.
-  const from = task === "translation" ? langParam(params.from) : "";
-  const to = task === "translation" ? langParam(params.to) : "";
-  const lang = task === "translation" ? "" : langParam(params.lang);
-
-  const votes = allVotes.filter((v) =>
-    task === "translation"
-      ? (!from || v.meta.source === from) && (!to || v.meta.target === to)
-      : !lang || v.meta.language === lang,
-  );
-  const rows = computeLeaderboard(task, domain, votes);
-  const total = votes.filter((v) => v.task === task && (domain === "all" || v.domain === domain)).length;
+  const rows = data?.rows ?? null;
+  const total = data?.total ?? null;
 
   const languageQuery: Record<string, string> = Object.fromEntries(
     Object.entries({ from, to, lang }).filter(([, v]) => v),
@@ -88,7 +73,11 @@ export function LeaderboardView({ params, votes: allVotes }: { params: Params; v
             </span>
           </h1>
           <p className="text-muted-foreground">
-            {total.toLocaleString()} {total === 1 ? "vote" : "votes"} from blind rankings.
+            {total === null ? (
+              <span className="bg-foreground/10 inline-block h-4 w-40 animate-pulse rounded align-middle" aria-label="Loading" />
+            ) : (
+              `${total.toLocaleString()} ${total === 1 ? "vote" : "votes"} from blind rankings.`
+            )}
           </p>
         </div>
         <Link href={service.href} className={actionClass}>
@@ -135,8 +124,16 @@ export function LeaderboardView({ params, votes: allVotes }: { params: Params; v
               <TableHead className="hidden pr-4 lg:table-cell">License</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
-            {rows.map((row, index) => {
+          <TableBody aria-busy={rows === null}>
+            {rows === null &&
+              Array.from({ length: LOADING_ROWS }, (_, i) => (
+                <TableRow key={i} className="hover:bg-transparent">
+                  <TableCell colSpan={8} className="px-4 py-3">
+                    <div className="bg-foreground/10 h-9 animate-pulse rounded" />
+                  </TableCell>
+                </TableRow>
+              ))}
+            {rows?.map((row, index) => {
               return (
                 <TableRow key={row.model.id} className={cn(row.provisional && "text-muted-foreground")}>
                   <TableCell className="pl-4 font-mono tabular-nums">{row.provisional ? "—" : index + 1}</TableCell>
@@ -192,7 +189,7 @@ export function LeaderboardView({ params, votes: allVotes }: { params: Params; v
 
       <p className="text-muted-foreground max-w-3xl text-sm">
         Each ranking counts as pairwise results between its outputs (2 outputs: one result; 3 outputs: 1st beats 2nd and
-        3rd, 2nd beats 3rd), scored with Elo (start 1000, K=16). Models with fewer than {MIN_VOTES} votes in this view
+        3rd, 2nd beats 3rd), scored with Elo (start 1000, K=16). Models with fewer than {data?.minVotes ?? 5} votes in this view
         are provisional and unranked. Win rate is the share of pairwise comparisons won.
       </p>
     </div>

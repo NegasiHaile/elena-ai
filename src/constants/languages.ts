@@ -10,7 +10,7 @@
  * - `services`: whether the language is offered for machine translation (mt),
  *   speech recognition (asr) and text-to-speech (tts). A language is listed
  *   for a service only when its flag is true.
- * - `models`: the code each open model family uses for the language. A model
+ * - `models`: the code each model family uses for the language. A model
  *   only runs for a language it has a code for, so turning a service on also
  *   needs at least one matching model code (in development the server warns
  *   about any language that has a service on but no model for it):

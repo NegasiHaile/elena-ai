@@ -1,0 +1,283 @@
+{
+  "$schema": "./schema.json",
+  "language": "sw",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator. Confidence in standard Swahili is fairly high, but a fluent speaker should still check the medical vocabulary and register."
+  },
+  "samples": {
+    "amoxicillin-pneumonia": [
+      {
+        "text": "Tumia dawa zako za antibiotiki (amoxicillin 500 mg) mara tatu kwa siku kwa siku tano ili kutibu nimonia yako, na uzimalize hata ukijisikia vizuri. Rudi hospitalini mara moja ukipata shida ya kupumua, ukikohoa damu, au ukiwa bado na homa baada ya siku tatu.",
+        "quality": "good"
+      },
+      {
+        "text": "Kunywa antibiotics zako (amoxicillin 500 mg) mara tatu kwa siku kwa siku tano kutibu pneumonia, na umalize hata ukijisikia vizuri. Rudi hospitali haraka ukiwa na shida ya kupumua, kukohoa damu, au homa baada ya siku tatu.",
+        "quality": "fair",
+        "note": "Leaves 'antibiotics' and 'pneumonia' in English."
+      },
+      {
+        "text": "Meza amoxicillin 500 mg mara mbili kwa siku kwa siku tano kutibu nimonia. Rudi hospitalini ukipata shida ya kupumua, ukikohoa damu, au homa ikiendelea baada ya siku tatu.",
+        "quality": "poor",
+        "note": "Says twice a day instead of three times, and drops 'finish them even if you feel better'."
+      }
+    ],
+    "malaria-artemether": [
+      {
+        "text": "Malaria rapid test yako ni positive kwa Plasmodium falciparum. Tumia artemether-lumefantrine mara mbili kwa siku kwa siku tatu, siku zote na chakula au maziwa.",
+        "quality": "fair",
+        "note": "Leaves 'rapid test' and 'positive' in English."
+      },
+      {
+        "text": "Kipimo cha malaria kimeonyesha ugonjwa. Meza artemether-lumefantrine mara moja kwa siku kwa siku tatu.",
+        "quality": "poor",
+        "note": "Once a day instead of twice, and drops 'with food or milk'."
+      },
+      {
+        "text": "Kipimo chako cha haraka cha malaria kimeonyesha Plasmodium falciparum. Tumia artemether-lumefantrine mara mbili kwa siku kwa siku tatu, kila mara pamoja na chakula au maziwa.",
+        "quality": "good"
+      }
+    ],
+    "amlodipine-blood-pressure": [
+      {
+        "text": "Shinikizo lako la damu ni 160 kwa 100. Tumia amlodipine 50 mg kila asubuhi, punguza chumvi, na urudi baada ya miezi miwili.",
+        "quality": "poor",
+        "note": "Says 50 mg instead of 5 mg and two months instead of two weeks."
+      },
+      {
+        "text": "Shinikizo lako la damu ni 160 kwa 100. Tumia amlodipine 5 mg kila asubuhi, punguza chumvi kwenye chakula chako, na urudi baada ya wiki mbili ili tulipime tena.",
+        "quality": "good"
+      },
+      {
+        "text": "Presha yako ya damu ni 160/100. Tumia amlodipine 5 mg kila asubuhi, punguza chumvi katika chakula, na rudi baada ya wiki mbili.",
+        "quality": "fair",
+        "note": "Drops 'so we can check it again' and uses the informal 'presha'."
+      }
+    ],
+    "warfarin-ibuprofen": [
+      {
+        "text": "Usitumie ibuprofen wakati unatumia warfarin, kwa sababu inaongeza hatari ya kutokwa na damu. Badala yake tumia paracetamol kwa maumivu.",
+        "quality": "good"
+      },
+      {
+        "text": "Usichukue ibuprofen ukiwa kwenye warfarin, kwa sababu inaongeza risk ya bleeding. Tumia paracetamol kwa maumivu badala yake.",
+        "quality": "fair",
+        "note": "Leaves 'risk' and 'bleeding' in English."
+      },
+      {
+        "text": "Tumia ibuprofen pamoja na warfarin, kwa sababu inapunguza hatari ya kutokwa na damu. Unaweza pia kutumia paracetamol kwa maumivu.",
+        "quality": "poor",
+        "note": "Lost negation: tells the patient to take ibuprofen with warfarin and says it lowers bleeding risk."
+      }
+    ],
+    "ors-zinc-child": [
+      {
+        "text": "Mpe mtoto wako oral rehydration solution baada ya kila kuharisha, pamoja na zinc tablet moja kwa siku kwa siku kumi.",
+        "quality": "fair",
+        "note": "Leaves 'oral rehydration solution' and 'zinc tablet' in English."
+      },
+      {
+        "text": "Mpe mtoto wako ORS asubuhi na jioni, pamoja na vidonge viwili vya zinki kwa siku kwa siku tano.",
+        "quality": "poor",
+        "note": "Gives ORS twice daily instead of after every loose stool, two zinc tablets instead of one, five days instead of ten."
+      },
+      {
+        "text": "Mpe mtoto wako myeyusho wa chumvi na sukari wa kunywa (ORS) baada ya kila choo laini, pamoja na kidonge kimoja cha zinki kwa siku kwa siku kumi.",
+        "quality": "good"
+      }
+    ],
+    "promethazine-drowsy": [
+      {
+        "text": "Promethazine inaweza kukuletea usingizi. Usiendeshe gari baada ya kuinywa, lakini unaweza kunywa pombe kidogo ukiwa unatumia dawa hii.",
+        "quality": "poor",
+        "note": "Reverses the alcohol warning (says a little alcohol is fine) and drops machinery."
+      },
+      {
+        "text": "Promethazine inaweza kukuletea usingizi. Usiendeshe gari wala kutumia mashine baada ya kuinywa, na uepuke pombe wakati unatumia dawa hii.",
+        "quality": "good"
+      },
+      {
+        "text": "Promethazine inaweza kukufanya usinzie. Usiendeshe gari baada ya kuitumia, na epuka pombe wakati wa dawa hii.",
+        "quality": "fair",
+        "note": "Drops the warning about operating machinery."
+      }
+    ],
+    "metformin-diabetes": [
+      {
+        "text": "Kiwango chako cha sukari kwenye damu ukiwa hujala ni 9.2 mmol/L na HbA1c yako ni 8.1%, jambo linalothibitisha kisukari cha aina ya pili. Tutaanza metformin 500 mg mara moja kwa siku pamoja na chakula cha jioni.",
+        "quality": "good"
+      },
+      {
+        "text": "Fasting blood glucose yako ni 9.2 mmol/L na HbA1c yako ni 8.1%, ambayo inathibitisha type 2 diabetes. Tutaanza metformin 500 mg mara moja kwa siku na mlo wa jioni.",
+        "quality": "fair",
+        "note": "Leaves 'fasting blood glucose' and 'type 2 diabetes' in English."
+      },
+      {
+        "text": "Sukari yako ni 9.2 mmol/L, ambayo inaonyesha kisukari cha aina ya kwanza. Tutaanza metformin 500 mg mara mbili kwa siku.",
+        "quality": "poor",
+        "note": "Type 1 instead of type 2, twice a day instead of once, drops HbA1c and the evening meal."
+      }
+    ],
+    "tb-chest-xray": [
+      {
+        "text": "X-ray ya kifua inaonyesha cavity katika upper lobe ya pafu la kulia. Tunahitaji sputum samples mbili kupima TB kabla ya kuanza matibabu.",
+        "quality": "fair",
+        "note": "Leaves 'cavity', 'upper lobe' and 'sputum samples' in English."
+      },
+      {
+        "text": "Picha ya X-ray ya kifua inaonyesha tundu katika sehemu ya juu ya pafu lako la kushoto. Tunahitaji sampuli moja ya makohozi kupima kifua kikuu.",
+        "quality": "poor",
+        "note": "Left lung instead of right, and one sputum sample instead of two."
+      },
+      {
+        "text": "Picha ya X-ray ya kifua inaonyesha tundu katika sehemu ya juu ya pafu lako la kulia. Tunahitaji sampuli mbili za makohozi ili kupima kifua kikuu kabla ya kuanza matibabu.",
+        "quality": "good"
+      }
+    ],
+    "hiv-viral-load": [
+      {
+        "text": "Virusi vya UKIMWI havipo tena katika damu yako, kwa hiyo unaweza kuacha kutumia tenofovir, lamivudine na dolutegravir.",
+        "quality": "poor",
+        "note": "Says HIV is gone and treatment can stop (the opposite of the advice)."
+      },
+      {
+        "text": "Kiwango cha virusi vya UKIMWI katika damu yako hakipimiki, jambo linalomaanisha kwamba matibabu yanafanya kazi. Endelea kutumia tenofovir, lamivudine na dolutegravir kila siku kwa wakati uleule.",
+        "quality": "good"
+      },
+      {
+        "text": "Viral load yako ya HIV haionekani, maana yake matibabu yanafanya kazi. Endelea kunywa tenofovir, lamivudine na dolutegravir kila siku.",
+        "quality": "fair",
+        "note": "Leaves 'viral load' in English and drops 'at the same time'."
+      }
+    ],
+    "anaemia-haemoglobin": [
+      {
+        "text": "Kiwango chako cha hemoglobini ni 7.5 g/dL, ambacho ni upungufu mkubwa wa damu. Tutakupa ferrous sulfate na asidi ya foliki, na tutapima damu yako tena baada ya wiki nne.",
+        "quality": "good"
+      },
+      {
+        "text": "Haemoglobin yako ni 7.5 g/dL, ambayo ni severe anaemia. Tutakupa ferrous sulfate na folic acid, na kupima damu yako tena baada ya wiki nne.",
+        "quality": "fair",
+        "note": "Leaves 'severe anaemia' and 'folic acid' in English."
+      },
+      {
+        "text": "Hemoglobini yako ni 75 g/dL, ambayo ni upungufu mdogo wa damu. Tutakupa vidonge vya chuma.",
+        "quality": "poor",
+        "note": "75 instead of 7.5, 'mild' instead of severe, drops folic acid and the follow-up test."
+      }
+    ],
+    "ovarian-cyst": [
+      {
+        "text": "Ultrasound inaonyesha cyst ya 4 cm kwenye ovari ya kushoto. Ni benign, lakini tutarudia scan baada ya wiki sita kuhakikisha haijakua.",
+        "quality": "fair",
+        "note": "Leaves 'cyst', 'benign' and 'scan' in English, and drops 'most likely'."
+      },
+      {
+        "text": "Picha ya ultrasound inaonyesha uvimbe wa sentimita 4 kwenye ovari yako ya kulia. Huenda ni saratani, kwa hiyo tutarudia kipimo baada ya miezi sita.",
+        "quality": "poor",
+        "note": "Right ovary instead of left, says it may be cancer, six months instead of six weeks."
+      },
+      {
+        "text": "Picha ya ultrasound inaonyesha uvimbe wenye maji wa sentimita 4 kwenye ovari yako ya kushoto. Kuna uwezekano mkubwa kuwa si saratani, lakini tutarudia kipimo baada ya wiki sita ili kuhakikisha haujakua.",
+        "quality": "good"
+      }
+    ],
+    "uti-symptoms": [
+      {
+        "text": "Daktari, tangu wiki iliyopita ninahisi maumivu ninapokojoa, na ninakwenda chooni mara moja kwa siku. Je, huu ni ugonjwa?",
+        "quality": "poor",
+        "note": "Last week instead of yesterday, once a day instead of every hour, loses 'burning' and 'infection'."
+      },
+      {
+        "text": "Daktari, tangu jana ninahisi maumivu ya kuungua ninapokojoa, na ninahitaji kwenda chooni kila saa. Je, huu ni maambukizi?",
+        "quality": "good"
+      },
+      {
+        "text": "Daktari, nina maumivu ya kuungua wakati wa kukojoa, na nahitaji kwenda chooni kila saa. Je, hii ni infection?",
+        "quality": "fair",
+        "note": "Drops 'since yesterday' and leaves 'infection' in English."
+      }
+    ],
+    "chest-pain-stairs": [
+      {
+        "text": "Kifua changu kinabana ninapopanda ngazi, na maumivu yanaenea hadi mkono wangu wa kushoto na taya. Je, nina sababu ya kuwa na wasiwasi?",
+        "quality": "good"
+      },
+      {
+        "text": "Kifua changu kinakaza ninapopanda ngazi, na maumivu yanaenda kwenye mkono wa kushoto. Nifanye wasiwasi?",
+        "quality": "fair",
+        "note": "Drops the jaw and uses a stiff word-for-word question."
+      },
+      {
+        "text": "Kifua changu kinauma ninapopanda ngazi, na maumivu yanaenea hadi mkono wangu wa kulia. Je, nina wasiwasi?",
+        "quality": "poor",
+        "note": "Right arm instead of left, drops the jaw."
+      }
+    ],
+    "pregnancy-vomiting": [
+      {
+        "text": "Mimi ni mjamzito wiki nane na ninatapika. Je, ni salama kunywa dawa hii, au inaweza kudhuru mtoto wangu?",
+        "quality": "fair",
+        "note": "Drops 'every morning' and the phrasing is stiff."
+      },
+      {
+        "text": "Nina mimba ya miezi minane na ninatapika kila asubuhi. Je, ni salama kutumia dawa hii?",
+        "quality": "poor",
+        "note": "Eight months instead of eight weeks, drops the question about harming the baby."
+      },
+      {
+        "text": "Nina mimba ya wiki nane na nimekuwa nikitapika kila asubuhi. Je, ni salama kutumia dawa hii, au inaweza kumdhuru mtoto wangu?",
+        "quality": "good"
+      }
+    ],
+    "insulin-ran-out": [
+      {
+        "text": "Insulini yangu iliisha mwezi uliopita, na sasa nina njaa kila wakati na ninajisikia vizuri. Nifanye nini?",
+        "quality": "poor",
+        "note": "Last month instead of last week, hungry instead of thirsty, says they feel well and drops frequent urination."
+      },
+      {
+        "text": "Insulini yangu iliisha wiki iliyopita, na sasa nina kiu kila wakati, ninakojoa mara nyingi na ninajisikia dhaifu sana. Nifanye nini?",
+        "quality": "good"
+      },
+      {
+        "text": "Insulin iliniishia wiki iliyopita, na sasa nina kiu sana, nakojoa sana na najisikia dhaifu. Nifanye nini?",
+        "quality": "fair",
+        "note": "Leaves 'insulin' in English spelling and loses 'always' and 'very'."
+      }
+    ],
+    "anaesthesia-fasting": [
+      {
+        "text": "Utafanyiwa upasuaji kesho asubuhi kwa nusukaputi ya jumla. Usile wala usinywe chochote baada ya saa sita usiku, na uvue vito vyote kabla ya kuja.",
+        "quality": "good"
+      },
+      {
+        "text": "Utafanyiwa operation chini ya general anaesthesia kesho asubuhi. Usile au kunywa chochote baada ya saa sita usiku, na toa jewellery kabla ya kuja.",
+        "quality": "fair",
+        "note": "Leaves 'operation', 'general anaesthesia' and 'jewellery' in English."
+      },
+      {
+        "text": "Utafanyiwa upasuaji kesho asubuhi. Usile chochote baada ya saa sita usiku, lakini unaweza kunywa chai asubuhi kabla ya kuja.",
+        "quality": "poor",
+        "note": "Allows drinking tea on the morning of surgery and drops the jewellery instruction."
+      }
+    ],
+    "caesarean-wound": [
+      {
+        "text": "Baada ya caesarean section, weka kidonda safi na kikavu. Rudi haraka ukiwa na homa au usaha kutoka kwenye incision.",
+        "quality": "fair",
+        "note": "Leaves 'caesarean section' and 'incision' in English and drops heavy bleeding."
+      },
+      {
+        "text": "Baada ya upasuaji, osha kidonda kwa maji kila siku. Rudi ukiwa na homa.",
+        "quality": "poor",
+        "note": "Says to wash the wound with water (not keep it dry), drops bleeding and pus."
+      },
+      {
+        "text": "Baada ya upasuaji wa kujifungua, weka kidonda kikiwa safi na kikavu. Rudi mara moja ukiwa na homa, ukitokwa na damu nyingi au usaha kutoka kwenye mshono.",
+        "quality": "good"
+      }
+    ]
+  }
+}

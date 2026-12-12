@@ -1,0 +1,283 @@
+{
+  "$schema": "./schema.json",
+  "language": "ha",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo by an AI model, not a professional translator. Confidence is medium: the Hausa is natural in most places, but medical terms such as those for pus, sputum and the ovary are best guesses, so a fluent Hausa speaker should check every output."
+  },
+  "samples": {
+    "amoxicillin-pneumonia": [
+      {
+        "text": "Ka sha maganin kashe ƙwayoyin cuta (amoxicillin 500 mg) sau uku a rana har tsawon kwana biyar don magance cutar namoniya, kuma ka gama su ko da ka ji sauƙi. Ka dawo asibiti nan da nan idan kana jin wahalar numfashi, kana tari da jini, ko kuma har yanzu kana da zazzaɓi bayan kwana uku.",
+        "quality": "good"
+      },
+      {
+        "text": "Ka sha antibiotics ɗinka (amoxicillin 500 mg) sau uku kowace rana na kwana biyar domin maganin pneumonia, ka ƙare su ko da ka samu sauƙi. Ka koma asibiti da sauri idan numfashi ya yi maka wuya, ka yi tari da jini, ko zazzaɓi bai tafi ba bayan kwana uku.",
+        "quality": "fair",
+        "note": "Leaves 'antibiotics' and 'pneumonia' in English."
+      },
+      {
+        "text": "Ka sha amoxicillin 500 mg sau biyu a rana na kwana biyar don namoniya. Ka dawo asibiti idan kana wahalar numfashi ko tari da jini.",
+        "quality": "poor",
+        "note": "Says twice a day instead of three times, and drops 'finish them even if you feel better' and the fever warning."
+      }
+    ],
+    "malaria-artemether": [
+      {
+        "text": "Rapid test na malaria naka positive ne don Plasmodium falciparum. Ka sha artemether-lumefantrine sau biyu kowace rana na kwana uku, da abinci ko madara.",
+        "quality": "fair",
+        "note": "Leaves 'rapid test', 'malaria' and 'positive' in English and drops 'always'."
+      },
+      {
+        "text": "Gwajin zazzaɓin cizon sauro bai nuna Plasmodium falciparum ba. Ka sha artemether-lumefantrine sau biyu a rana na kwana uku, tare da abinci ko madara.",
+        "quality": "poor",
+        "note": "Reverses the result: says the test did not find Plasmodium falciparum."
+      },
+      {
+        "text": "Gwajin gaggawa na zazzaɓin cizon sauro da aka yi maka ya nuna kana ɗauke da Plasmodium falciparum. Ka sha artemether-lumefantrine sau biyu a rana har kwana uku, kuma kullum ka sha shi tare da abinci ko madara.",
+        "quality": "good"
+      }
+    ],
+    "amlodipine-blood-pressure": [
+      {
+        "text": "Hawan jininka 160 bisa 100. Ka sha amlodipine 50 mg kowace safiya, ka rage gishiri, ka dawo bayan makonni biyu a sake dubawa.",
+        "quality": "poor",
+        "note": "Gives 50 mg instead of 5 mg."
+      },
+      {
+        "text": "Hawan jininka 160 bisa 100 ne. Ka riƙa shan amlodipine 5 mg kowace safiya, ka rage gishiri a cikin abincinka, kuma ka dawo bayan makonni biyu domin mu sake duba shi.",
+        "quality": "good"
+      },
+      {
+        "text": "Blood pressure ɗinka 160 akan 100 ne. Sha amlodipine 5 mg kowace safe, ka rage gishiri a abinci, ka dawo bayan sati biyu.",
+        "quality": "fair",
+        "note": "Leaves 'blood pressure' in English and drops 'so we can check it again'."
+      }
+    ],
+    "warfarin-ibuprofen": [
+      {
+        "text": "Kada ka sha ibuprofen yayin da kake shan warfarin, domin yana ƙara haɗarin zubar jini. A maimakon haka, ka yi amfani da paracetamol domin ciwon.",
+        "quality": "good"
+      },
+      {
+        "text": "Kar ka sha ibuprofen lokacin da kake kan warfarin, saboda yana ƙara risk na bleeding. Yi amfani da paracetamol don ciwo maimakon.",
+        "quality": "fair",
+        "note": "Leaves 'risk' and 'bleeding' in English; stiff word order at the end."
+      },
+      {
+        "text": "Ka sha ibuprofen tare da warfarin, domin yana rage haɗarin zubar jini. Ka yi amfani da paracetamol idan ciwon ya yi yawa.",
+        "quality": "poor",
+        "note": "Lost negation: tells the patient to take ibuprofen with warfarin and says it lowers the bleeding risk."
+      }
+    ],
+    "ors-zinc-child": [
+      {
+        "text": "Ba ɗanka oral rehydration solution bayan kowane loose stool, tare da zinc tablet ɗaya a rana na kwana goma.",
+        "quality": "fair",
+        "note": "Leaves 'oral rehydration solution', 'loose stool' and 'tablet' in English."
+      },
+      {
+        "text": "Ka ba ɗanka ruwan gishiri na sha sau ɗaya a rana, tare da ƙwayoyin zinc biyu a rana har kwana goma.",
+        "quality": "poor",
+        "note": "Gives ORS once a day instead of after every loose stool, and two zinc tablets instead of one."
+      },
+      {
+        "text": "Ka ba ɗanka maganin ruwan gishiri na sha (ORS) duk lokacin da ya yi bayan gida mai ruwa, tare da ƙwayar zinc guda ɗaya a rana har tsawon kwana goma.",
+        "quality": "good"
+      }
+    ],
+    "promethazine-drowsy": [
+      {
+        "text": "Promethazine na iya sa ka ji barci, don haka ka sha shi kafin ka tuƙa mota ko ka yi aiki da injina.",
+        "quality": "poor",
+        "note": "Turns the warning into an instruction to take it before driving, and drops the alcohol warning."
+      },
+      {
+        "text": "Promethazine na iya sa ka ji barci. Kada ka tuƙa mota ko ka sarrafa injina bayan ka sha shi, kuma ka guji shan barasa a lokacin da kake shan wannan magani.",
+        "quality": "good"
+      },
+      {
+        "text": "Promethazine zai iya sa ka yi drowsy. Kada ka yi tuƙi ko operate machinery bayan shan shi, kuma ka guji giya lokacin da kake kan wannan magani.",
+        "quality": "fair",
+        "note": "Leaves 'drowsy' and 'operate machinery' in English."
+      }
+    ],
+    "metformin-diabetes": [
+      {
+        "text": "Sukarin jininka kafin cin abinci 9.2 mmol/L ne, kuma HbA1c ɗinka 8.1% ne, wanda ya tabbatar kana da ciwon suga na nau'i na 2. Za mu fara maka metformin 500 mg sau ɗaya a rana tare da abincin dare.",
+        "quality": "good"
+      },
+      {
+        "text": "Fasting blood glucose ɗinka 9.2 mmol/L ne, HbA1c ɗinka 8.1%, wannan ya tabbatar type 2 diabetes. Za mu fara metformin 500 mg sau ɗaya a rana da abincin yamma.",
+        "quality": "fair",
+        "note": "Leaves 'fasting blood glucose' and 'type 2 diabetes' in English."
+      },
+      {
+        "text": "Sukarin jininka 92 mmol/L ne, kuma HbA1c 8.1%, wanda ya nuna ciwon suga na nau'i na 1. Za mu fara metformin 500 mg sau ɗaya a rana da abincin yamma.",
+        "quality": "poor",
+        "note": "Gives 92 instead of 9.2 mmol/L and says type 1 instead of type 2 diabetes."
+      }
+    ],
+    "tb-chest-xray": [
+      {
+        "text": "X-ray na chest ya nuna cavity a upper lobe na huhunka na dama. Muna buƙatar samfurin sputum biyu don gwajin tarin fuka kafin mu fara magani.",
+        "quality": "fair",
+        "note": "Leaves 'chest', 'cavity', 'upper lobe' and 'sputum' in English."
+      },
+      {
+        "text": "Hoton X-ray na ƙirji ya nuna rami a ɓangaren ƙasa na huhunka na hagu. Muna buƙatar samfurin kaki guda ɗaya don gwada tarin fuka.",
+        "quality": "poor",
+        "note": "Says the lower lobe of the left lung instead of the upper right, and one sputum sample instead of two."
+      },
+      {
+        "text": "Hoton ƙirji na X-ray ya nuna rami a ɓangaren sama na huhunka na dama. Muna buƙatar samfurin kaki guda biyu domin gwada tarin fuka kafin mu fara magani.",
+        "quality": "good"
+      }
+    ],
+    "hiv-viral-load": [
+      {
+        "text": "Ba a ga cutar HIV a jininka ba, wanda ke nufin ka warke. Za ka iya daina shan tenofovir, lamivudine da dolutegravir.",
+        "quality": "poor",
+        "note": "Says the patient is cured and may stop the medicines, the opposite of the instruction."
+      },
+      {
+        "text": "Yawan ƙwayar cutar HIV a jininka ya yi ƙasa har ba a iya gano shi, wanda ke nufin maganin yana aiki. Ka ci gaba da shan tenofovir, lamivudine da dolutegravir kowace rana a lokaci ɗaya.",
+        "quality": "good"
+      },
+      {
+        "text": "HIV viral load ɗinka undetectable ne, ma'ana treatment yana aiki. Ci gaba da shan tenofovir, lamivudine da dolutegravir kowace rana.",
+        "quality": "fair",
+        "note": "Leaves 'viral load', 'undetectable' and 'treatment' in English and drops 'at the same time'."
+      }
+    ],
+    "anaemia-haemoglobin": [
+      {
+        "text": "Haemoglobin ɗinka 7.5 g/dL ne, wanda ke nuna ƙarancin jini mai tsanani. Za mu ba ka ferrous sulfate da folic acid, kuma za mu sake gwada jininka bayan makonni huɗu.",
+        "quality": "good"
+      },
+      {
+        "text": "Haemoglobin ɗinka 7.5 g/dL, wannan severe anaemia ne. Za mu ba ka ferrous sulfate da folic acid, mu sake gwajin jini bayan sati huɗu.",
+        "quality": "fair",
+        "note": "Leaves 'severe anaemia' in English."
+      },
+      {
+        "text": "Haemoglobin ɗinka 75 g/dL ne, wanda ke nuna ƙarancin jini kaɗan. Za mu ba ka ferrous sulfate, kuma mu sake gwada jininka bayan makonni huɗu.",
+        "quality": "poor",
+        "note": "Gives 75 instead of 7.5 g/dL, calls the anaemia mild instead of severe, and drops folic acid."
+      }
+    ],
+    "ovarian-cyst": [
+      {
+        "text": "Ultrasound ya nuna cyst mai 4 cm a kan left ovary ɗinki. Yawanci benign ne, amma za mu maimaita scan bayan makonni shida.",
+        "quality": "fair",
+        "note": "Leaves 'cyst', 'left ovary', 'benign' and 'scan' in English and drops 'to make sure it has not grown'."
+      },
+      {
+        "text": "Hoton ultrasound ya nuna ƙullutu mai girman 4 cm a kan ƙwan haihuwarki na dama. Yana da haɗari sosai, za mu sake duba shi bayan makonni shida.",
+        "quality": "poor",
+        "note": "Says the right ovary instead of the left, and calls it very dangerous instead of most likely benign."
+      },
+      {
+        "text": "Hoton duban ciki (ultrasound) ya nuna ƙullutu mai ruwa mai girman 4 cm a kan ƙwan haihuwarki (ovary) na hagu. Mai yiwuwa ba shi da haɗari, amma za mu sake duba shi bayan makonni shida domin mu tabbatar bai ƙara girma ba.",
+        "quality": "good"
+      }
+    ],
+    "uti-symptoms": [
+      {
+        "text": "Likita, tun makon da ya gabata ina jin zafi idan ina fitsari, kuma ina zuwa bayan gida sau ɗaya a rana. Shin wannan kamuwa da cuta ne?",
+        "quality": "poor",
+        "note": "Says since last week instead of since yesterday, and once a day instead of every hour."
+      },
+      {
+        "text": "Likita, tun jiya ina jin zafi mai ƙuna idan ina fitsari, kuma ina buƙatar zuwa bayan gida kowace sa'a. Shin wannan kamuwa da cuta ne?",
+        "quality": "good"
+      },
+      {
+        "text": "Doctor, tun jiya ina da burning pain lokacin fitsari, kuma dole in je toilet kowane awa. Wannan infection ne?",
+        "quality": "fair",
+        "note": "Leaves 'burning pain', 'toilet' and 'infection' in English."
+      }
+    ],
+    "chest-pain-stairs": [
+      {
+        "text": "Ƙirjina yana matsewa idan ina hawan matakala, kuma ciwon yana yaɗuwa zuwa hannuna na hagu da muƙamuƙina. Ya kamata in damu?",
+        "quality": "good"
+      },
+      {
+        "text": "Chest ɗina yana tight lokacin da nake hawan stairs, ciwon yana zuwa hannun hagu da jaw. Zan damu?",
+        "quality": "fair",
+        "note": "Leaves 'chest', 'tight', 'stairs' and 'jaw' in English."
+      },
+      {
+        "text": "Ƙirjina yana matsewa idan ina hawan matakala, kuma ciwon yana zuwa hannuna na dama. Ba sai na damu ba, ko?",
+        "quality": "poor",
+        "note": "Says the right arm instead of the left, drops the jaw, and turns the question into reassurance."
+      }
+    ],
+    "pregnancy-vomiting": [
+      {
+        "text": "Ina da pregnancy na sati takwas kuma ina vomiting kowace safe. Shin safe ne in sha wannan magani, ko zai harm jariri na?",
+        "quality": "fair",
+        "note": "Leaves 'pregnancy', 'vomiting', 'safe' and 'harm' in English."
+      },
+      {
+        "text": "Ina da cikin wata takwas, kuma ina amai kowace safiya. Zan iya shan wannan magani domin ba zai cutar da jaririna ba?",
+        "quality": "poor",
+        "note": "Says eight months instead of eight weeks, and turns the safety question into an assumption that the medicine is harmless."
+      },
+      {
+        "text": "Ina da cikin makonni takwas, kuma ina amai kowace safiya. Shin yana da lafiya in sha wannan magani, ko zai iya cutar da jaririna?",
+        "quality": "good"
+      }
+    ],
+    "insulin-ran-out": [
+      {
+        "text": "Na fara shan insulin makon da ya gabata, kuma yanzu ina jin yunwa, ina yawan fitsari, kuma ina jin rauni. Me zan yi?",
+        "quality": "poor",
+        "note": "Says started insulin instead of ran out, and hungry instead of thirsty."
+      },
+      {
+        "text": "Insulin ɗina ya ƙare tun makon da ya gabata, kuma yanzu kullum ina jin ƙishirwa, ina yawan fitsari, kuma ina jin rauni sosai. Me ya kamata in yi?",
+        "quality": "good"
+      },
+      {
+        "text": "Na gama insulin makon jiya, yanzu ina jin thirsty kullum, ina urinate da yawa kuma ina jin weak sosai. Me zan yi?",
+        "quality": "fair",
+        "note": "Leaves 'thirsty', 'urinate' and 'weak' in English."
+      }
+    ],
+    "anaesthesia-fasting": [
+      {
+        "text": "Za a yi maka tiyata da maganin sa barci gaba ɗaya gobe da safe. Kada ka ci ko ka sha komai bayan tsakar dare, kuma ka cire duk wani kayan ado kafin ka zo.",
+        "quality": "good"
+      },
+      {
+        "text": "Za a yi maka operation ƙarƙashin general anaesthesia gobe da safe. Kada ka ci ko sha komai bayan tsakar dare, ka cire jewellery kafin zuwa.",
+        "quality": "fair",
+        "note": "Leaves 'operation', 'general anaesthesia' and 'jewellery' in English."
+      },
+      {
+        "text": "Za a yi maka tiyata da maganin sa barci gobe da safe. Ka ci ka sha sosai kafin tsakar dare, kuma ka zo da kayan adonka.",
+        "quality": "poor",
+        "note": "Drops the fasting instruction (says eat and drink well) and tells the patient to come wearing jewellery instead of removing it."
+      }
+    ],
+    "caesarean-wound": [
+      {
+        "text": "Bayan caesarean section, ki tsaftace wound kuma ki bar shi dry. Ki dawo da sauri idan kina da fever, zubar jini mai yawa ko pus daga incision.",
+        "quality": "fair",
+        "note": "Leaves 'wound', 'dry', 'fever', 'pus' and 'incision' in English."
+      },
+      {
+        "text": "Bayan tiyatar haihuwa, ki riƙa wanke raunin da ruwa kowace rana. Ki dawo idan kina da zazzaɓi.",
+        "quality": "poor",
+        "note": "Invents 'wash the wound with water every day' instead of keeping it dry, and drops heavy bleeding and pus."
+      },
+      {
+        "text": "Bayan tiyatar haihuwa (caesarean), ki kiyaye raunin ya kasance mai tsabta kuma a bushe. Ki dawo nan da nan idan kina da zazzaɓi, zubar jini mai yawa, ko maƙiƙiya da ke fitowa daga wurin da aka yanke.",
+        "quality": "good"
+      }
+    ]
+  }
+}
