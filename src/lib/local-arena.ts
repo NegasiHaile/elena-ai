@@ -15,10 +15,9 @@ import type {
 import { datasetDetail, datasetOutputs, getPrompt, listDatasets, noDatasetOutputs, preloadOutputs } from "./datasets";
 import { placeholderOutputs, runDemo } from "./inference/demo";
 import type { InferenceRequest } from "./inference/types";
-import { leaderboard, parseLeaderboardQuery } from "./leaderboard";
+import { leaderboard, parseLeaderboardQuery, revealRatings } from "./leaderboard";
 import { countWords, MAX_WORDS } from "./limits";
 import { getModel, MAX_BATTLE_SIZE, toModelInfo } from "./models";
-import { computeLeaderboard } from "./ratings";
 import type { Vote } from "./store";
 import { eligibleModels, inScope, outOfScope, shuffle } from "./support";
 
@@ -45,9 +44,9 @@ export async function localFetch(url: string, init: RequestInit = {}): Promise<R
       if (parts.length === 4 && parts[2] === "prompts") return samplePrompt(parts[1], parts[3], searchParams);
     }
     if (method === "POST" && pathname === "/api/battles") return json(await startBattle(await body(init)));
-    if (method === "POST" && pathname === "/api/votes") return json(submitVote((await body(init)) as unknown as VoteRequest));
+    if (method === "POST" && pathname === "/api/votes") return json(await submitVote((await body(init)) as unknown as VoteRequest));
     if (method === "GET" && pathname === "/api/leaderboard") {
-      return json(leaderboard(parseLeaderboardQuery(searchParams), readVotes()) satisfies LeaderboardResponse);
+      return json(leaderboard(parseLeaderboardQuery(searchParams)) satisfies LeaderboardResponse);
     }
     return fail("Not found.", 404);
   } catch (err) {
@@ -172,7 +171,7 @@ async function startBattle(body: FormData | Record<string, unknown>): Promise<St
 }
 
 /** POST /api/votes */
-function submitVote({ token, ranking, scores, domain }: VoteRequest): Reveal {
+async function submitVote({ token, ranking, scores, domain }: VoteRequest): Promise<Reveal> {
   const round = rounds.get(token) ?? fail("This round has expired. Start a new one.", 410);
   const n = round.models.length;
   if (ranking?.length !== n || scores?.length !== n || new Set(ranking).size !== n) fail("Rank every output exactly once.");
@@ -192,12 +191,12 @@ function submitVote({ token, ranking, scores, domain }: VoteRequest): Reveal {
     },
   ]);
 
-  const board = computeLeaderboard(round.task, domain, readVotes());
+  const ratingOf = revealRatings(round.task, domain, round.meta);
   return {
     slots: round.models.map((id, slot) => ({
       model: toModelInfo(getModel(id)!),
       rank: ranking.indexOf(slot) + 1,
-      rating: board.find((r) => r.model.id === id)?.rating ?? 0,
+      rating: ratingOf(id),
     })),
   };
 }

@@ -18,19 +18,18 @@ const nameOf = (code: string) => getLanguage(code)?.name ?? code;
 /** Arrow between the parts of the heading: service › language › domain. */
 const Crumb = () => <ChevronRight aria-hidden className="mx-0.5 inline size-[0.8em] -translate-y-[0.06em] stroke-[2.5]" />;
 
-/** Placeholder rows while the leaderboard loads. */
-const LOADING_ROWS = 5;
+/** "12 Dec 2026, 19:31": in UTC, so the page's HTML and the browser agree. */
+const GENERATED = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 
 /**
- * The leaderboard for `query` (the filters in the URL). `data` is what
- * GET /api/leaderboard returned for it, or null while it loads: the heading,
- * tabs and filters show at once, the table fills in when the data arrives.
+ * The leaderboard for `query` (the filters in the URL); `data` is that view
+ * of the leaderboard (src/lib/leaderboard.ts).
  */
-export function LeaderboardView({ query: current, data }: { query: LeaderboardQuery; data: LeaderboardResponse | null }) {
+export function LeaderboardView({ query: current, data }: { query: LeaderboardQuery; data: LeaderboardResponse }) {
   const { task, domain, from, to, lang } = current;
   const service = serviceForTask(task);
-  const rows = data?.rows ?? null;
-  const total = data?.total ?? null;
+  const { rows, total } = data;
+  const illustrative = data.status === "illustrative";
 
   const languageQuery: Record<string, string> = Object.fromEntries(
     Object.entries({ from, to, lang }).filter(([, v]) => v),
@@ -73,12 +72,18 @@ export function LeaderboardView({ query: current, data }: { query: LeaderboardQu
             </span>
           </h1>
           <p className="text-muted-foreground">
-            {total === null ? (
-              <span className="bg-foreground/10 inline-block h-4 w-40 animate-pulse rounded align-middle" aria-label="Loading" />
-            ) : (
-              `${total.toLocaleString()} ${total === 1 ? "vote" : "votes"} from blind rankings.`
-            )}
+            {`${total.toLocaleString("en")} ${illustrative ? "simulated " : ""}${total === 1 ? "vote" : "votes"}${illustrative ? "" : " from blind rankings"}`}
+            {" · Generated "}
+            <time dateTime={data.generated}>{GENERATED.format(new Date(data.generated))} UTC</time>
           </p>
+          {illustrative && (
+            <p className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
+              <Badge variant="outline" className="border-brand/40 text-brand font-normal">
+                Illustrative
+              </Badge>
+              {data.note}
+            </p>
+          )}
         </div>
         <Link href={service.href} className={actionClass}>
           Evaluate {service.short}
@@ -124,16 +129,8 @@ export function LeaderboardView({ query: current, data }: { query: LeaderboardQu
               <TableHead className="hidden pr-4 lg:table-cell">License</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody aria-busy={rows === null}>
-            {rows === null &&
-              Array.from({ length: LOADING_ROWS }, (_, i) => (
-                <TableRow key={i} className="hover:bg-transparent">
-                  <TableCell colSpan={8} className="px-4 py-3">
-                    <div className="bg-foreground/10 h-9 animate-pulse rounded" />
-                  </TableCell>
-                </TableRow>
-              ))}
-            {rows?.map((row, index) => {
+          <TableBody>
+            {rows.map((row, index) => {
               return (
                 <TableRow key={row.model.id} className={cn(row.provisional && "text-muted-foreground")}>
                   <TableCell className="pl-4 font-mono tabular-nums">{row.provisional ? "—" : index + 1}</TableCell>
@@ -189,7 +186,7 @@ export function LeaderboardView({ query: current, data }: { query: LeaderboardQu
 
       <p className="text-muted-foreground max-w-3xl text-sm">
         Each ranking counts as pairwise results between its outputs (2 outputs: one result; 3 outputs: 1st beats 2nd and
-        3rd, 2nd beats 3rd), scored with Elo (start 1000, K=16). Models with fewer than {data?.minVotes ?? 5} votes in this view
+        3rd, 2nd beats 3rd), scored with Elo (start 1000, K=16). Models with fewer than {data.minVotes} votes in this view
         are provisional and unranked. Win rate is the share of pairwise comparisons won.
       </p>
     </div>

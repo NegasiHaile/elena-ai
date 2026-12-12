@@ -94,6 +94,7 @@ export type VoteRequest = {
 
 /** POST /api/votes: the models behind the slots, revealed. */
 export type Reveal = {
+  /** `rating`: the model's leaderboard rating for this round's domain and languages. */
   slots: { model: ModelInfo; rank: number; rating: number }[];
 };
 
@@ -125,9 +126,15 @@ export type LeaderboardRow = {
 
 export type LeaderboardResponse = {
   query: LeaderboardQuery;
+  /** "illustrative": simulated numbers, to be marked as such; "measured": real votes. */
+  status: "illustrative" | "measured";
+  /** Where the numbers come from, in a sentence. */
+  note: string;
+  /** When the leaderboard was generated, UTC (YYYY-MM-DDTHH:MM:SSZ). */
+  generated: string;
   /** Ranked models first, best first; then provisional ones. */
   rows: LeaderboardRow[];
-  /** Votes counted in this view. */
+  /** Votes counted in this view (0 if there is no board for it yet). */
   total: number;
   minVotes: number;
 };

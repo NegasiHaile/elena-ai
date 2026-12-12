@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "leaderboard.schema.json",
+  "title": "ELENA AI leaderboard",
+  "description": "Every leaderboard the arena shows: one board per service, domain and language scope. Built by scripts/build-leaderboard.mjs into src/constants/leaderboard/leaderboard-<YYYY-MM-DD>.json.",
+  "type": "object",
+  "required": ["status", "note", "generated", "method", "services"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "status": {
+      "description": "illustrative: from simulated votes, shown with a notice; measured: from real blind votes.",
+      "enum": ["illustrative", "measured"]
+    },
+    "note": { "description": "One sentence shown on the leaderboard page about where the numbers come from.", "type": "string", "minLength": 1 },
+    "generated": { "description": "When the boards were generated, in UTC (YYYY-MM-DDTHH:MM:SSZ). The file is named with its date.", "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+    "method": {
+      "description": "How the ratings were computed.",
+      "type": "object",
+      "required": ["rating", "initial", "k", "minVotes"],
+      "additionalProperties": false,
+      "properties": {
+        "rating": { "const": "elo" },
+        "initial": { "description": "Rating every model starts at.", "type": "number" },
+        "k": { "description": "Elo K-factor.", "type": "number" },
+        "minVotes": { "description": "Models with fewer votes in a board are listed as provisional (unranked).", "type": "integer", "minimum": 1 }
+      }
+    },
+    "services": {
+      "description": "Keyed by service id (src/constants/services.ts).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mt": { "$ref": "#/$defs/translation" },
+        "asr": { "$ref": "#/$defs/speech" },
+        "tts": { "$ref": "#/$defs/speech" }
+      }
+    }
+  },
+  "$defs": {
+    "translation": {
+      "type": "object",
+      "required": ["domains"],
+      "additionalProperties": false,
+      "properties": {
+        "domains": {
+          "description": "\"all\" or a domain id (src/constants/domains.ts) → scopes.",
+          "type": "object",
+          "additionalProperties": {
+            "description": "Scope \"source:target\" (language codes, \"*\" = any) → board. \"*:*\" is the overall board.",
+            "type": "object",
+            "propertyNames": { "pattern": "^(\\*|[a-z]{2,3}):(\\*|[a-z]{2,3})$" },
+            "additionalProperties": { "$ref": "#/$defs/board" }
+          }
+        }
+      }
+    },
+    "speech": {
+      "type": "object",
+      "required": ["domains"],
+      "additionalProperties": false,
+      "properties": {
+        "domains": {
+          "description": "\"all\" or a domain id (src/constants/domains.ts) → scopes.",
+          "type": "object",
+          "additionalProperties": {
+            "description": "Scope: a language code, or \"*\" for the overall board → board.",
+            "type": "object",
+            "propertyNames": { "pattern": "^(\\*|[a-z]{2,3})$" },
+            "additionalProperties": { "$ref": "#/$defs/board" }
+          }
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "required": ["votes", "rows"],
+      "additionalProperties": false,
+      "properties": {
+        "votes": { "description": "Votes counted in this board.", "type": "integer", "minimum": 0 },
+        "rows": {
+          "description": "Models with at least one vote, best first. Models of the service that are missing are shown unranked with no votes.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/row" }
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "required": ["model", "rating", "votes", "wins", "comparisons", "firstPlace", "avgScore"],
+      "additionalProperties": false,
+      "properties": {
+        "model": { "description": "Model id (src/lib/models.ts).", "type": "string" },
+        "rating": { "description": "Elo rating, rounded.", "type": "integer" },
+        "votes": { "description": "Rounds the model was ranked in.", "type": "integer", "minimum": 0 },
+        "wins": { "description": "Pairwise wins.", "type": "integer", "minimum": 0 },
+        "comparisons": { "description": "Pairwise comparisons.", "type": "integer", "minimum": 0 },
+        "firstPlace": { "description": "Rounds ranked first.", "type": "integer", "minimum": 0 },
+        "avgScore": { "description": "Mean 1–5 star score, or null if never scored.", "type": ["number", "null"], "minimum": 1, "maximum": 5 }
+      }
+    }
+  }
+}

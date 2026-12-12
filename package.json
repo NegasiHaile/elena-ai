@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "deploy": "node scripts/deploy.mjs",
-    "check:sample-data": "node --no-warnings scripts/check-sample-data.mjs"
+    "check:sample-data": "node --no-warnings scripts/check-sample-data.mjs",
+    "build:leaderboard": "node --no-warnings scripts/build-leaderboard.mjs",
+    "check:leaderboard": "node --no-warnings scripts/check-leaderboard.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

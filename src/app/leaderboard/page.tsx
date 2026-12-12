@@ -2,31 +2,33 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LeaderboardScreen } from "@/components/leaderboard-screen";
 import { LeaderboardView } from "@/components/leaderboard-view";
+import { leaderboard } from "@/lib/leaderboard";
 import { parseLeaderboardQuery } from "@/lib/leaderboard-query";
 
 export const metadata: Metadata = { title: "Leaderboard" };
 
-/** Rankings come from the API (GET /api/leaderboard), fetched in the browser for the filters in the URL. */
+/** Rankings from the leaderboard constant, for the filters in the URL. */
 export default function LeaderboardPage() {
   return (
-    <Suspense fallback={<LoadingView />}>
+    <Suspense fallback={<OverallView />}>
       <LeaderboardScreen />
     </Suspense>
   );
 }
 
 /**
- * Until the page's JavaScript runs: the overall view, loading. A link with
- * filters (?task=…) would briefly show the wrong heading, so there it stays
- * hidden until the app takes over.
+ * In the page's HTML, before its JavaScript reads the URL: the overall view,
+ * complete. A link with filters (?task=…) would briefly show the wrong view,
+ * so there it stays hidden until the app takes over.
  */
-function LoadingView() {
+function OverallView() {
+  const query = parseLeaderboardQuery({});
   return (
-    <div id="lb-loading">
-      <LeaderboardView query={parseLeaderboardQuery({})} data={null} />
+    <div id="lb-overall">
+      <LeaderboardView query={query} data={leaderboard(query)} />
       <script
         dangerouslySetInnerHTML={{
-          __html: `if (location.search.length > 1) document.getElementById("lb-loading").style.visibility = "hidden";`,
+          __html: `if (location.search.length > 1) document.getElementById("lb-overall").style.visibility = "hidden";`,
         }}
       />
     </div>

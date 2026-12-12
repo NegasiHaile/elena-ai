@@ -4,7 +4,7 @@
 
 <p align="center"><strong>African Language Leaderboard</strong></p>
 
-ELENA AI is a blind, human-ranked leaderboard for **machine translation (MT)**, **speech-to-text (ASR)** and **text-to-speech (TTS)** models in **African languages**, open-source or not. People who speak a language compare anonymous model outputs, rank and score them, and only then see which models they judged. Every vote feeds a leaderboard per service, language and domain.
+ELENA AI is a blind, human-ranked leaderboard for **machine translation (MT)**, **speech-to-text (ASR)** and **text-to-speech (TTS)** models in **African languages**. People who speak a language compare anonymous model outputs, rank and score them, and only then see which models they judged. Every vote feeds a leaderboard per service, language and domain.
 
 _Elena_ is the one that won every fight; all other fighters are ranked after it.
 
@@ -36,6 +36,8 @@ Which model sits behind each slot is sealed in an AES-256-GCM token, so the brow
 ## Ratings
 
 Each ranking counts as pairwise results between its outputs (with three: 1st beats 2nd and 3rd, 2nd beats 3rd), scored with Elo (start 1000, K = 16) and replayed in vote order for the selected service, language and domain. Models with fewer than 5 votes in a view are shown as provisional.
+
+The leaderboard itself is one constant file, `src/constants/leaderboard/leaderboard-<YYYY-MM-DD>.json`, named with the date it was generated: a board for every service × domain × language scope, built by `npm run build:leaderboard` with that same Elo code. Each build writes a new dated file, removes the old one and points `src/constants/leaderboard/index.ts` at it. It is bundled with the app, so the leaderboard shows with no loading, and the page shows when it was generated. The current file is **illustrative**, built from simulated votes, and the leaderboard page says so. Running `npm run build:leaderboard -- --votes data/votes.jsonl` rebuilds it from real votes and marks it as measured. New votes are recorded as they come in, but they change the leaderboard only when the file is rebuilt and the app redeployed. See `src/constants/leaderboard/README.md`, and run `npm run check:leaderboard` after editing.
 
 ## Getting started
 
@@ -81,7 +83,7 @@ If a model fails, another eligible model takes its slot.
 
 Import the repository in Vercel and set `HF_TOKEN`, `HF_SPACE_URL`, `HF_SPACE_KEY`, `BATTLE_SECRET`, `SITE_URL` (your Vercel address) and `INFERENCE_TIMEOUT_MS=120000`.
 
-On Vercel, the project folder is read-only, so votes are written to `/tmp`, which is cleared whenever Vercel stops an instance. The leaderboard there is temporary until the vote ledger moves to a database (only `src/lib/store.ts` changes).
+On Vercel, the project folder is read-only, so votes are written to `/tmp`, which is cleared whenever Vercel stops an instance. Votes recorded there are temporary until the vote ledger moves to a database (only `src/lib/store.ts` changes). The leaderboard is unaffected, because it comes from `src/constants/leaderboard`.
 
 ### Static demo on GitHub Pages
 
@@ -90,7 +92,7 @@ npm run deploy                # build and publish to the gh-pages branch
 npm run deploy -- --dry-run   # build only, into out/
 ```
 
-This publishes a static preview to `https://<owner>.github.io/<repo>/`, taking the owner and repository name from the `origin` remote. GitHub Pages only serves files, so this build has no server: rounds run in the browser with placeholder outputs, and votes and the leaderboard are saved in each visitor's browser only. No model is called and no token is included. For real models and a shared leaderboard, run the full app on a Node host.
+This publishes a static preview to `https://<owner>.github.io/<repo>/`, taking the owner and repository name from the `origin` remote. GitHub Pages only serves files, so this build has no server: rounds run in the browser with placeholder outputs, and votes are saved in each visitor's browser only. The leaderboard comes from the same constant as in the full app. No model is called and no token is included. For real models and a shared leaderboard, run the full app on a Node host.
 
 After the first deploy, if the site doesn't appear, set **Settings → Pages → Source** to *Deploy from a branch*, branch `gh-pages`, folder `/ (root)`. API route files are named `route.api.ts` so that the static build can leave them out.
 
@@ -118,6 +120,7 @@ The speech pages use the default dataset's prompts, which are written in English
 ```
 src/app/                  pages, API routes (src/app/api), icons, manifest
 src/constants/            languages, services, domains, app name
+src/constants/leaderboard/  the leaderboard: leaderboard-<date>.json, its schema and types
 src/data/                 sample datasets (prompts and stored model outputs)
 src/lib/api/              the API contract (types.ts) and the page's API client (client.ts)
 src/lib/local-arena.ts    the API answered in the browser, for the static GitHub Pages build
@@ -130,8 +133,9 @@ hf-space/                 the Hugging Face Space that runs the models
 src/lib/battle.ts         rounds and voting
 src/lib/battle-token.ts   sealed round tokens
 src/lib/store.ts          append-only vote ledger (JSON Lines)
-src/lib/ratings.ts        Elo leaderboard
-src/lib/leaderboard.ts    leaderboard queries
+src/lib/ratings.ts        Elo ratings from votes (used to build the leaderboard file)
+src/lib/leaderboard.ts    leaderboard views from the constant, and the ratings shown after a vote
+scripts/                  deploy, leaderboard build, data checks
 src/lib/datasets.ts       reading the sample datasets
 public/                   logo files
 docs/                     README images
@@ -148,9 +152,9 @@ The page gets all its data through one client, `src/lib/api/client.ts`, from thi
 | `GET /api/datasets/:id/prompts/:prompt?lang=sw` | A prompt in a language, `{ text }` (machine-translated for the speech pages); add `&as=audio` for it spoken |
 | `POST /api/battles` | Starts a round: `{ token, outputs, origin }`. JSON for translation (`task, text, source, target`, plus `dataset` and `prompt` for a dataset prompt) and TTS (`task, text, language`); multipart form data for speech recognition (`task=asr, language, audio`) |
 | `POST /api/votes` | Records a vote (`token, ranking, scores, domain`) and reveals the models |
-| `GET /api/leaderboard?task=&domain=&from=&to=&lang=` | The rankings for those filters: `{ query, rows, total, minVotes }` |
+| `GET /api/leaderboard?task=&domain=&from=&to=&lang=` | The rankings for those filters, from the leaderboard constant: `{ query, status, note, generated, rows, total, minVotes }` |
 
-`origin` says where a round's outputs came from: `models`, `dataset` (stored outputs; these votes go to the demo leaderboard) or `placeholder` (no models connected; the text itself starts with "[Placeholder]").
+`origin` says where a round's outputs came from: `models`, `dataset` (stored outputs; these votes go to the demo vote ledger) or `placeholder` (no models connected; the text itself starts with "[Placeholder]").
 
 The app's own routes in `src/app/api` implement this API. To use a separate backend, implement the same API there and set `NEXT_PUBLIC_API_URL` to its address. The static GitHub Pages build has no server: `src/lib/local-arena.ts` answers the same requests in the browser, with votes kept in that browser.
 
@@ -173,5 +177,6 @@ All logo versions are generated from `public/logo.png` (orange wordmark on black
 
 - Move the vote ledger to Postgres (only `src/lib/store.ts` changes).
 - Add rate limiting and sign-in to reduce vote spam.
+- Rebuild the leaderboard from the real vote ledger on a schedule (`npm run build:leaderboard -- --votes …`).
 - Add confidence intervals to the leaderboard.
 - Replace the machine-translated samples with human-written sample sets per language.

@@ -4,8 +4,6 @@ import type {
   DatasetDetail,
   DatasetsResponse,
   DatasetSummary,
-  LeaderboardQuery,
-  LeaderboardResponse,
   Reveal,
   SampleTextResponse,
   StartedBattle,
@@ -22,6 +20,9 @@ import type {
  * - The static GitHub Pages build has no server: requests are answered in the
  *   browser by src/lib/local-arena.ts, with the same JSON. That code is only
  *   loaded in that build.
+ *
+ * The leaderboard is not fetched: it is a constant (src/constants/leaderboard)
+ * that the page reads directly. GET /api/leaderboard serves it to others.
  */
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
@@ -75,6 +76,7 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   return job;
 }
 
+
 const enc = encodeURIComponent;
 
 export const api = {
@@ -103,11 +105,6 @@ export const api = {
   /** POST /api/votes */
   vote: (body: VoteRequest): Promise<Reveal> => postJson<Reveal>("/api/votes", body),
 
-  /** GET /api/leaderboard */
-  leaderboard: (query: LeaderboardQuery): Promise<LeaderboardResponse> => {
-    const params = new URLSearchParams(Object.entries(query).filter(([key, v]) => v && !(key === "domain" && v === "all")));
-    return getJson<LeaderboardResponse>(`/api/leaderboard?${params}`);
-  },
 };
 
 /**

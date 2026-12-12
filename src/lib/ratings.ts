@@ -5,7 +5,7 @@ import { type Task } from "@/constants/services";
 import type { Vote } from "./store";
 
 export const INITIAL_RATING = 1000;
-const K = 16;
+export const K_FACTOR = 16;
 /** Models with fewer votes than this are listed but marked provisional. */
 export const MIN_VOTES = 5;
 
@@ -47,8 +47,8 @@ export function computeLeaderboard(task: Task, domain: DomainId | "all", votes: 
     for (let i = 0; i < players.length; i++) {
       for (let j = i + 1; j < players.length; j++) {
         const expected = 1 / (1 + 10 ** ((before[j] - before[i]) / 400));
-        delta[i] += K * (1 - expected);
-        delta[j] -= K * (1 - expected);
+        delta[i] += K_FACTOR * (1 - expected);
+        delta[j] -= K_FACTOR * (1 - expected);
         players[i].wins += 1;
         players[i].comparisons += 1;
         players[j].comparisons += 1;

@@ -15,7 +15,7 @@ export async function DemoBar() {
           {" "}
           · Placeholder outputs
           <span className="hidden sm:inline">
-            , votes and the leaderboard are saved in this browser for now
+            , and votes are saved in this browser for now
           </span>
           .
         </span>

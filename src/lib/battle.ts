@@ -4,8 +4,8 @@ import { openBattle, sealBattle } from "./battle-token";
 import type { OutputOrigin, Reveal, StartedBattle, VoteRequest } from "./api/types";
 import { inferenceMode, runModel, type BattleOutput, type InferenceRequest } from "./inference";
 import { getModel, MAX_BATTLE_SIZE, MIN_BATTLE_SIZE, toModelInfo, type ModelSpec } from "./models";
-import { computeLeaderboard } from "./ratings";
-import { appendVote, readVotes } from "./store";
+import { revealRatings } from "./leaderboard";
+import { appendVote } from "./store";
 import { datasetOutputs, getPrompt, noDatasetOutputs } from "./datasets";
 import { placeholderOutputs } from "./inference/demo";
 import { eligibleModels, inScope, outOfScope, roundSize, shuffle } from "./support";
@@ -149,7 +149,7 @@ export async function submitVote({ token, ranking, scores, domain }: VoteRequest
   );
   if (!accepted) throw new BattleError("You already voted on this round.", 409);
 
-  const board = computeLeaderboard(battle.task, domain, await readVotes(battle.demo));
+  const ratingOf = revealRatings(battle.task, domain, battle.meta);
   return {
     slots: battle.models.map((id, slot) => {
       const model = getModel(id);
@@ -157,7 +157,7 @@ export async function submitVote({ token, ranking, scores, domain }: VoteRequest
       return {
         model: toModelInfo(model),
         rank: ranking.indexOf(slot) + 1,
-        rating: board.find((r) => r.model.id === id)?.rating ?? 0,
+        rating: ratingOf(id),
       };
     }),
   };
