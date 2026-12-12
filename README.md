@@ -8,7 +8,7 @@ ELENA AI is a blind, human-ranked leaderboard for open-source **machine translat
 
 _Elena_ is the one that won every fight; all other fighters are ranked after it.
 
-![ELENA AI translation arena: source text on the left, three anonymous model outputs on the right](docs/demo.png)
+![ELENA AI translation arena: an English instruction to take amoxicillin for pneumonia on the left, three anonymous Tigrinya translations on the right](docs/demo.png)
 
 ## What it covers
 

@@ -7,15 +7,21 @@ import { countWords, MAX_WORDS } from "@/lib/limits";
 import { ActionButton } from "./buttons";
 import { EvalPanel } from "./eval-panel";
 import { LanguageBar, TabSelect, useLanguageChoice } from "./language-bar";
-import { DATA_OPTIONS, fetchSample, usePromptSource } from "./sample-prompts";
+import { DATA_OPTIONS, fetchSample, prefetchNextSample, usePromptSource } from "./sample-prompts";
+import { STATIC } from "@/lib/static";
 import { SourceText, WorkspaceGrid } from "./source-text";
 import { useBattle } from "./use-battle";
 
 export function TtsWorkspace({ languages }: { languages: Language[] }) {
   const codes = languages.map((l) => l.code);
-  const language = useLanguageChoice(codes.includes("sw") ? "sw" : codes[0], codes.slice(0, 3));
-  const prompt = usePromptSource({ blank: true });
-  const [loading, setLoading] = useState(true);
+  const language = useLanguageChoice(
+    codes.includes("ar") ? "ar" : codes[0],
+    ["ar", "yo", "sn"].filter((c) => codes.includes(c)),
+  );
+  // The static build's samples are the English prompts, so the first one is in the page from the start;
+  // a server translates samples into the selected language, so it starts blank and loading.
+  const prompt = usePromptSource({ blank: !STATIC });
+  const [loading, setLoading] = useState(!STATIC);
   const request = useRef(0);
   const battle = useBattle();
   const running = battle.state.status === "running";
@@ -41,6 +47,7 @@ export function TtsWorkspace({ languages }: { languages: Language[] }) {
         if (id !== request.current) return;
         prompt.fill(text);
         if (autorun) run(text, lang);
+        prefetchNextSample(i, lang);
       })
       .catch((error: Error) => id === request.current && toast.error(error.message))
       .finally(() => id === request.current && setLoading(false));
@@ -58,7 +65,8 @@ export function TtsWorkspace({ languages }: { languages: Language[] }) {
 
   // Initial state is already blank and loading; just fetch the first sample.
   useEffect(() => {
-    fetchOnly(0, language.value);
+    if (STATIC) prefetchNextSample(0, language.value);
+    else fetchOnly(0, language.value);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

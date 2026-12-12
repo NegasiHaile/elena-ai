@@ -7,7 +7,7 @@ import { AudioInput } from "./audio-input";
 import { ActionButton } from "./buttons";
 import { EvalPanel } from "./eval-panel";
 import { LanguageBar, TabSelect, useLanguageChoice } from "./language-bar";
-import { AUDIO_DATA_OPTIONS, fetchSample, usePromptSource } from "./sample-prompts";
+import { AUDIO_DATA_OPTIONS, fetchSample, prefetchNextSample, usePromptSource } from "./sample-prompts";
 import { WorkspaceGrid } from "./source-text";
 import { useBattle } from "./use-battle";
 
@@ -48,6 +48,7 @@ export function AsrWorkspace({ languages }: { languages: Language[] }) {
         if (id !== request.current) return;
         setAudio(file);
         if (autorun) run(file, lang);
+        prefetchNextSample(i, lang, "audio");
       })
       .catch((error: Error) => id === request.current && toast.error(error.message))
       .finally(() => id === request.current && setLoading(false));

@@ -15,8 +15,9 @@ const MT_LANGUAGES = languagesFor("mt");
 const isBridge = (code: string) => !!getLanguage(code)?.bridge;
 
 export function MtWorkspace() {
-  const source = useLanguageChoice("en", ["en", "am", "ti"]);
-  const target = useLanguageChoice("ti", ["ti", "am", "en"]);
+  // Default tabs on each side; the first argument is the one selected.
+  const source = useLanguageChoice("en", ["en", "sw", "ha"]);
+  const target = useLanguageChoice("ti", ["ti", "ar", "zu"]);
   const prompt = usePromptSource();
   const battle = useBattle();
   const running = battle.state.status === "running";

@@ -11,6 +11,7 @@ import { countWords, MAX_WORDS } from "./limits";
 import { getModel, toModelInfo } from "./models";
 import { computeLeaderboard } from "./ratings";
 import type { Vote } from "./store";
+import { showcaseFor } from "./showcase";
 import { eligibleModels, inScope, outOfScope, roundSize, shuffle } from "./support";
 
 /**
@@ -60,8 +61,12 @@ export async function startLocalBattle(body: FormData | Record<string, unknown>)
   const pool = shuffle(eligibleModels(req.task, ctx));
   if (!pool.length) throw new Error("No model supports this language selection yet.");
 
-  const picked = pool.slice(0, roundSize(pool.length).size);
-  const outputs = await Promise.all(picked.map((m) => runDemo(m, req)));
+  // A built-in sample with hand-picked outputs shows those, as Model A, B, C in order.
+  const showcase = showcaseFor(req);
+  const picked = pool.slice(0, showcase ? showcase.length : roundSize(pool.length).size);
+  const outputs: BattleOutput[] = showcase
+    ? await new Promise((r) => setTimeout(() => r(showcase.slice(0, picked.length).map((text) => ({ kind: "text", text }))), 700))
+    : await Promise.all(picked.map((m) => runDemo(m, req)));
   const id = crypto.randomUUID();
   rounds.set(id, {
     task: req.task,
@@ -173,7 +178,7 @@ export async function localSampleText(i: number): Promise<string> {
 
 export async function localSampleAudio(i: number, lang: string): Promise<Blob> {
   const voice = getModel("mms-tts")!;
-  const out = await runDemo(voice, { task: "tts", text: await localSampleText(i), language: language(lang) });
+  const out = await runDemo(voice, { task: "tts", text: await localSampleText(i), language: language(lang) }, { latency: false });
   if (out.kind !== "audio") throw new Error("Could not load the sample.");
   return (await fetch(out.audio)).blob();
 }

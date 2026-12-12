@@ -13,10 +13,30 @@ export const DATA_OPTIONS: { value: DataSource; label: string }[] = [
   { value: "custom", label: "Custom text" },
 ];
 
-/** Fetch sample i in a language: its text, or (as="audio") the spoken clip as a File plus its script. */
-export async function fetchSample(i: number, lang: string): Promise<string>;
-export async function fetchSample(i: number, lang: string, as: "audio"): Promise<File>;
-export async function fetchSample(i: number, lang: string, as?: "audio") {
+/** Samples already fetched (or on their way) in this tab, so going back to one, or to a prefetched one, is instant. */
+const sampleCache = new Map<string, Promise<string | File>>();
+
+/** Fetch sample i in a language: its text, or (as="audio") the spoken clip as a File. Cached per tab. */
+export function fetchSample(i: number, lang: string): Promise<string>;
+export function fetchSample(i: number, lang: string, as: "audio"): Promise<File>;
+export function fetchSample(i: number, lang: string, as?: "audio"): Promise<string | File> {
+  const key = `${as ?? "text"}:${lang}:${i}`;
+  let job = sampleCache.get(key);
+  if (!job) {
+    job = loadSample(i, lang, as);
+    sampleCache.set(key, job);
+    job.catch(() => sampleCache.delete(key)); // a failure can be retried
+  }
+  return job;
+}
+
+/** Start loading the sample after i in the background, so Next is instant. */
+export function prefetchNextSample(i: number, lang: string, as?: "audio") {
+  const next = (i + 1) % SAMPLE_PROMPTS.length;
+  (as ? fetchSample(next, lang, as) : fetchSample(next, lang)).catch(() => {});
+}
+
+async function loadSample(i: number, lang: string, as?: "audio"): Promise<string | File> {
   if (STATIC) {
     if (!as) return localSampleText(i);
     return new File([await localSampleAudio(i, lang)], `sample-${String(i + 1).padStart(2, "0")}-${lang}.wav`, { type: "audio/wav" });

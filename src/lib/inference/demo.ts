@@ -90,9 +90,13 @@ function base64(bytes: Uint8Array) {
   return btoa(binary);
 }
 
-export async function runDemo(model: ModelSpec, req: InferenceRequest): Promise<BattleOutput> {
+/**
+ * `latency`: pause like a real model would (0.3–1 s) so rounds feel realistic.
+ * Built-in samples pass false: preparing them should be instant.
+ */
+export async function runDemo(model: ModelSpec, req: InferenceRequest, { latency = true } = {}): Promise<BattleOutput> {
   const seed = hash(model.id);
-  await new Promise((r) => setTimeout(r, 300 + (seed % 700)));
+  if (latency) await new Promise((r) => setTimeout(r, 300 + (seed % 700)));
   switch (req.task) {
     case "translation":
       return { kind: "text", text: perturb(req.text, seed) };

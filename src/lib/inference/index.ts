@@ -11,8 +11,9 @@ export function inferenceMode(): InferenceMode {
   return process.env.HF_TOKEN || process.env.HF_SPACE_URL ? "live" : "demo";
 }
 
-export function runModel(model: ModelSpec, req: InferenceRequest): Promise<BattleOutput> {
-  return inferenceMode() === "live" ? runHuggingFace(model, req) : runDemo(model, req);
+/** `latency: false` skips the demo provider's simulated model delay (used for built-in samples). */
+export function runModel(model: ModelSpec, req: InferenceRequest, opts?: { latency?: boolean }): Promise<BattleOutput> {
+  return inferenceMode() === "live" ? runHuggingFace(model, req) : runDemo(model, req, opts);
 }
 
 export * from "./types";

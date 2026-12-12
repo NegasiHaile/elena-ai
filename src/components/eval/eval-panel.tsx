@@ -275,11 +275,12 @@ function CardFrame({
     >
       <div
         aria-busy={stale || undefined}
-        className={cn("flex-1 px-4 pt-3.5 pb-3 transition-opacity", stale && "animate-pulse opacity-45", bodyClassName)}
+        // A long output scrolls inside the card, so the footer (label, ranking, stars) always stays visible.
+        className={cn("min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 pb-3 transition-opacity", stale && "animate-pulse opacity-45", bodyClassName)}
       >
         {children}
       </div>
-      <div className="flex h-11 items-center gap-3 pr-3">
+      <div className="flex h-11 shrink-0 items-center gap-3 pr-3">
         {pill}
         <div className="flex flex-1 items-center justify-center gap-2.5">{center}</div>
         {controls}

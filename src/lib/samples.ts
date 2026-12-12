@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { SAMPLE_PROMPTS } from "@/constants/sample-prompts";
@@ -80,6 +81,10 @@ function resolve(index: number, code: string): { prompt: (typeof SAMPLE_PROMPTS)
   return { prompt, language };
 }
 
+/** Cache name for sample `index`: includes a fingerprint of the English text, so editing a prompt never serves a stale translation. */
+const cacheName = (index: number, code: string, ext: string) =>
+  `${code}-${index}-${createHash("sha1").update(SAMPLE_PROMPTS[index].text).digest("hex").slice(0, 8)}.${ext}`;
+
 export async function sampleText(index: number, code: string): Promise<string> {
   const { prompt, language } = resolve(index, code);
   if (language.code === "en") return prompt.text;
@@ -88,9 +93,9 @@ export async function sampleText(index: number, code: string): Promise<string> {
   const models = ordered(eligibleModels("translation", { source, target: language }), TRANSLATORS);
   if (!models.length) throw new SampleError(`No translation model covers ${language.name}.`);
 
-  return cached(`${language.code}-${index}.txt`, () =>
+  return cached(cacheName(index, language.code, "txt"), () =>
     firstOk(models, async (model) => {
-      const out = await runModel(model, { task: "translation", text: prompt.text, source, target: language });
+      const out = await runModel(model, { task: "translation", text: prompt.text, source, target: language }, { latency: false });
       return out.kind === "text" && out.text.trim() ? out.text.trim() : undefined;
     }),
   );
@@ -105,9 +110,9 @@ export async function sampleAudio(index: number, code: string): Promise<SampleAu
   if (!models.length) throw new SampleError(`No speech model can voice ${language.name} samples yet.`);
 
   const text = await sampleText(index, code);
-  const url = await cached(`${language.code}-${index}.dataurl`, () =>
+  const url = await cached(cacheName(index, language.code, "dataurl"), () =>
     firstOk(models, async (model) => {
-      const out = await runModel(model, { task: "tts", text, language });
+      const out = await runModel(model, { task: "tts", text, language }, { latency: false });
       return out.kind === "audio" ? out.audio : undefined;
     }),
   );

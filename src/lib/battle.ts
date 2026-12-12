@@ -6,6 +6,7 @@ import { inferenceMode, runModel, type BattleOutput, type InferenceRequest } fro
 import { getModel, MIN_BATTLE_SIZE, toModelInfo, type ModelInfo, type ModelSpec } from "./models";
 import { computeLeaderboard } from "./ratings";
 import { appendVote, readVotes } from "./store";
+import { showcaseFor } from "./showcase";
 import { eligibleModels, inScope, outOfScope, roundSize, shuffle } from "./support";
 
 export class BattleError extends Error {
@@ -35,6 +36,13 @@ export async function startBattle(req: InferenceRequest): Promise<StartedBattle>
   if (pool.length < MIN_BATTLE_SIZE) {
     throw new BattleError("No model supports this language selection yet.", 422);
   }
+  const demo = inferenceMode() === "demo";
+  // Demo mode: a built-in sample with hand-picked outputs shows those, as Model A, B, C in order.
+  const showcase = demo ? showcaseFor(req) : null;
+  if (showcase) {
+    await new Promise((r) => setTimeout(r, SHOWCASE_DELAY_MS)); // feel like a real round
+    return seal(req, pool.slice(0, showcase.length).map((model, i) => ({ model, output: { kind: "text", text: showcase[i] } })), demo);
+  }
   const { size, floor } = roundSize(pool.length);
 
   const done: { model: ModelSpec; output: BattleOutput }[] = [];
@@ -57,8 +65,14 @@ export async function startBattle(req: InferenceRequest): Promise<StartedBattle>
     throw new BattleError("Not enough models responded. Please try again in a moment.", 502);
   }
 
-  const slots = shuffle(done);
-  const demo = inferenceMode() === "demo";
+  return seal(req, shuffle(done), demo);
+}
+
+/** Pause before showing hand-picked demo outputs, like a real model would take. */
+const SHOWCASE_DELAY_MS = 700;
+
+/** Seal which model sits behind each slot into the round token. */
+function seal(req: InferenceRequest, slots: { model: ModelSpec; output: BattleOutput }[], demo: boolean): StartedBattle {
   const meta: Record<string, string> =
     req.task === "translation" ? { source: req.source.code, target: req.target.code } : { language: req.language.code };
 
