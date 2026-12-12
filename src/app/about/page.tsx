@@ -38,8 +38,8 @@ export default async function AboutPage() {
     <div className="mx-auto max-w-5xl space-y-16 pb-10">
       <AboutHero />
 
-      {/* Three things we are */}
-      <section className="grid gap-4 md:grid-cols-3">
+      {/* Three things we are: one panel, split by lines (vertical side by side, horizontal when stacked). */}
+      <section className="grid divide-y divide-(--surface-border) rounded-lg border border-(--surface-border) bg-(--surface) md:grid-cols-3 md:divide-x md:divide-y-0">
         <Pillar icon={Trophy} title="Leaderboard">
           Models compete in blind rounds. People rank and score their outputs without knowing which model produced
           them, and the results feed per-domain and per-language rankings.
@@ -154,7 +154,7 @@ function SectionHeading({ title, lead }: { title: string; lead: string }) {
 
 function Pillar({ icon: Icon, title, children }: { icon: typeof Mic; title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-(--surface-border) bg-(--surface) p-5">
+    <div className="p-5 md:p-6">
       <div className="flex items-center gap-3">
         <span className="bg-muted text-foreground/80 grid size-9 shrink-0 place-items-center rounded-md">
           <Icon className="size-[18px]" />
