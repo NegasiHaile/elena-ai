@@ -111,7 +111,7 @@ A language appears for a service only when its flag is `true`. It also needs a m
 
 To add a model, add an entry to `MODELS` in `src/lib/models.ts` with its `supports()` rule and adapter.
 
-Sample datasets live in `src/data/`, one folder each: a `dataset.json` (name, languages and English prompts) and the model outputs in each target language. Each dataset appears by name in the translation page's Data dropdown, and a round on one of its prompts always shows its stored outputs. Custom text goes to the models, or, with no models connected, gets three placeholder versions whose text starts with "[Placeholder]". See `src/data/health-smaple-data/README.md`, and run `npm run check:sample-data` after editing.
+Sample datasets live in `src/data/`, one folder each: a `dataset.json` (name, languages and English prompts) and the model outputs in each target language. Each dataset appears by name in the translation page's Data dropdown, and a round on one of its prompts always shows its stored outputs. Custom text goes to the models, or, with no models connected, gets three placeholder versions that say what they stand in for, e.g. "Placeholder translation of a 12 word text from English into Amharic." See `src/data/health-smaple-data/README.md`, and run `npm run check:sample-data` after editing.
 
 The speech pages use the default dataset's prompts, which are written in English. There they are machine-translated into the selected language (strongest NLLB model first) and, for ASR, spoken with MMS-TTS. Results are cached in `data/samples/`, so each sample is generated once.
 
@@ -154,7 +154,7 @@ The page gets all its data through one client, `src/lib/api/client.ts`, from thi
 | `POST /api/votes` | Records a vote (`token, ranking, scores, domain`) and reveals the models |
 | `GET /api/leaderboard?task=&domain=&from=&to=&lang=` | The rankings for those filters, from the leaderboard constant: `{ query, status, note, generated, rows, total, minVotes }` |
 
-`origin` says where a round's outputs came from: `models`, `dataset` (stored outputs; these votes go to the demo vote ledger) or `placeholder` (no models connected; the text itself starts with "[Placeholder]").
+`origin` says where a round's outputs came from: `models`, `dataset` (stored outputs; these votes go to the demo vote ledger) or `placeholder` (no models connected; the text itself says it is a placeholder, e.g. "Placeholder translation of a 12 word text from English into Amharic.").
 
 The app's own routes in `src/app/api` implement this API. To use a separate backend, implement the same API there and set `NEXT_PUBLIC_API_URL` to its address. The static GitHub Pages build has no server: `src/lib/local-arena.ts` answers the same requests in the browser, with votes kept in that browser.
 

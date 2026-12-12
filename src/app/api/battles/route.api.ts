@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { BattleError, startBattle, type DatasetRef } from "@/lib/battle";
+import { MissingSecretError } from "@/lib/battle-token";
 import type { InferenceRequest } from "@/lib/inference";
 import { getLanguage } from "@/constants/languages";
 import { countWords, MAX_TEXT, MAX_WORDS } from "@/lib/limits";
@@ -76,6 +77,7 @@ export async function POST(request: Request) {
   } catch (err) {
     if (err instanceof BattleError) return NextResponse.json({ error: err.message }, { status: err.status });
     console.error("[api/battles]", err);
+    if (err instanceof MissingSecretError) return NextResponse.json({ error: err.message }, { status: 503 });
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

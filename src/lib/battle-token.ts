@@ -18,13 +18,20 @@ export type BattlePayload = {
 };
 
 const TTL_MS = 60 * 60 * 1000;
+
+/** The server is missing BATTLE_SECRET: no round can start until it is set. */
+export class MissingSecretError extends Error {
+  constructor() {
+    super("This server isn't set up yet: BATTLE_SECRET is missing. Set it in the host's environment variables and redeploy.");
+  }
+}
 const g = globalThis as unknown as { __qbBattleKey?: Buffer };
 
 function key() {
   if (!g.__qbBattleKey) {
     const secret = process.env.BATTLE_SECRET;
     if (!secret && process.env.NODE_ENV === "production") {
-      throw new Error("BATTLE_SECRET must be set in production");
+      throw new MissingSecretError();
     }
     // In development an ephemeral key is fine: open battles expire on restart.
     g.__qbBattleKey = createHash("sha256").update(secret ?? randomBytes(32)).digest();
