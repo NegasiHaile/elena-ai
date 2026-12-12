@@ -1,4 +1,4 @@
 :HL["/elena-ai/_next/static/chunks/3ow5ghi-yfn9b.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"KaXqX-6LzPK8BlSTa5_gB","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"EwmUdw7C1qOrGuU0ypXaV","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
