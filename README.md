@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo.png" alt="ELENA AI" width="420" />
+  <img src="docs/logo.png" alt="ELENA AI" width="420" />
 </p>
 
 <p align="center"><strong>African Language Leaderboard</strong></p>
