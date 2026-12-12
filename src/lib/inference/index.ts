@@ -8,7 +8,7 @@ export type InferenceMode = "live" | "demo";
 
 export function inferenceMode(): InferenceMode {
   if (process.env.INFERENCE_MODE === "demo") return "demo";
-  return process.env.HF_TOKEN ? "live" : "demo";
+  return process.env.HF_TOKEN || process.env.HF_SPACE_URL ? "live" : "demo";
 }
 
 export function runModel(model: ModelSpec, req: InferenceRequest): Promise<BattleOutput> {

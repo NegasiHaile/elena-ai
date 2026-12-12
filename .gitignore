@@ -43,3 +43,7 @@ next-env.d.ts
 # vote ledger
 /data
 !.env.example
+
+# python (hf-space)
+__pycache__/
+*.pyc

@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { STATIC } from "@/lib/static";
 import { cn } from "@/lib/utils";
 
 /**
@@ -24,6 +25,8 @@ export function TabLink({
     <Link
       href={href}
       scroll={false}
+      // In the static build every tab is the same page with another query: nothing to prefetch.
+      prefetch={STATIC ? false : undefined}
       aria-current={current ? "page" : undefined}
       className={cn(
         "flex shrink-0 items-center whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",

@@ -8,7 +8,7 @@ export const maxDuration = 120;
  *   ?lang=sw            → { text }
  *   ?lang=sw&as=audio   → the spoken sample (ASR input)
  */
-export async function GET(request: Request, ctx: RouteContext<"/api/samples/[index]">) {
+export async function GET(request: Request, ctx: { params: Promise<{ index: string }> }) {
   const { index } = await ctx.params;
   const params = new URL(request.url).searchParams;
   const lang = params.get("lang") ?? "en";

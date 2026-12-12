@@ -1,9 +1,8 @@
 "use client";
 
-import { Mic, Square, Upload } from "lucide-react";
+import { Mic, Square, Upload, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { OutlineButton } from "./buttons";
 import { InputPane } from "./source-text";
 import { cn } from "@/lib/utils";
 import { LiveWave, WaveformPlayer, WaveSkeleton } from "./waveform";
@@ -27,6 +26,7 @@ type Props = {
 export function AudioInput({ value, onChange, disabled, loading, action }: Props) {
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null); // set while recording
   const [elapsed, setElapsed] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const recording = analyser !== null;
   const stopRef = useRef<() => void>(() => {});
   const fileInput = useRef<HTMLInputElement>(null);
@@ -87,18 +87,23 @@ export function AudioInput({ value, onChange, disabled, loading, action }: Props
     ? `${clock(elapsed)} / ${clock(MAX_SECONDS)}`
     : loading
       ? "Loading sample…"
-      : value
-        ? null // a loaded clip needs no caption: the player shows its length
-        : `Up to ${MAX_SECONDS}s · 10 MB`;
+      : null; // the choice tiles state the limits; a loaded clip's player shows its length
 
   return (
     <InputPane meta={meta} action={action} onClear={value && !recording && !disabled ? () => onChange(null) : undefined}>
       <div
         // Extra top room when a clip is shown, so the clear ✕ doesn't cover the wave's end-time label.
         className={cn("flex flex-1 flex-col items-center justify-center gap-5 px-6 py-8", value && !recording && !loading && "pt-13")}
-        onDragOver={(e) => e.preventDefault()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!recording && !disabled && !value) setDragging(true);
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+        }}
         onDrop={(e) => {
           e.preventDefault();
+          setDragging(false);
           if (!recording && !disabled) accept(e.dataTransfer.files[0]);
         }}
       >
@@ -112,9 +117,15 @@ export function AudioInput({ value, onChange, disabled, loading, action }: Props
               Recording
             </div>
             {analyser && <LiveWave analyser={analyser} className="w-full" />}
-            <OutlineButton onClick={() => stopRef.current()}>
-              <Square className="fill-current" /> Stop
-            </OutlineButton>
+            <button
+              type="button"
+              onClick={() => stopRef.current()}
+              aria-label="Stop recording"
+              title="Stop recording"
+              className="grid size-14 place-items-center rounded-full bg-red-500 text-white shadow-[0_0_0_6px] shadow-red-500/15 transition hover:scale-105 hover:bg-red-600 focus-visible:ring-[3px] focus-visible:ring-red-500/40 focus-visible:outline-none active:scale-95"
+            >
+              <Square className="size-5 fill-current" />
+            </button>
           </>
         ) : loading ? (
           <WavePlaceholder />
@@ -122,15 +133,17 @@ export function AudioInput({ value, onChange, disabled, loading, action }: Props
           <FilePlayer key={`${value.name}-${value.size}-${value.lastModified}`} file={value} />
         ) : (
           <>
-            <div className="flex flex-wrap justify-center gap-2">
-              <OutlineButton onClick={record} disabled={disabled}>
-                <Mic /> Record
-              </OutlineButton>
-              <OutlineButton onClick={() => fileInput.current?.click()} disabled={disabled}>
-                <Upload /> Upload
-              </OutlineButton>
+            <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
+              <ChoiceTile icon={Mic} title="Record" hint={`Speak for up to ${MAX_SECONDS}s`} onClick={record} disabled={disabled} primary />
+              <ChoiceTile
+                icon={Upload}
+                title={dragging ? "Drop to upload" : "Upload"}
+                hint="Choose or drop a file, up to 10 MB"
+                onClick={() => fileInput.current?.click()}
+                disabled={disabled}
+                active={dragging}
+              />
             </div>
-            <p className="text-muted-foreground text-sm">Speak naturally, or drop an audio file here.</p>
             <input
               ref={fileInput}
               type="file"
@@ -145,6 +158,57 @@ export function AudioInput({ value, onChange, disabled, loading, action }: Props
         )}
       </div>
     </InputPane>
+  );
+}
+
+/** A large choice for how to give audio: icon in a circle, title and a short hint. */
+function ChoiceTile({
+  icon: Icon,
+  title,
+  hint,
+  onClick,
+  disabled,
+  primary = false,
+  active = false,
+}: {
+  icon: LucideIcon;
+  title: string;
+  hint: string;
+  onClick: () => void;
+  disabled?: boolean;
+  /** The main choice: its icon circle is filled with the brand colour. */
+  primary?: boolean;
+  /** Highlighted, e.g. while a file is dragged over the pane. */
+  active?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={cn(
+        "group flex items-center gap-4 rounded-xl border border-(--surface-border) px-4 py-4 text-left transition-colors outline-none sm:flex-col sm:gap-3 sm:px-5 sm:py-6 sm:text-center",
+        "hover:border-brand/60 hover:bg-brand-soft/60 focus-visible:ring-[3px] focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-45",
+        !primary && "border-dashed",
+        active && "border-brand bg-brand-soft/60",
+      )}
+    >
+      <span
+        className={cn(
+          "grid size-12 shrink-0 place-items-center rounded-full transition group-hover:scale-105 group-active:scale-95 sm:size-14",
+          primary
+            ? "bg-brand text-brand-foreground shadow-[0_0_0_6px] shadow-brand/15 group-hover:bg-brand-hover"
+            : "bg-brand-soft text-brand group-hover:bg-brand group-hover:text-brand-foreground",
+          active && "bg-brand text-brand-foreground",
+        )}
+      >
+        <Icon className="size-5 sm:size-6" />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[15px] font-semibold">{title}</span>
+        <span className="text-muted-foreground block text-sm">{hint}</span>
+      </span>
+    </button>
   );
 }
 

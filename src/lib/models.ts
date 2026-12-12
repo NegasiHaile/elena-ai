@@ -26,6 +26,12 @@ export type ModelSpec = {
   adapter: Adapter;
   /** HF repo id. May depend on the language (e.g. MMS-TTS ships one model per language). */
   repo: (ctx: { source?: Language; target?: Language; language?: Language }) => string;
+  /**
+   * Served by Hugging Face's hosted inference (checked against each model's
+   * inference providers on the Hub). Every other model runs on the ELENA AI
+   * Space (HF_SPACE_URL, see hf-space/) unless HF_ENDPOINT_<ID> points elsewhere.
+   */
+  serverless?: boolean;
   /** Whether the model can handle this request. */
   supports: (ctx: { source?: Language; target?: Language; language?: Language }) => boolean;
 };
@@ -105,6 +111,7 @@ export const MODELS: ModelSpec[] = [
     license: "MIT",
     params: "1.55B",
     url: hf("openai/whisper-large-v3"),
+    serverless: true,
     adapter: "hf-asr",
     repo: fixed("openai/whisper-large-v3"),
     supports: ({ language }) => !!language?.models.whisper,
@@ -117,6 +124,7 @@ export const MODELS: ModelSpec[] = [
     license: "MIT",
     params: "809M",
     url: hf("openai/whisper-large-v3-turbo"),
+    serverless: true,
     adapter: "hf-asr",
     repo: fixed("openai/whisper-large-v3-turbo"),
     supports: ({ language }) => !!language?.models.whisper,

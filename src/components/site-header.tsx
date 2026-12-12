@@ -11,13 +11,37 @@ import { DEFAULT_SERVICE, SERVICE_LIST, SERVICES } from "@/constants/services";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
 
-type NavItem = { href: string; label: string; long: string; hint: string; icon: LucideIcon };
+type NavItem = {
+  href: string;
+  label: string;
+  long: string;
+  hint: string;
+  icon: LucideIcon;
+};
 
 /** Evaluation pages first, then the results and the about page. */
-const EVALUATE: NavItem[] = SERVICE_LIST.map((s) => ({ href: s.href, label: s.short, long: s.name, hint: s.hint, icon: s.icon }));
+const EVALUATE: NavItem[] = SERVICE_LIST.map((s) => ({
+  href: s.href,
+  label: s.short,
+  long: s.name,
+  hint: s.hint,
+  icon: s.icon,
+}));
 const MORE: NavItem[] = [
-  { href: "/leaderboard", label: "Leaderboard", long: "Leaderboard", hint: "Rankings by task, language and domain", icon: Trophy },
-  { href: "/about", label: "About", long: "About", hint: "Leaderboard, benchmark, private evaluation", icon: Info },
+  {
+    href: "/leaderboard",
+    label: "Leaderboard",
+    long: "Leaderboard",
+    hint: "Rankings by task, language and domain",
+    icon: Trophy,
+  },
+  {
+    href: "/about",
+    label: "About",
+    long: "About",
+    hint: "Leaderboard, benchmark, private evaluation",
+    icon: Info,
+  },
 ];
 const ALL = [...EVALUATE, ...MORE];
 
@@ -30,7 +54,8 @@ export function SiteHeader() {
   useEffect(() => {
     if (!menu) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
-    const onClick = (e: MouseEvent) => !root.current?.contains(e.target as Node) && setMenu(false);
+    const onClick = (e: MouseEvent) =>
+      !root.current?.contains(e.target as Node) && setMenu(false);
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onClick);
     return () => {
@@ -40,7 +65,10 @@ export function SiteHeader() {
   }, [menu]);
 
   return (
-    <header ref={root} className="bg-background/90 sticky top-0 z-40 border-b backdrop-blur-md">
+    <header
+      ref={root}
+      className="bg-background/90 sticky top-0 z-40 border-b backdrop-blur-md"
+    >
       <div className="mx-auto flex h-14 max-w-[1680px] items-center gap-3 px-4 sm:px-6 md:h-16 lg:px-12">
         <Link
           href={SERVICES[DEFAULT_SERVICE].href}
@@ -48,21 +76,25 @@ export function SiteHeader() {
           className="flex shrink-0 items-center"
           onClick={() => setMenu(false)}
         >
-          {/* Wordmark generated from public/logo.png: brand colour in light mode, white in dark mode. */}
+          {/* Wordmark from public/logo.png as small WebP files (3x the shown height), served as-is and fetched first (preload + high priority; both are tiny, and which one shows depends on the theme): brand colour in light mode, white in dark mode. */}
           <Image
-            src={asset("/logo-wordmark.png")}
+            src={asset("/logo-wordmark.webp")}
             alt={APP_NAME}
-            width={1718}
-            height={207}
-            priority
+            width={498}
+            height={60}
+            preload
+            fetchPriority="high"
+            unoptimized
             className="h-[18px] w-auto md:h-5 dark:hidden"
           />
           <Image
-            src={asset("/logo-wordmark-white.png")}
+            src={asset("/logo-wordmark-white.webp")}
             alt={APP_NAME}
-            width={1718}
-            height={207}
-            priority
+            width={498}
+            height={60}
+            preload
+            fetchPriority="high"
+            unoptimized
             className="hidden h-[18px] w-auto md:h-5 dark:block"
           />
         </Link>
@@ -75,7 +107,10 @@ export function SiteHeader() {
         )}
 
         {/* Large screens: evaluation tabs, a divider, then results. */}
-        <nav aria-label="Main" className="ml-auto hidden h-full items-stretch md:flex">
+        <nav
+          aria-label="Main"
+          className="ml-auto hidden h-full items-stretch md:flex"
+        >
           {EVALUATE.map((item) => (
             <TopLink key={item.href} item={item} active={current === item} />
           ))}
@@ -108,8 +143,18 @@ export function SiteHeader() {
           className="bg-background animate-in fade-in slide-in-from-top-1 absolute inset-x-0 top-full border-b shadow-lg duration-150 md:hidden"
         >
           <div className="space-y-4 px-4 py-4 sm:px-6">
-            <MenuGroup title="Evaluate" items={EVALUATE} current={current} onPick={() => setMenu(false)} />
-            <MenuGroup title="Results" items={MORE} current={current} onPick={() => setMenu(false)} />
+            <MenuGroup
+              title="Evaluate"
+              items={EVALUATE}
+              current={current}
+              onPick={() => setMenu(false)}
+            />
+            <MenuGroup
+              title="Results"
+              items={MORE}
+              current={current}
+              onPick={() => setMenu(false)}
+            />
           </div>
         </nav>
       )}
@@ -151,7 +196,9 @@ function MenuGroup({
 }) {
   return (
     <div>
-      <p className="text-muted-foreground px-2 pb-1.5 font-mono text-[11px] tracking-wider uppercase">{title}</p>
+      <p className="text-muted-foreground px-2 pb-1.5 font-mono text-[11px] tracking-wider uppercase">
+        {title}
+      </p>
       <ul className="grid gap-1 sm:grid-cols-2">
         {items.map((item) => {
           const Icon = item.icon;
@@ -170,16 +217,25 @@ function MenuGroup({
                 <span
                   className={cn(
                     "grid size-9 shrink-0 place-items-center rounded-md",
-                    active ? "bg-brand text-brand-foreground" : "bg-muted text-foreground/80",
+                    active
+                      ? "bg-brand text-brand-foreground"
+                      : "bg-muted text-foreground/80",
                   )}
                 >
                   <Icon className="size-[18px]" />
                 </span>
                 <span className="min-w-0">
-                  <span className={cn("block text-[15px] font-medium", active && "text-brand-strong")}>
+                  <span
+                    className={cn(
+                      "block text-[15px] font-medium",
+                      active && "text-brand-strong",
+                    )}
+                  >
                     {item.long}
                   </span>
-                  <span className="text-muted-foreground block truncate text-[13px]">{item.hint}</span>
+                  <span className="text-muted-foreground block truncate text-[13px]">
+                    {item.hint}
+                  </span>
                 </span>
               </Link>
             </li>

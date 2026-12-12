@@ -9,7 +9,8 @@
 //   npm run deploy -- --dry-run  build only (output in out/)
 
 import { execSync, spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { copyFileSync, readdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
 
 const dryRun = process.argv.includes("--dry-run");
 
@@ -35,6 +36,43 @@ const env = {
   BATTLE_SECRET: "",
 };
 
+/**
+ * The export writes each page's prefetch data as a nested file (mt/__next.mt/__PAGE__.txt),
+ * but the browser asks for the flat name (mt/__next.mt.__PAGE__.txt). A Next.js server maps
+ * one to the other; GitHub Pages can't, so prefetching 404s and every click waits on a full
+ * fetch. Save a flat copy next to each nested file.
+ */
+function flattenSegmentFiles(root) {
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (!entry.isDirectory()) continue;
+      if (entry.name.startsWith("__next.")) copyFlat(full, dir, entry.name);
+      else walk(full);
+    }
+  };
+  const copyFlat = (segmentDir, parent, prefix) => {
+    for (const entry of readdirSync(segmentDir, { withFileTypes: true })) {
+      const full = path.join(segmentDir, entry.name);
+      const name = `${prefix}.${entry.name}`;
+      if (entry.isDirectory()) copyFlat(full, parent, name);
+      else copyFileSync(full, path.join(parent, name));
+    }
+  };
+  walk(root);
+}
+
+/** The home page only redirects once the app's JavaScript has loaded; send visitors on at once. */
+function instantHomeRedirect(root, target) {
+  writeFileSync(
+    path.join(root, "index.html"),
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ELENA AI</title>` +
+      `<meta http-equiv="refresh" content="0; url=${target}"><link rel="canonical" href="${target}">` +
+      `<script>location.replace(${JSON.stringify(target)} + location.search + location.hash)</script></head>` +
+      `<body><a href="${target}">Continue to ELENA AI</a></body></html>`,
+  );
+}
+
 function run(command) {
   console.log(`\n> ${command}`);
   const result = spawnSync(command, { stdio: "inherit", shell: true, env });
@@ -44,6 +82,8 @@ function run(command) {
 run("npx next build");
 // Stop GitHub Pages from running Jekyll, which would hide the _next/ folder.
 writeFileSync("out/.nojekyll", "");
+flattenSegmentFiles("out");
+instantHomeRedirect("out", `${basePath}/mt/`);
 
 if (dryRun) {
   console.log(`\nBuilt out/ for https://${host}${basePath}/ (not published).`);

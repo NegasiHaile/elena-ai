@@ -47,7 +47,7 @@ npm install
 npm run dev                  # http://localhost:3000
 ```
 
-Without `HF_TOKEN` the app runs in **demo mode**: outputs are placeholders, and votes go to a separate file (`data/votes.demo.jsonl`) so they never mix with real results.
+Without `HF_TOKEN` or `HF_SPACE_URL` the app runs in **demo mode**: outputs are placeholders, and votes go to a separate file (`data/votes.demo.jsonl`) so they never mix with real results.
 
 ### Configuration
 
@@ -62,15 +62,26 @@ Without `HF_TOKEN` the app runs in **demo mode**: outputs are placeholders, and 
 | `INFERENCE_TIMEOUT_MS`   | Per-model timeout (default 60000).                                                                                     |
 | `DATA_DIR`               | Where votes and generated samples are stored (default `./data`).                                                       |
 
-Models are called through Hugging Face Inference by default. Not every model is available on the free serverless tier, so for reliable results point a model at a dedicated Inference Endpoint or your own server:
+### Running the models
 
-```bash
-HF_ENDPOINT_NLLB_200_3_3B=https://your-endpoint.endpoints.huggingface.cloud
-```
+Hugging Face's hosted inference only serves Whisper Large v3 and Whisper Large v3 Turbo of the models used here; those run with `HF_TOKEN`. Every other model (NLLB, M2M100, MADLAD, Whisper Small, MMS, MMS-TTS, SeamlessM4T v2) runs on a Hugging Face Space you host, from the `hf-space/` folder:
 
-The variable name is `HF_ENDPOINT_` plus the model id in upper case, with anything other than letters and digits replaced by `_`.
+1. On huggingface.co, create a new Space: SDK **Docker**, hardware **CPU basic** (free), for example named `elena-ai-models`.
+2. Upload the four files in `hf-space/` to it (Files → Add file → Upload files), or push them with git.
+3. In the Space's Settings → Variables and secrets, add a secret `API_KEY` with a random value.
+4. In the app (`.env.local`, or Vercel → Settings → Environment Variables), set `HF_SPACE_URL=https://<your-username>-elena-ai-models.hf.space` and `HF_SPACE_KEY` to the same random value.
 
-SeamlessM4T v2 has no hosted pipeline, so it needs a dedicated endpoint (`HF_ENDPOINT_SEAMLESS_M4T_V2_ASR`, `HF_ENDPOINT_SEAMLESS_M4T_V2_TTS`). The endpoint accepts `{ inputs, parameters: { task, src_lang?, tgt_lang } }`, where ASR inputs are base64 audio, and returns `{ text }` or audio bytes. Without one it fails, and another eligible model takes its slot.
+Each model downloads and loads on its first request, so the first round per model can take minutes; later rounds take seconds. On the free CPU tier, the 3B models are slow and a free Space sleeps after 48 hours without use. For faster rounds, switch the Space to GPU hardware: the code uses a GPU when there is one.
+
+To run a model somewhere else instead, point it at its own endpoint with `HF_ENDPOINT_<MODEL_ID>` (the model id in upper case, with anything other than letters and digits replaced by `_`), for example `HF_ENDPOINT_NLLB_200_3_3B=https://your-endpoint.endpoints.huggingface.cloud`. That endpoint receives Hugging Face's Inference API format.
+
+If a model fails, another eligible model takes its slot.
+
+### Deploying on Vercel
+
+Import the repository in Vercel and set `HF_TOKEN`, `HF_SPACE_URL`, `HF_SPACE_KEY`, `BATTLE_SECRET`, `SITE_URL` (your Vercel address) and `INFERENCE_TIMEOUT_MS=120000`.
+
+On Vercel, the project folder is read-only, so votes are written to `/tmp`, which is cleared whenever Vercel stops an instance. The leaderboard there is temporary until the vote ledger moves to a database (only `src/lib/store.ts` changes).
 
 ### Static demo on GitHub Pages
 
@@ -110,7 +121,8 @@ src/components/eval/      evaluation UI: workspaces, language bar, output cards,
 src/components/           site header, leaderboard filters, tab bars
 src/lib/models.ts         model registry
 src/lib/support.ts        which models and languages a request can use
-src/lib/inference/        Hugging Face and demo providers
+src/lib/inference/        Hugging Face, Space and demo providers
+hf-space/                 the Hugging Face Space that runs the models
 src/lib/battle.ts         rounds and voting
 src/lib/battle-token.ts   sealed round tokens
 src/lib/store.ts          append-only vote ledger (JSON Lines)
@@ -125,8 +137,9 @@ All logo versions are generated from `public/logo.png` (orange wordmark on black
 
 | File                                                 | Use                                                              |
 | ---------------------------------------------------- | ---------------------------------------------------------------- |
-| `public/logo-wordmark.png`                           | Site header in light mode (brand colour, transparent background) |
-| `public/logo-wordmark-white.png`                     | Site header in dark mode (white, transparent background)         |
+| `public/logo-wordmark.webp`, `public/logo-wordmark-white.webp` | Site header, light / dark mode: small WebP files (498×60, 3× the shown height) that load fast |
+| `public/logo-wordmark.png`                           | Full-size wordmark, brand colour, transparent background         |
+| `public/logo-wordmark-white.png`                     | Full-size wordmark, white, transparent background                |
 | `public/logo-mark.png`, `public/logo-mark-white.png` | The "E" mark alone, transparent, brand colour / white            |
 | `src/app/favicon.ico`, `src/app/icon.png`            | Browser tab icon                                                 |
 | `src/app/apple-icon.png`                             | iPhone / iPad home screen                                        |

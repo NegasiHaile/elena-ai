@@ -1,4 +1,4 @@
-import { LayoutGrid, Star } from "lucide-react";
+import { ChevronRight, LayoutGrid, Star } from "lucide-react";
 import Link from "next/link";
 import { LeaderboardFilters } from "@/components/leaderboard-filters";
 import { TabLink } from "@/components/tab-link";
@@ -18,6 +18,9 @@ const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : u
 /** A valid language code from the URL, or "" (overall). */
 const langParam = (v: string | string[] | undefined) => (getLanguage(one(v) ?? "") ? one(v)! : "");
 const nameOf = (code: string) => getLanguage(code)?.name ?? code;
+
+/** Arrow between the parts of the heading: service › language › domain. */
+const Crumb = () => <ChevronRight aria-hidden className="mx-0.5 inline size-[0.8em] -translate-y-[0.06em] stroke-[2.5]" />;
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -81,8 +84,7 @@ export function LeaderboardView({ params, votes: allVotes }: { params: Params; v
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             {service.name}
             <span className="text-muted-foreground">
-              {" "}
-              · {scope} · {domain === "all" ? "All domains" : domainLabel(domain)}
+              <Crumb /> {scope} <Crumb /> {domain === "all" ? "All domains" : domainLabel(domain)}
             </span>
           </h1>
           <p className="text-muted-foreground">

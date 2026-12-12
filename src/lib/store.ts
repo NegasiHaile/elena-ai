@@ -20,7 +20,17 @@ export type Vote = {
   createdAt: string;
 };
 
-export const DATA_DIR = process.env.DATA_DIR ?? path.join(/*turbopackIgnore: true*/ process.cwd(), "data");
+/**
+ * On Vercel the project folder is read-only and only /tmp is writable, and /tmp
+ * is cleared whenever an instance stops: votes there are temporary. Point the
+ * ledger at a database (only this module changes) for a lasting leaderboard.
+ */
+const ON_VERCEL = !!process.env.VERCEL;
+export const DATA_DIR =
+  process.env.DATA_DIR ?? (ON_VERCEL ? "/tmp/elena-ai" : path.join(/*turbopackIgnore: true*/ process.cwd(), "data"));
+if (ON_VERCEL && !process.env.DATA_DIR) {
+  console.warn("[store] Running on Vercel: votes are kept in /tmp and are lost when the instance stops.");
+}
 const fileFor = (demo: boolean) => path.join(DATA_DIR, demo ? "votes.demo.jsonl" : "votes.jsonl");
 
 let queue: Promise<unknown> = Promise.resolve();
