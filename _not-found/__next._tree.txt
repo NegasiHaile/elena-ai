@@ -1,4 +1,4 @@
-:HL["/elena-ai/_next/static/chunks/0tdpf44uf74a2.css","style"]
+:HL["/elena-ai/_next/static/chunks/3ykiednm13c7x.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
-1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"xwiMDpDfMW_whjXLSUdOC","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+1:[["children",{"s":"/_not-found","h":64,"c":"$Q2"}]]
+0:{"b":"nqj8DzHVFoXQFTGSs5-4h","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
