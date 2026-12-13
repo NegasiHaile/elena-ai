@@ -3,4 +3,4 @@
 :HL["/elena-ai/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"about","h":64,"c":"$Q2"}]]
-0:{"b":"MASX89hsE3AF9ZfJnuR9O","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"7JgmJ7oN4_iDj2p6GsXVH","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
