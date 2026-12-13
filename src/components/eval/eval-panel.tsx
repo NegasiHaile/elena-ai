@@ -89,7 +89,10 @@ function Panel({
 
   function submit() {
     if (missing || !domain) return toast.error(missing);
-    vote({ ranking: order, scores, domain });
+    // The final ranking goes by stars first; equal stars keep their order on screen (top = better).
+    // The revealed #1, #2, … and the leaderboard both follow it.
+    const ranking = [...order].sort((a, b) => scores[b] - scores[a]);
+    vote({ ranking, scores, domain });
   }
 
   return (
