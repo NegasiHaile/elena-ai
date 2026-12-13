@@ -1,14 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api } from "@/lib/api/client";
 import type { Language } from "@/constants/languages";
 import type { DatasetDetail, DatasetPrompt } from "@/lib/api/types";
+import type { SampleDatasets } from "@/lib/datasets";
 import { MAX_WORDS } from "@/constants/limits";
 import { countWords } from "@/lib/limits";
 import { ActionButton } from "./buttons";
-import { useSampleDatasets } from "./datasets";
 import { EvalPanel } from "./eval-panel";
 import { LanguageBar, TabSelect, useLanguageChoice } from "./language-bar";
 import { fetchPrompt, prefetchNext, usePromptSource } from "./sample-prompts";
@@ -19,19 +19,30 @@ const CUSTOM = "custom";
 
 /**
  * Text-to-speech: custom text, or a sample dataset's prompts in the selected
- * language (GET /api/datasets/:id/prompts/:prompt?lang=). The page opens on
- * custom text and moves to the first dataset's first prompt once the samples
- * arrive, unless the person has already started typing.
+ * language (GET /api/datasets/:id/prompts/:prompt?lang=). The datasets come
+ * from the server with the page (`samples`), which opens on the first prompt
+ * in `language`: its text is in the HTML when the dataset has that
+ * translation, and fetched on load otherwise.
  */
-export function TtsWorkspace({ languages }: { languages: Language[] }) {
+export function TtsWorkspace({
+  languages,
+  language: initialLanguage,
+  samples,
+}: {
+  languages: Language[];
+  /** The language selected at first (the server prepared the first sample in it). */
+  language: string;
+  samples: SampleDatasets | null;
+}) {
   const codes = languages.map((l) => l.code);
   const language = useLanguageChoice(
-    codes.includes("ar") ? "ar" : codes[0],
+    initialLanguage,
     ["ar", "yo", "sn"].filter((c) => codes.includes(c)),
   );
-  const prompt = usePromptSource();
-  const [loading, setLoading] = useState(false);
-  const [dataset, setDataset] = useState<DatasetDetail | null>(null);
+  const prompt = usePromptSource(samples ? { prompts: samples.first.prompts, text: samples.text ?? "" } : undefined);
+  // Loading when the first sample's text still has to be fetched.
+  const [loading, setLoading] = useState(!!samples && !samples.text);
+  const [dataset, setDataset] = useState<DatasetDetail | null>(samples?.first ?? null);
   const request = useRef(0);
   const battle = useBattle();
   const running = battle.state.status === "running";
@@ -43,16 +54,14 @@ export function TtsWorkspace({ languages }: { languages: Language[] }) {
     battle.start({ task: "tts", text, language: lang });
   }
 
-  // When the samples arrive, show the first prompt, unless the person is already on their own text.
-  const samples = useSampleDatasets(({ first }) => {
-    setDataset(first);
-    if (!prompt.text && battle.state.status === "idle") fetchInto(first, prompt.load(0, first.prompts), language.value);
-  });
-
   /** Show prompt `shown` of `from` in `lang` (translated by the API); later requests win. */
   function fetchInto(from: DatasetDetail, shown: DatasetPrompt, lang: string, autorun = false) {
     prompt.fill("");
     setLoading(true);
+    requestPrompt(from, shown, lang, autorun);
+  }
+
+  function requestPrompt(from: DatasetDetail, shown: DatasetPrompt, lang: string, autorun = false) {
     const id = ++request.current;
     fetchPrompt(from.id, shown, lang)
       .then((text) => {
@@ -64,6 +73,15 @@ export function TtsWorkspace({ languages }: { languages: Language[] }) {
       .catch((error: Error) => id === request.current && toast.error(error.message))
       .finally(() => id === request.current && setLoading(false));
   }
+
+  // On load: fetch the first sample's text if the server couldn't include it, else get the next one ready.
+  useEffect(() => {
+    if (!samples) return;
+    const shown = samples.first.prompts[0];
+    if (samples.text) prefetchNext(samples.first.id, samples.first.prompts, shown, language.value);
+    else requestPrompt(samples.first, shown, language.value);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the sample the page opened on
+  }, []);
 
   function goTo(i: number) {
     if (!dataset) return;

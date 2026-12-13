@@ -13,10 +13,8 @@ export async function DemoBar() {
         <span className="font-semibold">Static demo</span>
         <span className="opacity-80">
           {" "}
-          · Placeholder outputs
-          <span className="hidden sm:inline">
-            , and votes are saved in this browser for now
-          </span>
+          · For now, votes stay in this browser
+          <span className="hidden sm:inline"> until the full app is live</span>
           .
         </span>
       </DismissDemoBar>
@@ -29,11 +27,8 @@ export async function DemoBar() {
       <span className="font-semibold">Demo mode</span>
       <span className="opacity-80">
         {" "}
-        · placeholder outputs
-        <span className="hidden sm:inline">
-          , votes kept separate. Add <code className="font-mono">HF_TOKEN</code>{" "}
-          to run real models
-        </span>
+        · For now, outputs are placeholders
+        <span className="hidden sm:inline"> until real models are connected</span>
         .
       </span>
     </DismissDemoBar>

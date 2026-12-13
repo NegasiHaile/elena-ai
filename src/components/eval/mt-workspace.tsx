@@ -5,10 +5,10 @@ import { toast } from "sonner";
 import { getLanguage, languagesFor } from "@/constants/languages";
 import { api, prefetchDatasetOutputs } from "@/lib/api/client";
 import type { DatasetDetail } from "@/lib/api/types";
+import type { SampleDatasets } from "@/lib/datasets";
 import { MAX_WORDS } from "@/constants/limits";
 import { countWords } from "@/lib/limits";
 import { ActionButton } from "./buttons";
-import { useSampleDatasets } from "./datasets";
 import { EvalPanel } from "./eval-panel";
 import { LanguageBar, TabSelect, useLanguageChoice } from "./language-bar";
 import { usePromptSource } from "./sample-prompts";
@@ -30,26 +30,20 @@ function datasetTarget(dataset: { targets: string[] }, current: string) {
 }
 
 /**
- * Translation: custom text, or prompts from a sample dataset. The page opens
- * on custom text; the datasets come from the API (GET /api/datasets), are
- * listed by name in the Data dropdown, and the first one's first prompt is
- * shown as soon as it arrives, unless the person has already started typing.
+ * Translation: custom text, or prompts from a sample dataset. The datasets
+ * come from the server with the page (`samples`), are listed by name in the
+ * Data dropdown, and the page opens on the first one's first prompt; another
+ * dataset is fetched from the API when chosen.
  */
-export function MtWorkspace() {
-  const [dataset, setDataset] = useState<DatasetDetail | null>(null);
+export function MtWorkspace({ samples }: { samples: SampleDatasets | null }) {
+  const [dataset, setDataset] = useState<DatasetDetail | null>(samples?.first ?? null);
   // Default tabs on each side; the first argument is the one selected.
-  const source = useLanguageChoice("en", ["en", "sw", "ha"]);
-  const target = useLanguageChoice("ti", ["ti", "ar", "zu"]);
-  const prompt = usePromptSource();
+  const source = useLanguageChoice(samples?.first.source ?? "en", ["en", "sw", "ha"]);
+  const target = useLanguageChoice(samples ? datasetTarget(samples.first, "ti") : "ti", ["ti", "ar", "zu"]);
+  const prompt = usePromptSource(samples ? { prompts: samples.first.prompts } : undefined);
   const battle = useBattle();
   const running = battle.state.status === "running";
   const usingDataset = prompt.source === "samples" && !!dataset;
-
-  // When the samples arrive, show the first prompt, unless the person is already on their own text.
-  const samples = useSampleDatasets(({ first }) => {
-    setDataset(first);
-    if (!prompt.text && battle.state.status === "idle") open(first, 0);
-  });
 
   // Load the outputs for the direction in use only (dataset + target), so the round starts without a download.
   const preload = usingDataset && dataset.source === source.value && dataset.targets.includes(target.value) ? `${dataset.id}:${target.value}` : "";

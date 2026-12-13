@@ -74,6 +74,30 @@ export async function datasetTranslation(datasetId: string, promptId: string, ta
   return outputs?.find((o) => o.quality === "good")?.text ?? null;
 }
 
+/** What an eval page starts with: the Data dropdown's names and the first dataset's prompts. */
+export type SampleDatasets = {
+  /** Just what the dropdown shows; a dataset's details come with it when chosen. */
+  list: { id: string; name: string }[];
+  first: DatasetDetail;
+  /** The first prompt in the page's language, when the dataset has that translation (speech pages). */
+  text?: string;
+};
+
+/**
+ * The sample datasets for an eval page, read on the server while it renders,
+ * so the dropdown and the first sample are in the HTML. Null when there are
+ * none. With `lang`, also the first prompt in that language if the dataset
+ * has its translation; otherwise the page fetches it.
+ */
+export async function sampleDatasets(lang?: string): Promise<SampleDatasets | null> {
+  if (!DATASETS.length) return null;
+  const list = DATASETS.map(({ id, name }) => ({ id, name }));
+  const first = datasetDetail(list[0].id)!;
+  const prompt = first.prompts[0];
+  const text = !lang ? null : lang === first.source ? prompt.text : await datasetTranslation(first.id, prompt.id, lang);
+  return { list, first, ...(text ? { text } : {}) };
+}
+
 /** Why a dataset round can't run, for the API's error message. */
 export function noDatasetOutputs(datasetId: string, promptId: string, source: { name: string }, target: { name: string }) {
   const dataset = getDataset(datasetId);

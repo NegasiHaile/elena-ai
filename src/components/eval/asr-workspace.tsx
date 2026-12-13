@@ -1,13 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api } from "@/lib/api/client";
 import type { Language } from "@/constants/languages";
 import type { DatasetDetail, DatasetPrompt } from "@/lib/api/types";
+import type { SampleDatasets } from "@/lib/datasets";
 import { AudioInput } from "./audio-input";
 import { ActionButton } from "./buttons";
-import { useSampleDatasets } from "./datasets";
 import { EvalPanel } from "./eval-panel";
 import { LanguageBar, TabSelect, useLanguageChoice } from "./language-bar";
 import { fetchPrompt, prefetchNext, usePromptSource } from "./sample-prompts";
@@ -19,34 +19,25 @@ const CUSTOM = "custom";
 /**
  * Speech recognition: your own recording or upload, or a sample dataset's
  * prompts spoken in the selected language
- * (GET /api/datasets/:id/prompts/:prompt?lang=&as=audio). The page opens on
- * the loading wave and shows the first dataset's first sample once it arrives
- * (or the record / upload choice when there are no samples).
+ * (GET /api/datasets/:id/prompts/:prompt?lang=&as=audio). The datasets come
+ * from the server with the page (`samples`); it opens on the loading wave
+ * while the first prompt's clip is fetched (or on the record / upload choice
+ * when there are no samples).
  */
-export function AsrWorkspace({ languages }: { languages: Language[] }) {
+export function AsrWorkspace({ languages, samples }: { languages: Language[]; samples: SampleDatasets | null }) {
   const codes = languages.map((l) => l.code);
   const language = useLanguageChoice(
     codes.includes("am") ? "am" : codes[0],
     ["am", "sw", "ha"].filter((c) => codes.includes(c)),
   );
-  const prompt = usePromptSource();
+  const prompt = usePromptSource(samples ? { prompts: samples.first.prompts, text: "" } : undefined);
   const [audio, setAudio] = useState<File | null>(null);
-  // Starts as loading: the first sample is on its way (no flash of the record / upload choice).
-  const [loading, setLoading] = useState(true);
-  const [dataset, setDataset] = useState<DatasetDetail | null>(null);
+  // Starts as loading when there are samples: the first clip is on its way (no flash of the record / upload choice).
+  const [loading, setLoading] = useState(!!samples);
+  const [dataset, setDataset] = useState<DatasetDetail | null>(samples?.first ?? null);
   const request = useRef(0);
   const battle = useBattle();
   const running = battle.state.status === "running";
-
-  // When the samples arrive, load the first one, unless the person already has their own audio.
-  const samples = useSampleDatasets(
-    ({ first }) => {
-      setDataset(first);
-      if (!audio && battle.state.status === "idle") fetchInto(first, prompt.load(0, first.prompts), language.value);
-      else setLoading(false);
-    },
-    () => setLoading(false), // no samples: offer record / upload
-  );
 
   function run(file = audio, lang = language.value) {
     if (!file || running) return;
@@ -62,6 +53,10 @@ export function AsrWorkspace({ languages }: { languages: Language[] }) {
     setAudio(null);
     prompt.fill("");
     setLoading(true);
+    requestClip(from, shown, lang, autorun);
+  }
+
+  function requestClip(from: DatasetDetail, shown: DatasetPrompt, lang: string, autorun = false) {
     const id = ++request.current;
     fetchPrompt(from.id, shown, lang, "audio")
       .then((file) => {
@@ -73,6 +68,12 @@ export function AsrWorkspace({ languages }: { languages: Language[] }) {
       .catch((error: Error) => id === request.current && toast.error(error.message))
       .finally(() => id === request.current && setLoading(false));
   }
+
+  // On load: fetch the first prompt's clip.
+  useEffect(() => {
+    if (samples) requestClip(samples.first, samples.first.prompts[0], language.value);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the sample the page opened on
+  }, []);
 
   function loadSample(i: number, autorun: boolean) {
     if (!dataset) return;

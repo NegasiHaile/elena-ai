@@ -26,15 +26,17 @@ export function prefetchNext(dataset: string, prompts: readonly DatasetPrompt[],
 
 /**
  * The input of an eval page: free text (custom) or a prompt from a sample
- * dataset, browsed with Prev / Next. It starts on custom input; the page
- * switches to the samples with `load(0, prompts)` once they arrive from the API.
+ * dataset, browsed with Prev / Next. Given `initial` prompts (from the
+ * server), it starts on the first one, showing `text` (default: the prompt's
+ * own); otherwise on custom input.
  */
-export function usePromptSource() {
-  const [prompts, setPrompts] = useState<readonly DatasetPrompt[]>([]);
-  const [source, setSource] = useState<DataSource>("custom");
+export function usePromptSource(initial?: { prompts: readonly DatasetPrompt[]; text?: string }) {
+  const first = initial?.prompts[0];
+  const [prompts, setPrompts] = useState<readonly DatasetPrompt[]>(initial?.prompts ?? []);
+  const [source, setSource] = useState<DataSource>(first ? "samples" : "custom");
   const [index, setIndex] = useState(0);
-  const [text, setText] = useState("");
-  const [domain, setDomain] = useState<DomainId | null>(DEFAULT_DOMAIN);
+  const [text, setText] = useState(first ? (initial.text ?? first.text) : "");
+  const [domain, setDomain] = useState<DomainId | null>(first?.domain ?? DEFAULT_DOMAIN);
 
   /** Show prompt i, of the current prompts or of `list` (which become the current ones). */
   function load(i: number, list: readonly DatasetPrompt[] = prompts) {
