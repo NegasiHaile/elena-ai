@@ -34,15 +34,18 @@ export function StarRating({
             className="focus-visible:ring-ring rounded-sm p-0.5 outline-none focus-visible:ring-2 disabled:cursor-default"
           >
             <Star
+              // Colour sweeps in from the left when a score is set (no delay while hovering).
+              style={{ transitionDelay: hover ? undefined : `${(n - 1) * 40}ms` }}
               className={cn(
-                "size-[22px] stroke-[1.5] transition-colors",
-                n <= shown ? "fill-brand text-brand" : "text-muted-foreground/60",
+                "size-[22px] stroke-[1.5] transition-[color,fill] duration-300 ease-out",
+                n <= shown ? "fill-brand text-brand" : "fill-transparent text-muted-foreground/60",
               )}
             />
           </button>
         ))}
       </div>
-      <span className="text-muted-foreground w-3 text-right font-mono text-sm tabular-nums">{value || ""}</span>
+      {/* The number repeats the stars; phones leave it out for room. */}
+      <span className="text-muted-foreground w-3 text-right max-sm:hidden font-mono text-sm tabular-nums">{value || ""}</span>
     </div>
   );
 }

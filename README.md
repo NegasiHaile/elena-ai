@@ -24,7 +24,7 @@ Each vote is tagged with one of 6 domains: General, Health, Agriculture, Educati
 
 ## How a round works
 
-1. Pick the language(s), then type text (up to 250 words for MT, 100 for TTS), record or upload audio, or step through the built-in samples with **Prev / Next**.
+1. Pick the language(s), then type text (up to 250 words for MT, 100 for TTS), record or upload audio (up to 1 minute, 2 MB), or step through the built-in samples with **Prev / Next**. All input limits live in [src/constants/limits.ts](src/constants/limits.ts).
 2. The server picks 2–3 random models that support the selection, runs them in parallel and returns their outputs as **Model A, B and C**. If a model fails, another eligible model takes its place.
 3. Order the outputs best to worst (↑ ↓), give each 1–5 stars and pick the domain.
 4. Submit: the model names are revealed and the vote is added to the leaderboard.

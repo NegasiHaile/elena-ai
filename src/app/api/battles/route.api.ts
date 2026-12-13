@@ -4,12 +4,11 @@ import { BattleError, startBattle, type DatasetRef } from "@/lib/battle";
 import { MissingSecretError } from "@/lib/battle-token";
 import type { InferenceRequest } from "@/lib/inference";
 import { getLanguage } from "@/constants/languages";
-import { countWords, MAX_TEXT, MAX_WORDS } from "@/lib/limits";
+import { MAX_AUDIO_BYTES, MAX_AUDIO_SIZE, MAX_TEXT, MAX_WORDS } from "@/constants/limits";
+import { countWords } from "@/lib/limits";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
-
-const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 
 const text = (maxWords: number) =>
   z
@@ -46,7 +45,7 @@ async function parse(request: Request): Promise<{ req: InferenceRequest; from?: 
     const audio = form.get("audio");
     if (form.get("task") !== "asr") throw new BattleError("Audio is only accepted for speech-to-text.");
     if (!(audio instanceof File) || audio.size === 0) throw new BattleError("Record or upload some audio.");
-    if (audio.size > MAX_AUDIO_BYTES) throw new BattleError("Audio must be smaller than 10 MB.", 413);
+    if (audio.size > MAX_AUDIO_BYTES) throw new BattleError(`Audio must be smaller than ${MAX_AUDIO_SIZE}.`, 413);
     return {
       req: {
         task: "asr",

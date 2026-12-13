@@ -1,8 +1,4 @@
-/** Input limits, shared by the browser and the API. */
-export const MAX_WORDS = { translation: 250, tts: 100 } as const;
-/** Hard character cap behind the word limit (guards against one endless "word"). */
-export const MAX_TEXT = 5000;
-
+/** Word counting for the text limits (the limits themselves are in src/constants/limits.ts). */
 const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity: "word" }) : null;
 
 /**

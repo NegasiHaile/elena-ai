@@ -17,8 +17,8 @@ import { useBattle } from "./use-battle";
  * Speech recognition: your own recording or upload, or the first sample
  * dataset's prompts spoken in the selected language
  * (GET /api/datasets/:id/prompts/:prompt?lang=&as=audio). The page opens on
- * your audio and loads the first sample once the samples arrive, unless the
- * person has already recorded or uploaded something.
+ * the loading wave and shows the first sample once it arrives (or the record /
+ * upload choice when there are no samples).
  */
 export function AsrWorkspace({ languages }: { languages: Language[] }) {
   const codes = languages.map((l) => l.code);
@@ -28,15 +28,20 @@ export function AsrWorkspace({ languages }: { languages: Language[] }) {
   );
   const prompt = usePromptSource();
   const [audio, setAudio] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
+  // Starts as loading: the first sample is on its way (no flash of the record / upload choice).
+  const [loading, setLoading] = useState(true);
   const request = useRef(0);
   const battle = useBattle();
   const running = battle.state.status === "running";
 
   // When the samples arrive, load the first one, unless the person already has their own audio.
-  const samples = useSampleDatasets(({ first }) => {
-    if (!audio && battle.state.status === "idle") fetchInto(first, prompt.load(0, first.prompts), language.value);
-  });
+  const samples = useSampleDatasets(
+    ({ first }) => {
+      if (!audio && battle.state.status === "idle") fetchInto(first, prompt.load(0, first.prompts), language.value);
+      else setLoading(false);
+    },
+    () => setLoading(false), // no samples: offer record / upload
+  );
   const dataset = samples?.first ?? null;
 
   function run(file = audio, lang = language.value) {

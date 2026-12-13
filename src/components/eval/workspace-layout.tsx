@@ -14,8 +14,10 @@ import { Button } from "@/components/ui/button";
 export type WorkspaceLayout = "horizontal" | "vertical";
 
 const KEY = "elena-ai:workspace-layout";
-const WIDE = "(min-width: 64rem)";
 const listeners = new Set<() => void>();
+// Created once and reused: the snapshot is read on every render.
+let wide: MediaQueryList | undefined;
+const wideQuery = () => (wide ??= window.matchMedia("(min-width: 64rem)"));
 
 function stored(): WorkspaceLayout {
   try {
@@ -26,7 +28,7 @@ function stored(): WorkspaceLayout {
 }
 
 function subscribe(onChange: () => void) {
-  const media = window.matchMedia(WIDE);
+  const media = wideQuery();
   listeners.add(onChange);
   media.addEventListener("change", onChange);
   window.addEventListener("storage", onChange);
@@ -38,7 +40,7 @@ function subscribe(onChange: () => void) {
 }
 
 const snapshot = (): WorkspaceLayout =>
-  window.matchMedia(WIDE).matches && stored() === "vertical"
+  wideQuery().matches && stored() === "vertical"
     ? "vertical"
     : "horizontal";
 
@@ -48,29 +50,40 @@ export function useWorkspaceLayout(): WorkspaceLayout {
 }
 
 /**
- * Pieces of the workspace that glide to their new place when the layout
- * switches: put on an element with a name unique on the page (see the
- * `.ws` view-transition rules in globals.css).
+ * Pieces of the workspace that glide to their new place (layout switch, card
+ * reorder): give the element `glide(name)` (a name unique on the page) and the
+ * class `[view-transition-class:ws]` (see the `.ws` rules in globals.css).
  */
-export const glide = (name: string) => ({
-  className: "[view-transition-class:ws]",
-  style: { viewTransitionName: `ws-${name}` },
-});
+export const glide = (name: string) => ({ style: { viewTransitionName: `ws-${name}` } });
+
+/**
+ * Run a state update so the `glide` pieces move smoothly to their new place:
+ * a View Transition where the browser has one, unless motion is reduced.
+ * Used for the layout switch and for reordering the output cards.
+ */
+export function withGlide(update: () => void) {
+  const apply = () => flushSync(update);
+  if (
+    !document.startViewTransition ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return apply();
+  document.startViewTransition(apply);
+}
 
 function setLayout(layout: WorkspaceLayout) {
   try {
     localStorage.setItem(KEY, layout);
   } catch {}
-  const apply = () => flushSync(() => listeners.forEach((l) => l()));
-  // Animate the rearrangement where the browser can (View Transitions), unless motion is reduced.
-  if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
-  document.startViewTransition(apply);
+  withGlide(() => listeners.forEach((l) => l()));
 }
 
 /** Top-bar button (evaluation pages, wide screens) that switches the workspace layout. */
 export function LayoutToggle({ className }: { className?: string }) {
   const vertical = useWorkspaceLayout() === "vertical";
-  const label = vertical ? "Put the input beside the outputs" : "Put the input above the outputs";
+  const label = vertical
+    ? "Put the input beside the outputs"
+    : "Put the input above the outputs";
   return (
     <Button
       variant="ghost"

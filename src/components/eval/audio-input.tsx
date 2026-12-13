@@ -4,13 +4,28 @@ import { Mic, Square, Upload, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { InputPane } from "./source-text";
+import { MAX_AUDIO_BYTES, MAX_AUDIO_LENGTH, MAX_AUDIO_SECONDS, MAX_AUDIO_SIZE } from "@/constants/limits";
 import { cn } from "@/lib/utils";
-import { LiveWave, WaveformPlayer, WaveSkeleton } from "./waveform";
+import { LiveWave, WaveformPlayer, WaveSlot } from "./waveform";
 
-const MAX_SECONDS = 30;
-const MAX_BYTES = 10 * 1024 * 1024;
+const clock = (s: number) =>
+  `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, "0")}`;
+const LIMIT = clock(MAX_AUDIO_SECONDS); // "1:00"
+/** File size as people read it: "312 KB", "1.4 MB". */
+const fileSize = (bytes: number) =>
+  bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+/** Length of an audio file in seconds, from its decoded audio (null if it can't be decoded). */
+async function audioSeconds(file: File): Promise<number | null> {
+  const ctx = new AudioContext();
+  try {
+    return (await ctx.decodeAudioData(await file.arrayBuffer())).duration;
+  } catch {
+    return null;
+  } finally {
+    void ctx.close();
+  }
+}
 
 type Props = {
   value: File | null;
@@ -23,10 +38,17 @@ type Props = {
 };
 
 /** Audio input in the shared input box: record (with live waveform), upload or drop a file. */
-export function AudioInput({ value, onChange, disabled, loading, action }: Props) {
+export function AudioInput({
+  value,
+  onChange,
+  disabled,
+  loading,
+  action,
+}: Props) {
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null); // set while recording
   const [elapsed, setElapsed] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [uploaded, setUploaded] = useState<File | null>(null); // the last uploaded file, to show its name
   const recording = analyser !== null;
   const stopRef = useRef<() => void>(() => {});
   const fileInput = useRef<HTMLInputElement>(null);
@@ -40,13 +62,22 @@ export function AudioInput({ value, onChange, disabled, loading, action }: Props
     } catch {
       return toast.error("Microphone access was denied.");
     }
-    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t));
-    const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find(
+      (t) => MediaRecorder.isTypeSupported(t),
+    );
+    const rec = new MediaRecorder(
+      stream,
+      mime ? { mimeType: mime } : undefined,
+    );
     const chunks: Blob[] = [];
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     rec.onstop = () => {
       const type = (rec.mimeType || "audio/webm").split(";")[0];
-      onChange(new File(chunks, `recording.${type.includes("mp4") ? "m4a" : "webm"}`, { type }));
+      onChange(
+        new File(chunks, `recording.${type.includes("mp4") ? "m4a" : "webm"}`, {
+          type,
+        }),
+      );
     };
 
     // Analyser feeding the live waveform.
@@ -59,7 +90,7 @@ export function AudioInput({ value, onChange, disabled, loading, action }: Props
     const timer = setInterval(() => {
       const seconds = Math.floor((Date.now() - started) / 1000);
       setElapsed(seconds);
-      if (seconds >= MAX_SECONDS) stopRef.current();
+      if (seconds >= MAX_AUDIO_SECONDS) stopRef.current(); // stops at the limit
     }, 200);
 
     stopRef.current = () => {
@@ -76,35 +107,67 @@ export function AudioInput({ value, onChange, disabled, loading, action }: Props
     setAnalyser(node);
   }
 
-  function accept(file: File | undefined) {
+  async function accept(file: File | undefined) {
     if (!file) return;
-    if (!file.type.startsWith("audio/")) return toast.error("Choose an audio file.");
-    if (file.size > MAX_BYTES) return toast.error("Audio must be smaller than 10 MB.");
+    if (!file.type.startsWith("audio/"))
+      return toast.error("Choose an audio file.");
+    if (file.size > MAX_AUDIO_BYTES)
+      return toast.error(`Audio must be smaller than ${MAX_AUDIO_SIZE}.`);
+    const seconds = await audioSeconds(file);
+    if (seconds === null)
+      return toast.error("This audio file can't be read. Try another format.");
+    if (seconds > MAX_AUDIO_SECONDS + 0.5)
+      return toast.error(
+        `Audio must be ${LIMIT} or shorter; this file is ${clock(seconds)}.`,
+      );
+    setUploaded(file);
     onChange(file);
   }
 
-  const meta = recording
-    ? `${clock(elapsed)} / ${clock(MAX_SECONDS)}`
-    : loading
-      ? "Loading sample…"
-      : null; // the choice tiles state the limits; a loaded clip's player shows its length
+  // Bottom bar: the recording clock, the loading note, or an uploaded file's size | name (the name is cut
+  // to the space left by the button, in full on hover). The choice halves state the limits; the player shows the clip's length.
+  const meta = recording ? (
+    `${clock(elapsed)} / ${LIMIT}`
+  ) : loading ? (
+    "Loading sample…"
+  ) : value && value === uploaded ? (
+    <span className="flex min-w-0 items-center gap-2">
+      <span className="shrink-0">{fileSize(value.size)}</span>
+      <span aria-hidden className="bg-border h-3.5 w-px shrink-0" />
+      <span className="truncate" title={value.name}>
+        {value.name}
+      </span>
+    </span>
+  ) : null;
 
   return (
-    <InputPane meta={meta} action={action} onClear={value && !recording && !disabled ? () => onChange(null) : undefined}>
+    <InputPane
+      meta={meta}
+      action={action}
+      onClear={
+        value && !recording && !disabled ? () => onChange(null) : undefined
+      }
+    >
       <div
-        // Extra top room when a clip is shown, so the clear ✕ doesn't cover the wave's end-time label.
-        className={cn("flex flex-1 flex-col items-center justify-center gap-5 px-6 py-8", value && !recording && !loading && "pt-13")}
+        // Extra top room when a clip is shown (or loading, so it doesn't shift), so the clear ✕ doesn't cover the wave's end-time label.
+        className={cn(
+          "flex flex-1 flex-col items-center justify-center gap-5 px-6 py-8",
+          (value || loading) && !recording && "pt-13",
+          // The record / upload choice fills the box: two halves split by a line.
+          !recording && !loading && !value && "items-stretch p-0",
+        )}
         onDragOver={(e) => {
           e.preventDefault();
           if (!recording && !disabled && !value) setDragging(true);
         }}
         onDragLeave={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+            setDragging(false);
         }}
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);
-          if (!recording && !disabled) accept(e.dataTransfer.files[0]);
+          if (!recording && !disabled) void accept(e.dataTransfer.files[0]);
         }}
       >
         {recording ? (
@@ -130,15 +193,27 @@ export function AudioInput({ value, onChange, disabled, loading, action }: Props
         ) : loading ? (
           <WavePlaceholder />
         ) : value ? (
-          <FilePlayer key={`${value.name}-${value.size}-${value.lastModified}`} file={value} />
+          <WaveformPlayer
+            key={`${value.name}-${value.size}-${value.lastModified}`}
+            src={value}
+            className="w-full"
+          />
         ) : (
           <>
-            <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-2">
-              <ChoiceTile icon={Mic} title="Record" hint={`Speak for up to ${MAX_SECONDS}s`} onClick={record} disabled={disabled} primary />
-              <ChoiceTile
+            {/* Two halves: the whole left side records, the whole right side uploads (or takes a dropped file). */}
+            <div className="grid flex-1 grid-cols-2 divide-x divide-(--surface-border)">
+              <ChoiceHalf
+                icon={Mic}
+                title="Record"
+                hint={`Up to ${MAX_AUDIO_LENGTH}`}
+                onClick={record}
+                disabled={disabled}
+                primary
+              />
+              <ChoiceHalf
                 icon={Upload}
                 title={dragging ? "Drop to upload" : "Upload"}
-                hint="Choose or drop a file, up to 10 MB"
+                hint={`File up to ${MAX_AUDIO_SIZE}`}
                 onClick={() => fileInput.current?.click()}
                 disabled={disabled}
                 active={dragging}
@@ -150,7 +225,7 @@ export function AudioInput({ value, onChange, disabled, loading, action }: Props
               accept="audio/*"
               className="hidden"
               onChange={(e) => {
-                accept(e.target.files?.[0]);
+                void accept(e.target.files?.[0]);
                 e.target.value = "";
               }}
             />
@@ -161,8 +236,8 @@ export function AudioInput({ value, onChange, disabled, loading, action }: Props
   );
 }
 
-/** A large choice for how to give audio: icon in a circle, title and a short hint. */
-function ChoiceTile({
+/** One half of the empty input box (record or upload): the whole half is the button. */
+function ChoiceHalf({
   icon: Icon,
   title,
   hint,
@@ -178,7 +253,7 @@ function ChoiceTile({
   disabled?: boolean;
   /** The main choice: its icon circle is filled with the brand colour. */
   primary?: boolean;
-  /** Highlighted, e.g. while a file is dragged over the pane. */
+  /** Highlighted, e.g. while a file is dragged over the box. */
   active?: boolean;
 }) {
   return (
@@ -187,10 +262,9 @@ function ChoiceTile({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "group flex items-center gap-4 rounded-xl border border-(--surface-border) px-4 py-4 text-left transition-colors outline-none sm:flex-col sm:gap-3 sm:px-5 sm:py-6 sm:text-center",
-        "hover:border-brand/60 hover:bg-brand-soft/60 focus-visible:border-brand disabled:pointer-events-none disabled:opacity-45",
-        !primary && "border-dashed",
-        active && "border-brand bg-brand-soft/60",
+        "group flex flex-col items-center justify-center gap-3 px-3 py-8 text-center transition-colors outline-none",
+        "hover:bg-brand-soft/50 focus-visible:bg-brand-soft/50 focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-45",
+        active && "bg-brand-soft/60",
       )}
     >
       <span
@@ -204,7 +278,7 @@ function ChoiceTile({
       >
         <Icon className="size-5 sm:size-6" />
       </span>
-      <span className="min-w-0">
+      <span>
         <span className="block text-[15px] font-semibold">{title}</span>
         <span className="text-muted-foreground block text-sm">{hint}</span>
       </span>
@@ -212,31 +286,7 @@ function ChoiceTile({
   );
 }
 
-/** Plays a local File through the waveform player. */
-function FilePlayer({ file }: { file: File }) {
-  const [src, setSrc] = useState<string | null>(null);
-  useEffect(() => {
-    const reader = new FileReader();
-    let live = true;
-    reader.onload = () => live && setSrc(reader.result as string);
-    reader.readAsDataURL(file);
-    return () => {
-      live = false;
-      reader.abort();
-    };
-  }, [file]);
-  return src ? (
-    <WaveformPlayer src={src} className="w-full" />
-  ) : (
-    <WavePlaceholder />
-  );
-}
-
-/** Same footprint as the player's wave (time band + wave) while a sample loads. */
+/** Same footprint as the player (time band, wave, play button) while a sample loads. */
 function WavePlaceholder() {
-  return (
-    <div className="h-[150px] w-full pt-[18px]">
-      <WaveSkeleton />
-    </div>
-  );
+  return <WaveSlot className="h-[150px] w-full" />;
 }

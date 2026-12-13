@@ -20,10 +20,10 @@ import { cn } from "@/lib/utils";
 import { ActionButton, OutlineButton } from "./buttons";
 import { DomainChips } from "./domain-chips";
 import { StarRating } from "./star-rating";
-import { glide, useWorkspaceLayout } from "./workspace-layout";
+import { glide, useWorkspaceLayout, withGlide } from "./workspace-layout";
 import type { BattleOutput } from "@/lib/inference/types";
 import type { Battle } from "./use-battle";
-import { PlayerRow, useAudioPlayer, WaveSkeleton, WaveView } from "./waveform";
+import { PlayerRow, useAudioPlayer, WaveSlot, WaveView } from "./waveform";
 
 const SLOTS = ["A", "B", "C"];
 // Audio cards keep the same 132px height as text cards: 8 + 72 + 8 body + 44 bar.
@@ -63,27 +63,27 @@ export function EvalPanel(props: Props) {
   // layout only changes when real outputs arrive.
   const [placeholders, setPlaceholders] = useState(MAX_BATTLE_SIZE);
   if (arrived !== null && arrived !== placeholders) setPlaceholders(arrived);
-  // The last round's outputs stay on screen (dimmed) while the next round runs.
+  // The last round's outputs stay on screen (dimmed, disabled) while the next round runs.
   // A deliberate "New round" (or a failed run) returns to idle and clears them,
   // and a fresh run (e.g. another language) doesn't show them.
-  const live =
-    state.status === "rating" || state.status === "revealed"
-      ? state.outputs
-      : null;
-  const [previous, setPrevious] = useState<BattleOutput[] | null>(null);
-  if (live && live !== previous) setPrevious(live);
+  const [previous, setPrevious] = useState<{ outputs: BattleOutput[]; token: string } | null>(null);
+  if ((state.status === "rating" || state.status === "revealed") && state.outputs !== previous?.outputs)
+    setPrevious({ outputs: state.outputs, token: state.token });
   if (state.status === "idle" && previous) setPrevious(null);
-  // Fresh rating state for every round.
+  const stale = state.status === "running" && !state.fresh ? previous : null;
+  // A fresh panel (order, scores) for every round. While the next round loads, the
+  // previous round keeps its panel, so its cards stay in place and its audio isn't
+  // fetched and decoded again.
   const key =
     state.status === "rating" || state.status === "revealed"
       ? state.token
-      : state.status;
+      : (stale?.token ?? state.status);
   return (
     <Panel
       key={key}
       {...props}
       placeholders={placeholders}
-      stale={state.status === "running" && !state.fresh ? previous : null}
+      stale={stale?.outputs ?? null}
     />
   );
 }
@@ -130,14 +130,17 @@ function Panel({
     : [ArrowUp, ArrowDown, "up", "down", "↑ ↓"];
 
   function move(position: number, dir: -1 | 1) {
-    setOrder((prev) => {
-      const next = [...prev];
-      [next[position], next[position + dir]] = [
-        next[position + dir],
-        next[position],
-      ];
-      return next;
-    });
+    // The two cards swap places smoothly (see withGlide).
+    withGlide(() =>
+      setOrder((prev) => {
+        const next = [...prev];
+        [next[position], next[position + dir]] = [
+          next[position + dir],
+          next[position],
+        ];
+        return next;
+      }),
+    );
   }
 
   function submit() {
@@ -188,34 +191,34 @@ function Panel({
           const controls = (
             <>
               {solo ? null : result ? (
-                <span className="text-muted-foreground font-mono text-xs">
+                <span className="text-muted-foreground animate-in fade-in zoom-in-75 font-mono text-xs duration-300">
                   #{result.rank}
                 </span>
               ) : (
-                <div className="flex w-[52px] justify-end gap-0.5">
-                  {position > 0 && (
-                    <IconButton
-                      label={`Move model ${SLOTS[slot]} ${earlier}`}
-                      disabled={locked}
-                      onClick={() => move(position, -1)}
-                    >
-                      <Earlier />
-                    </IconButton>
-                  )}
-                  {position < order.length - 1 && (
-                    <IconButton
-                      label={`Move model ${SLOTS[slot]} ${later}`}
-                      disabled={locked}
-                      onClick={() => move(position, 1)}
-                    >
-                      <Later />
-                    </IconButton>
-                  )}
+                // Both arrows keep their place; the one that doesn't apply (first or last card) fades out.
+                <div className="flex w-[58px] justify-end gap-0.5">
+                  <IconButton
+                    label={`Move model ${SLOTS[slot]} ${earlier}`}
+                    disabled={locked}
+                    hidden={position === 0}
+                    onClick={() => move(position, -1)}
+                  >
+                    <Earlier />
+                  </IconButton>
+                  <IconButton
+                    label={`Move model ${SLOTS[slot]} ${later}`}
+                    disabled={locked}
+                    hidden={position === order.length - 1}
+                    onClick={() => move(position, 1)}
+                  >
+                    <Later />
+                  </IconButton>
                 </div>
               )}
               <StarRating
                 label={`Score for model ${SLOTS[slot]}`}
-                value={scores[slot]}
+                // A finished round's stars clear while the next one loads.
+                value={rating || revealed ? scores[slot] : 0}
                 readOnly={locked}
                 onChange={(v) =>
                   setScores((prev) => prev.map((s, i) => (i === slot ? v : s)))
@@ -261,8 +264,8 @@ function Panel({
                     className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
                   >
                     <Copy className="size-3.5" />
-                    {/* Side-by-side cards are narrower: icon only. */}
-                    <span className={cn(vertical && "sr-only")}>Copy</span>
+                    {/* Phones and side-by-side cards are narrow: icon only. */}
+                    <span className={cn("max-sm:sr-only", vertical && "sr-only")}>Copy</span>
                   </button>
                 )
               }
@@ -276,8 +279,8 @@ function Panel({
                 </p>
               ) : state.status === "running" ? (
                 task === "tts" ? (
-                  <div className={cn("relative", AUDIO_WAVE)} aria-busy="true">
-                    <WaveSkeleton className="absolute inset-0" />
+                  <div className={AUDIO_WAVE} aria-busy="true">
+                    <WaveSlot className="h-full" />
                   </div>
                 ) : (
                   <div className="space-y-2.5 pt-1" aria-busy="true">
@@ -286,8 +289,10 @@ function Panel({
                   </div>
                 )
               ) : task === "tts" ? (
-                <div className="text-muted-foreground/60 grid min-h-[72px] flex-1 place-items-center text-[17px]">
-                  {emptyText}
+                // Empty audio card: the placeholder wave, still (it pulses while loading).
+                <div className={AUDIO_WAVE}>
+                  <WaveSlot className="h-full" animated={false} />
+                  <span className="sr-only">{emptyText}</span>
                 </div>
               ) : (
                 <p className="text-muted-foreground/60 text-[19px] leading-[1.7]">
@@ -302,8 +307,7 @@ function Panel({
       <div
         style={glide("controls").style}
         className={cn(
-          "min-w-0 space-y-4",
-          glide("controls").className,
+          "min-w-0 space-y-4 [view-transition-class:ws]",
           !vertical && "lg:col-start-2 lg:row-start-2",
         )}
       >
@@ -317,23 +321,23 @@ function Panel({
         <div className="flex flex-wrap items-center gap-3">
           {pager && (
             <div className="flex items-center gap-2">
-              <PagerButton
+              <OutlineButton
                 onClick={pager.onPrev}
                 disabled={state.status === "running" || pager.index === 0}
               >
                 Prev
-              </PagerButton>
+              </OutlineButton>
               <span className="min-w-12 text-center font-mono text-sm font-semibold tabular-nums">
                 {pager.index + 1}/{pager.total}
               </span>
-              <PagerButton
+              <OutlineButton
                 onClick={pager.onNext}
                 disabled={
                   state.status === "running" || pager.index === pager.total - 1
                 }
               >
                 Next
-              </PagerButton>
+              </OutlineButton>
             </div>
           )}
           <div className="ml-auto flex items-center gap-2">
@@ -366,17 +370,13 @@ function Panel({
               : rating
                 ? `Order outputs best to worst with ${arrows}, give each a score, pick the domain, then submit. Models are hidden until you submit.`
                 : "Model names stay hidden until you submit your evaluation."}
-          {task === "translation" && (
-            <>
-              {" "}
-              <Link
-                href="/guide"
-                className="text-foreground/80 hover:text-foreground underline underline-offset-2"
-              >
-                How to evaluate
-              </Link>
-            </>
-          )}
+          {" "}
+          <Link
+            href="/guide"
+            className="text-foreground/80 hover:text-foreground underline underline-offset-2"
+          >
+            How to evaluate
+          </Link>
         </p>
       </div>
     </>
@@ -409,17 +409,18 @@ function CardFrame({
     <li
       style={glide(`card-${slot}`).style}
       className={cn(
-        glide(`card-${slot}`).className,
-        "flex min-h-[132px] flex-1 flex-col overflow-hidden rounded-lg border border-(--surface-border) bg-(--surface) transition-shadow",
+        "flex min-h-[132px] flex-1 flex-col overflow-hidden rounded-lg border border-(--surface-border) bg-(--surface) transition-shadow duration-300 [view-transition-class:ws]",
         highlight && "ring-1 ring-brand/40",
       )}
     >
       <div
         aria-busy={stale || undefined}
+        // The previous round's output, kept while the next one loads, is disabled: no play, seek or copy.
+        inert={stale}
         // A long output scrolls inside the card, so the footer (label, ranking, stars) always stays visible.
         className={cn(
-          "min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 pb-3 transition-opacity",
-          stale && "animate-pulse opacity-45",
+          "min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 pb-3 transition-[opacity,filter]",
+          stale && "pointer-events-none animate-pulse opacity-45 grayscale",
           bodyClassName,
         )}
       >
@@ -463,39 +464,31 @@ function IconButton({
   label,
   onClick,
   disabled,
+  hidden,
   children,
 }: {
   label: string;
   onClick: () => void;
   disabled?: boolean;
+  /** Faded out and out of reach, but still holding its place. */
+  hidden?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <button
       type="button"
       aria-label={label}
-      title={label}
+      title={hidden ? undefined : label}
+      aria-hidden={hidden || undefined}
+      tabIndex={hidden ? -1 : undefined}
       onClick={onClick}
-      disabled={disabled}
-      className="text-foreground/70 hover:text-foreground hover:bg-foreground/5 grid size-7 place-items-center rounded-md disabled:opacity-40 [&_svg]:size-[18px]"
+      disabled={disabled || hidden}
+      className={cn(
+        "text-foreground/70 hover:text-foreground hover:bg-foreground/5 grid size-7 place-items-center rounded-md transition-[color,background-color,opacity,scale] duration-200 disabled:opacity-40 [&_svg]:size-[18px]",
+        hidden && "pointer-events-none scale-75 opacity-0 disabled:opacity-0",
+      )}
     >
       {children}
     </button>
-  );
-}
-
-function PagerButton({
-  onClick,
-  disabled,
-  children,
-}: {
-  onClick: () => void;
-  disabled?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <OutlineButton onClick={onClick} disabled={disabled}>
-      {children}
-    </OutlineButton>
   );
 }

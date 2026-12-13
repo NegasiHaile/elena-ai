@@ -1,7 +1,8 @@
 "use client";
 
 import { CircleAlert, X } from "lucide-react";
-import { countWords, MAX_TEXT } from "@/lib/limits";
+import { MAX_TEXT } from "@/constants/limits";
+import { countWords } from "@/lib/limits";
 import { cn } from "@/lib/utils";
 import { glide, useWorkspaceLayout } from "./workspace-layout";
 
@@ -162,8 +163,7 @@ export function WorkspaceGrid({
       <section
         style={glide("input").style}
         className={cn(
-          "relative flex min-w-0 flex-col",
-          glide("input").className,
+          "relative flex min-w-0 flex-col [view-transition-class:ws]",
           !vertical && "lg:col-start-1 lg:row-start-1",
         )}
       >

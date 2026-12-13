@@ -16,6 +16,54 @@ import { cn } from "@/lib/utils";
 const LINE = 1; // live wave: line width…
 const PITCH = 3; // …and spacing, matching wavesurfer's barWidth + barGap
 const TIMELINE = 18; // px band for the start / end labels
+const SMOOTH = 3; // bars on each side averaged into a bar's height, so the outline flows instead of flickering
+
+/** Each value averaged with `radius` neighbours on each side (triangular weights: nearer counts more). */
+function smoothed(values: ArrayLike<number>, radius = SMOOTH) {
+  const out = new Float32Array(values.length);
+  for (let i = 0; i < values.length; i++) {
+    let sum = 0;
+    let weights = 0;
+    for (let k = -radius; k <= radius; k++) {
+      const j = i + k;
+      if (j < 0 || j >= values.length) continue;
+      const w = radius + 1 - Math.abs(k);
+      sum += values[j] * w;
+      weights += w;
+    }
+    out[i] = sum / weights;
+  }
+  return out;
+}
+
+/**
+ * wavesurfer render function: the usual thin bars (LINE wide, every PITCH px),
+ * but each bar is the smoothed loudness of its stretch, normalised to the
+ * loudest, so neighbouring bars don't jump up and down.
+ */
+function renderSmoothBars(channels: Array<Float32Array | number[]>, ctx: CanvasRenderingContext2D) {
+  const { width, height } = ctx.canvas;
+  const ratio = Math.max(1, window.devicePixelRatio || 1); // canvas pixels per CSS pixel, as wavesurfer uses
+  const data = channels[0];
+  const count = Math.max(1, Math.floor(width / (PITCH * ratio)));
+  const step = data.length / count;
+  const peaks = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const end = Math.min(data.length, Math.max(Math.floor(i * step) + 1, Math.floor((i + 1) * step)));
+    let peak = 0;
+    for (let j = Math.floor(i * step); j < end; j++) peak = Math.max(peak, Math.abs(data[j]));
+    peaks[i] = peak;
+  }
+  const bars = smoothed(peaks);
+  let loudest = 0;
+  for (const v of bars) loudest = Math.max(loudest, v);
+  const mid = height / 2;
+  const line = Math.max(1, Math.round(LINE * ratio));
+  for (let i = 0; i < count; i++) {
+    const half = Math.max(ratio / 2, loudest ? (bars[i] / loudest) * mid : 0);
+    ctx.fillRect(Math.round(i * PITCH * ratio), mid - half, line, half * 2);
+  }
+}
 const PLAY_EVENT = "qb:audio-play";
 
 /** mm:ss, or mm:ss.cc with `decimals` fractional digits. */
@@ -68,7 +116,8 @@ function useBoxSize<T extends HTMLElement>() {
  * <WaveView>. Pass the player to <WaveView> and <PlayButton>
  * wherever they go. Only one player plays at a time.
  */
-export function useAudioPlayer(src: string) {
+/** `src`: a URL, or a local file (a recording or upload), loaded directly. */
+export function useAudioPlayer(src: string | Blob) {
   const id = useId();
   const { resolvedTheme } = useTheme();
   // Callback ref (set by <WaveView>), kept in state so the instance is built once it exists.
@@ -84,15 +133,13 @@ export function useAudioPlayer(src: string) {
     if (!el) return;
     const instance = WaveSurfer.create({
       container: el,
-      url: src,
+      url: typeof src === "string" ? src : undefined,
       height: "auto",
       ...waveColors(el),
       // No play line: progress is shown only by the played part's colour.
       cursorWidth: 0,
-      barWidth: LINE,
-      barGap: PITCH - LINE,
-      barMinHeight: 1,
-      normalize: true,
+      // Thin bars, smoothed and normalised (see renderSmoothBars).
+      renderFunction: renderSmoothBars,
       dragToSeek: true,
       plugins: [
         HoverPlugin.create({
@@ -105,6 +152,8 @@ export function useAudioPlayer(src: string) {
       ],
     });
     ws.current = instance;
+    // A local file loads directly; a load cut short by cleanup (e.g. a new src) is not a failure.
+    if (typeof src !== "string") instance.loadBlob(src).catch(() => ws.current === instance && setFailed(true));
     const subs = [
       instance.on("ready", (d) => {
         setReady(true);
@@ -264,7 +313,7 @@ export function PlayButton({ player, className }: { player: AudioPlayer; classNa
 }
 
 /** Self-contained player: waveform with the play button on its right. */
-export function WaveformPlayer({ src, className }: { src: string; className?: string }) {
+export function WaveformPlayer({ src, className }: { src: string | Blob; className?: string }) {
   const player = useAudioPlayer(src);
   return (
     <PlayerRow player={player} className={className}>
@@ -291,25 +340,26 @@ export function PlayerRow({ player, className, children }: { player: AudioPlayer
 /* ─── Loading placeholder ────────────────────────────────────────────── */
 
 /**
- * Speech-like height (percent of the box) for bar `i`. Deterministic, so the
- * server and browser render the same placeholder.
+ * Speech-like height (percent of the box) at position x (0 = left edge, 1 = right).
+ * It depends on the position, not the bar number, so the placeholder has the
+ * same outline at every width (and on the server, before the box is measured).
  */
-function skeletonBar(i: number) {
-  // Words (loud stretches with quiet gaps between) × per-bar variation.
-  const phrase = Math.abs(Math.sin(i / 14)) ** 1.5 * (0.6 + 0.4 * Math.sin(i / 37 + 2));
-  const detail = 0.45 + 0.55 * Math.abs(Math.sin(i * 2.3 + 2 * Math.sin(i / 2.1)));
-  return Math.max(4, Math.round(phrase * detail * 95));
+function skeletonHeight(x: number) {
+  // About six words (loud stretches with quiet gaps), with a gentle swell inside each.
+  const phrase = Math.abs(Math.sin(x * 17)) ** 1.5 * (0.6 + 0.4 * Math.sin(x * 6.5 + 2));
+  const swell = 0.8 + 0.2 * Math.sin(x * 48 + 1);
+  return Math.max(4, Math.round(phrase * swell * 95));
 }
 
 /**
- * Loading skeleton for audio: thin bars in the muted wave colour, same line
- * width and spacing as the real waveform, filling the full width of its box
- * (give it a height). The bar count follows the measured width.
+ * Placeholder wave: thin bars in a faint wave colour, same line width and
+ * spacing as the real waveform, filling its box (give it a height). Pulses
+ * while loading (`animated`), still otherwise.
  */
 export function WaveSkeleton({ className, animated = true }: { className?: string; animated?: boolean }) {
   const [box, { width }] = useBoxSize<HTMLDivElement>();
   // Before the first measurement (and on the server) render a typical width.
-  const count = Math.max(1, Math.floor(((width || 720) + PITCH - LINE) / PITCH));
+  const count = Math.max(2, Math.floor(((width || 720) + PITCH - LINE) / PITCH));
   return (
     <div
       ref={box}
@@ -317,8 +367,30 @@ export function WaveSkeleton({ className, animated = true }: { className?: strin
       className={cn("flex h-full w-full items-center justify-between overflow-hidden", animated && "animate-pulse", className)}
     >
       {Array.from({ length: count }, (_, i) => (
-        <span key={i} className="shrink-0 bg-(--wave) opacity-50" style={{ width: LINE, height: `${skeletonBar(i)}%` }} />
+        <span
+          key={i}
+          className="shrink-0 bg-(--wave) opacity-30"
+          style={{ width: LINE, height: `${skeletonHeight(i / (count - 1))}%` }}
+        />
       ))}
+    </div>
+  );
+}
+
+/**
+ * The one placeholder for audio that isn't there yet (empty card, round
+ * running, sample loading). It has the player's exact layout (time band, wave,
+ * play button on the right) so when the audio arrives only the wave changes.
+ */
+export function WaveSlot({ className, animated = true }: { className?: string; animated?: boolean }) {
+  return (
+    <div aria-hidden className={cn("flex min-w-0 items-stretch gap-3", className)}>
+      <div className="relative min-w-0 flex-1" style={{ marginTop: TIMELINE }}>
+        <WaveSkeleton className="absolute inset-0" animated={animated} />
+      </div>
+      <div className="grid shrink-0 place-items-center" style={{ paddingTop: TIMELINE }}>
+        <span className="bg-foreground/[0.07] size-10 rounded-full" />
+      </div>
     </div>
   );
 }
@@ -348,8 +420,9 @@ export function LiveWave({ analyser, className }: { analyser: AnalyserNode; clas
       const mid = size.height / 2;
       const amp = size.height / 2 - 4;
       ctx.fillStyle = color;
-      for (let i = 0; i < history.length; i++) {
-        const y = Math.max(0.5, Math.min(1, history[i] * 1.6) * amp);
+      const bars = smoothed(history, 2); // a lighter touch, so the newest sound still shows at once
+      for (let i = 0; i < bars.length; i++) {
+        const y = Math.max(0.5, Math.min(1, bars[i] * 1.6) * amp);
         ctx.fillRect(i * PITCH, mid - y, LINE, y * 2);
       }
       frame = requestAnimationFrame(draw);

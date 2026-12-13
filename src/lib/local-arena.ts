@@ -16,7 +16,8 @@ import { datasetDetail, datasetOutputs, getPrompt, listDatasets, noDatasetOutput
 import { placeholderOutputs, runDemo } from "./inference/demo";
 import type { InferenceRequest } from "./inference/types";
 import { leaderboard, parseLeaderboardQuery, revealRatings } from "./leaderboard";
-import { countWords, MAX_WORDS } from "./limits";
+import { MAX_AUDIO_BYTES, MAX_AUDIO_SIZE, MAX_WORDS } from "@/constants/limits";
+import { countWords } from "./limits";
 import { getModel, MAX_BATTLE_SIZE, toModelInfo } from "./models";
 import type { Vote } from "./store";
 import { eligibleModels, inScope, outOfScope, shuffle } from "./support";
@@ -125,6 +126,7 @@ async function toRequest(body: FormData | Record<string, unknown>): Promise<Infe
   if (body instanceof FormData) {
     const audio = body.get("audio");
     if (!(audio instanceof Blob) || audio.size === 0) fail("Record or upload some audio.");
+    if (audio.size > MAX_AUDIO_BYTES) fail(`Audio must be smaller than ${MAX_AUDIO_SIZE}.`, 413);
     return { task: "asr", language: language(body.get("language")), audio: { bytes: await audio.arrayBuffer(), type: audio.type } };
   }
   if (body.task === "translation") {

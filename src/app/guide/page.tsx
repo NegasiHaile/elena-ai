@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { APP_NAME } from "@/constants/app";
 import { DOMAINS } from "@/constants/domains";
-import { MAX_WORDS } from "@/lib/limits";
+import { MAX_WORDS } from "@/constants/limits";
 import { asset } from "@/lib/static";
 
 export const metadata: Metadata = {
@@ -240,6 +240,8 @@ export default function GuidePage() {
                 width={1280}
                 height={860}
                 unoptimized
+                // The first screenshot is on screen when the page opens; the rest load as you scroll.
+                loading={i === 0 ? "eager" : "lazy"}
                 className="h-auto w-full"
               />
             </a>
