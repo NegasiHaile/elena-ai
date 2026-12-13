@@ -8,7 +8,7 @@ You will need to read the source language and be fluent in the target language.
 
 ## 1. Choose the languages
 
-![The language bar, with English on the left and Tigrinya on the right](../../public/guide/mt-1-languages.png)
+![The language bar, with English on the left and Tigrinya on the right](../../public/guide/mt-1-languages.webp)
 
 At the top of the page, the left side is the language of the text (**from**) and the right side is the language to translate it into (**to**).
 
@@ -19,7 +19,7 @@ Pick a target language that you speak well: you will be judging translations int
 
 ## 2. Check the text
 
-![The Data menu set to Health sample data, and the text box with the English text](../../public/guide/mt-2-text.png)
+![The Data menu set to Health sample data, and the text box with the English text](../../public/guide/mt-2-text.webp)
 
 The **Data** menu on the right says where the text comes from:
 
@@ -30,7 +30,7 @@ Read the text in the box before you go on, so you know what the translations sho
 
 ## 3. Translate
 
-![After clicking Translate: three translations, labelled Model A, Model B and Model C](../../public/guide/mt-3-translate.png)
+![After clicking Translate: three translations, labelled Model A, Model B and Model C](../../public/guide/mt-3-translate.webp)
 
 Click **Translate**. After a moment, two or three translations appear on the right, labelled **Model A**, **Model B** and **Model C**. The labels are anonymous; the real model names are hidden until you submit.
 
@@ -42,13 +42,13 @@ Read each translation carefully and compare it with the original text. Things to
 
 ## 4. Put the translations in order
 
-![The ↑ and ↓ arrows on each card; Model B has been moved to the top](../../public/guide/mt-4-order.png)
+![The ↑ and ↓ arrows on each card; Model B has been moved to the top](../../public/guide/mt-4-order.webp)
 
 Use the **↑** and **↓** arrows on each card to put the translations in order, **best at the top**. In the example, Model B was the best, so it was moved up to first place.
 
 ## 5. Score each translation
 
-![Stars given: Model B 5, Model A 4, Model C 2](../../public/guide/mt-5-score.png)
+![Stars given: Model B 5, Model A 4, Model C 2](../../public/guide/mt-5-score.webp)
 
 Give every translation a score from **1 to 5 stars** by clicking a star:
 
@@ -66,19 +66,19 @@ The scores also decide the final ranking: a translation with more stars is ranke
 
 ## 6. Pick the domain
 
-![The domain bar with Health selected](../../public/guide/mt-6-domain.png)
+![The domain bar with Health selected](../../public/guide/mt-6-domain.webp)
 
 Choose the topic the text is about: **General, Health, Agriculture, Education, Sport** or **Legal**. Sample texts come with their domain already selected (here, _Health_); change it if it doesn't fit. Anything that isn't one of the named topics belongs in **General**.
 
 ## 7. Submit
 
-![The Submit button, ready to click](../../public/guide/mt-7-submit.png)
+![The Submit button, ready to click](../../public/guide/mt-7-submit.webp)
 
 When every translation is in order and scored and the domain is set, click **Submit**. Each round takes one submission, so check your answers first.
 
 ## 8. See the results
 
-![After submitting: model names revealed, with #1, #2 and #3 next to the stars](../../public/guide/mt-8-reveal.png)
+![After submitting: model names revealed, with #1, #2 and #3 next to the stars](../../public/guide/mt-8-reveal.webp)
 
 Your evaluation is recorded and the page shows:
 
@@ -88,7 +88,7 @@ Your evaluation is recorded and the page shows:
 
 ## 9. Go on to the next text
 
-![Prev and Next to move between sample texts, and Next prompt to start the next round](../../public/guide/mt-9-next.png)
+![Prev and Next to move between sample texts, and Next prompt to start the next round](../../public/guide/mt-9-next.webp)
 
 - Click **Next prompt** to load the next sample text and start a new round.
 - Use **Prev** and **Next** to move between the sample texts yourself (the counter shows where you are, for example _1/17_).

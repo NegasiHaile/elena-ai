@@ -1,6 +1,15 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Copy, Languages, Mic, Volume2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Copy,
+  Languages,
+  Mic,
+  Volume2,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -11,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { ActionButton, OutlineButton } from "./buttons";
 import { DomainChips } from "./domain-chips";
 import { StarRating } from "./star-rating";
+import { glide, useWorkspaceLayout } from "./workspace-layout";
 import type { BattleOutput } from "@/lib/inference/types";
 import type { Battle } from "./use-battle";
 import { PlayerRow, useAudioPlayer, WaveSkeleton, WaveView } from "./waveform";
@@ -19,9 +29,18 @@ const SLOTS = ["A", "B", "C"];
 // Audio cards keep the same 132px height as text cards: 8 + 72 + 8 body + 44 bar.
 const AUDIO_BODY = "flex flex-col py-2";
 const AUDIO_WAVE = "h-auto min-h-[72px] flex-1";
-const TASK_ICON = { translation: Languages, asr: Mic, tts: Volume2 } satisfies Record<Task, unknown>;
+const TASK_ICON = {
+  translation: Languages,
+  asr: Mic,
+  tts: Volume2,
+} satisfies Record<Task, unknown>;
 
-export type Pager = { index: number; total: number; onPrev: () => void; onNext: () => void };
+export type Pager = {
+  index: number;
+  total: number;
+  onPrev: () => void;
+  onNext: () => void;
+};
 
 type Props = {
   task: Task;
@@ -36,7 +55,10 @@ type Props = {
 /** Right-hand column: 1–3 anonymous outputs, ranked by order (↑/↓) and scored with stars (one output: stars only). */
 export function EvalPanel(props: Props) {
   const { state } = props.battle;
-  const arrived = state.status === "rating" || state.status === "revealed" ? state.outputs.length : null;
+  const arrived =
+    state.status === "rating" || state.status === "revealed"
+      ? state.outputs.length
+      : null;
   // Placeholder cards keep the last round's count (the maximum at first), so the
   // layout only changes when real outputs arrive.
   const [placeholders, setPlaceholders] = useState(MAX_BATTLE_SIZE);
@@ -44,14 +66,25 @@ export function EvalPanel(props: Props) {
   // The last round's outputs stay on screen (dimmed) while the next round runs.
   // A deliberate "New round" (or a failed run) returns to idle and clears them,
   // and a fresh run (e.g. another language) doesn't show them.
-  const live = state.status === "rating" || state.status === "revealed" ? state.outputs : null;
+  const live =
+    state.status === "rating" || state.status === "revealed"
+      ? state.outputs
+      : null;
   const [previous, setPrevious] = useState<BattleOutput[] | null>(null);
   if (live && live !== previous) setPrevious(live);
   if (state.status === "idle" && previous) setPrevious(null);
   // Fresh rating state for every round.
-  const key = state.status === "rating" || state.status === "revealed" ? state.token : state.status;
+  const key =
+    state.status === "rating" || state.status === "revealed"
+      ? state.token
+      : state.status;
   return (
-    <Panel key={key} {...props} placeholders={placeholders} stale={state.status === "running" && !state.fresh ? previous : null} />
+    <Panel
+      key={key}
+      {...props}
+      placeholders={placeholders}
+      stale={state.status === "running" && !state.fresh ? previous : null}
+    />
   );
 }
 
@@ -68,8 +101,13 @@ function Panel({
 }: Props & { placeholders: number; stale: BattleOutput[] | null }) {
   const { state, vote, reset } = battle;
   // Rounds have 1–3 outputs; until they arrive, show the placeholder count.
-  const count = state.status === "rating" || state.status === "revealed" ? state.outputs.length : placeholders;
-  const [order, setOrder] = useState(() => Array.from({ length: count }, (_, i) => i)); // slot indices, top = best
+  const count =
+    state.status === "rating" || state.status === "revealed"
+      ? state.outputs.length
+      : placeholders;
+  const [order, setOrder] = useState(() =>
+    Array.from({ length: count }, (_, i) => i),
+  ); // slot indices, top = best
   const [scores, setScores] = useState<number[]>(() => Array(count).fill(0)); // per slot
 
   const rating = state.status === "rating";
@@ -77,13 +115,27 @@ function Panel({
   const locked = !rating || state.submitting;
   // Only one model supports the selection: rate it, nothing to rank.
   const solo = (rating || revealed) && count === 1;
-  const missing = scores.some((s) => s === 0) ? (solo ? "Rate the output." : "Rate every output.") : !domain ? "Pick a domain." : null;
+  const missing = scores.some((s) => s === 0)
+    ? solo
+      ? "Rate the output."
+      : "Rate every output."
+    : !domain
+      ? "Pick a domain."
+      : null;
   const Icon = TASK_ICON[task];
+  // Vertical layout: the outputs sit side by side, so the order runs left (best) to right.
+  const vertical = useWorkspaceLayout() === "vertical";
+  const [Earlier, Later, earlier, later, arrows] = vertical
+    ? [ArrowLeft, ArrowRight, "left", "right", "← →"]
+    : [ArrowUp, ArrowDown, "up", "down", "↑ ↓"];
 
   function move(position: number, dir: -1 | 1) {
     setOrder((prev) => {
       const next = [...prev];
-      [next[position], next[position + dir]] = [next[position + dir], next[position]];
+      [next[position], next[position + dir]] = [
+        next[position + dir],
+        next[position],
+      ];
       return next;
     });
   }
@@ -98,7 +150,15 @@ function Panel({
 
   return (
     <>
-      <ol className="flex min-w-0 flex-col gap-3.5 lg:col-start-2 lg:row-start-1" aria-label="Outputs, best first">
+      <ol
+        className={cn(
+          "min-w-0 gap-3.5",
+          vertical
+            ? "grid grid-cols-[repeat(auto-fit,minmax(360px,1fr))]"
+            : "flex flex-col lg:col-start-2 lg:row-start-1",
+        )}
+        aria-label="Outputs, best first"
+      >
         {order.map((slot, position) => {
           // While the next round runs, the previous outputs stay in place, dimmed.
           const fresh = rating || revealed ? state.outputs[slot] : null;
@@ -128,17 +188,27 @@ function Panel({
           const controls = (
             <>
               {solo ? null : result ? (
-                <span className="text-muted-foreground font-mono text-xs">#{result.rank}</span>
+                <span className="text-muted-foreground font-mono text-xs">
+                  #{result.rank}
+                </span>
               ) : (
                 <div className="flex w-[52px] justify-end gap-0.5">
                   {position > 0 && (
-                    <IconButton label={`Move model ${SLOTS[slot]} up`} disabled={locked} onClick={() => move(position, -1)}>
-                      <ArrowUp />
+                    <IconButton
+                      label={`Move model ${SLOTS[slot]} ${earlier}`}
+                      disabled={locked}
+                      onClick={() => move(position, -1)}
+                    >
+                      <Earlier />
                     </IconButton>
                   )}
                   {position < order.length - 1 && (
-                    <IconButton label={`Move model ${SLOTS[slot]} down`} disabled={locked} onClick={() => move(position, 1)}>
-                      <ArrowDown />
+                    <IconButton
+                      label={`Move model ${SLOTS[slot]} ${later}`}
+                      disabled={locked}
+                      onClick={() => move(position, 1)}
+                    >
+                      <Later />
                     </IconButton>
                   )}
                 </div>
@@ -147,7 +217,9 @@ function Panel({
                 label={`Score for model ${SLOTS[slot]}`}
                 value={scores[slot]}
                 readOnly={locked}
-                onChange={(v) => setScores((prev) => prev.map((s, i) => (i === slot ? v : s)))}
+                onChange={(v) =>
+                  setScores((prev) => prev.map((s, i) => (i === slot ? v : s)))
+                }
               />
             </>
           );
@@ -156,13 +228,22 @@ function Panel({
 
           if (output?.kind === "audio") {
             return (
-              <AudioCard key={slot} src={output.audio} pill={pill} controls={controls} highlight={highlight} stale={!!old} />
+              <AudioCard
+                slot={slot}
+                key={slot}
+                src={output.audio}
+                pill={pill}
+                controls={controls}
+                highlight={highlight}
+                stale={!!old}
+              />
             );
           }
 
           return (
             <CardFrame
               key={slot}
+              slot={slot}
               pill={pill}
               controls={controls}
               highlight={highlight}
@@ -172,16 +253,25 @@ function Panel({
                 output?.kind === "text" && (
                   <button
                     type="button"
-                    onClick={() => navigator.clipboard.writeText(output.text).then(() => toast.success("Copied"))}
+                    onClick={() =>
+                      navigator.clipboard
+                        .writeText(output.text)
+                        .then(() => toast.success("Copied"))
+                    }
                     className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
                   >
-                    <Copy className="size-3.5" /> Copy
+                    <Copy className="size-3.5" />
+                    {/* Side-by-side cards are narrower: icon only. */}
+                    <span className={cn(vertical && "sr-only")}>Copy</span>
                   </button>
                 )
               }
             >
               {output?.kind === "text" ? (
-                <p dir={outputDir} className="text-[17px] leading-[1.7] break-words whitespace-pre-wrap">
+                <p
+                  dir={outputDir}
+                  className="text-[17px] leading-[1.7] break-words whitespace-pre-wrap"
+                >
                   {output.text}
                 </p>
               ) : state.status === "running" ? (
@@ -200,61 +290,94 @@ function Panel({
                   {emptyText}
                 </div>
               ) : (
-                <p className="text-muted-foreground/60 text-[19px] leading-[1.7]">{emptyText}</p>
+                <p className="text-muted-foreground/60 text-[19px] leading-[1.7]">
+                  {emptyText}
+                </p>
               )}
             </CardFrame>
           );
         })}
       </ol>
 
-      <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-2">
-      <DomainChips value={domain} onChange={onDomainChange} disabled={revealed} />
-
-      {/* Prev / Next through the samples on the left, the round's action on the right. */}
-      <div className="flex flex-wrap items-center gap-3">
-        {pager && (
-          <div className="flex items-center gap-2">
-            <PagerButton onClick={pager.onPrev} disabled={state.status === "running" || pager.index === 0}>
-              Prev
-            </PagerButton>
-            <span className="min-w-12 text-center font-mono text-sm font-semibold tabular-nums">
-              {pager.index + 1}/{pager.total}
-            </span>
-            <PagerButton onClick={pager.onNext} disabled={state.status === "running" || pager.index === pager.total - 1}>
-              Next
-            </PagerButton>
-          </div>
+      <div
+        style={glide("controls").style}
+        className={cn(
+          "min-w-0 space-y-4",
+          glide("controls").className,
+          !vertical && "lg:col-start-2 lg:row-start-2",
         )}
-        <div className="ml-auto flex items-center gap-2">
-          {revealed ? (
-            <ActionButton onClick={pager && pager.index < pager.total - 1 ? pager.onNext : reset}>
-              {pager && pager.index < pager.total - 1 ? "Next prompt" : "New round"}
-            </ActionButton>
-          ) : (
-            <ActionButton disabled={!rating || state.submitting} onClick={submit}>
-              {rating && state.submitting ? "Submitting…" : "Submit"}
-            </ActionButton>
+      >
+        <DomainChips
+          value={domain}
+          onChange={onDomainChange}
+          disabled={revealed}
+        />
+
+        {/* Prev / Next through the samples on the left, the round's action on the right. */}
+        <div className="flex flex-wrap items-center gap-3">
+          {pager && (
+            <div className="flex items-center gap-2">
+              <PagerButton
+                onClick={pager.onPrev}
+                disabled={state.status === "running" || pager.index === 0}
+              >
+                Prev
+              </PagerButton>
+              <span className="min-w-12 text-center font-mono text-sm font-semibold tabular-nums">
+                {pager.index + 1}/{pager.total}
+              </span>
+              <PagerButton
+                onClick={pager.onNext}
+                disabled={
+                  state.status === "running" || pager.index === pager.total - 1
+                }
+              >
+                Next
+              </PagerButton>
+            </div>
           )}
+          <div className="ml-auto flex items-center gap-2">
+            {revealed ? (
+              <ActionButton
+                onClick={
+                  pager && pager.index < pager.total - 1 ? pager.onNext : reset
+                }
+              >
+                {pager && pager.index < pager.total - 1
+                  ? "Next prompt"
+                  : "New round"}
+              </ActionButton>
+            ) : (
+              <ActionButton
+                disabled={!rating || state.submitting}
+                onClick={submit}
+              >
+                {rating && state.submitting ? "Submitting…" : "Submit"}
+              </ActionButton>
+            )}
+          </div>
         </div>
-      </div>
 
-      <p className="text-muted-foreground text-xs">
-        {revealed
-          ? "Thanks — your evaluation was recorded. Model names are now revealed."
-          : rating && solo
-            ? "Only one model supports this language so far: give it a score, pick the domain, then submit. The model is hidden until you submit."
-            : rating
-            ? "Order outputs best to worst with ↑ ↓, give each a score, pick the domain, then submit. Models are hidden until you submit."
-            : "Model names stay hidden until you submit your evaluation."}
-        {task === "translation" && (
-          <>
-            {" "}
-            <Link href="/guide" className="text-foreground/80 hover:text-foreground underline underline-offset-2">
-              How to evaluate
-            </Link>
-          </>
-        )}
-      </p>
+        <p className="text-muted-foreground text-xs">
+          {revealed
+            ? "Thanks — your evaluation was recorded. Model names are now revealed."
+            : rating && solo
+              ? "Only one model supports this language so far: give it a score, pick the domain, then submit. The model is hidden until you submit."
+              : rating
+                ? `Order outputs best to worst with ${arrows}, give each a score, pick the domain, then submit. Models are hidden until you submit.`
+                : "Model names stay hidden until you submit your evaluation."}
+          {task === "translation" && (
+            <>
+              {" "}
+              <Link
+                href="/guide"
+                className="text-foreground/80 hover:text-foreground underline underline-offset-2"
+              >
+                How to evaluate
+              </Link>
+            </>
+          )}
+        </p>
       </div>
     </>
   );
@@ -262,6 +385,7 @@ function Panel({
 
 /** Card shell: content on top; bottom bar with model label, centre slot and ranking controls. */
 function CardFrame({
+  slot,
   children,
   pill,
   center,
@@ -278,10 +402,14 @@ function CardFrame({
   /** Previous round's output, shown while the next round loads. */
   stale?: boolean;
   bodyClassName?: string;
+  /** Slot index (A = 0), naming the card for the layout switch's animation. */
+  slot: number;
 }) {
   return (
     <li
+      style={glide(`card-${slot}`).style}
       className={cn(
+        glide(`card-${slot}`).className,
         "flex min-h-[132px] flex-1 flex-col overflow-hidden rounded-lg border border-(--surface-border) bg-(--surface) transition-shadow",
         highlight && "ring-1 ring-brand/40",
       )}
@@ -289,14 +417,20 @@ function CardFrame({
       <div
         aria-busy={stale || undefined}
         // A long output scrolls inside the card, so the footer (label, ranking, stars) always stays visible.
-        className={cn("min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 pb-3 transition-opacity", stale && "animate-pulse opacity-45", bodyClassName)}
+        className={cn(
+          "min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 pb-3 transition-opacity",
+          stale && "animate-pulse opacity-45",
+          bodyClassName,
+        )}
       >
         {children}
       </div>
       {/* The Model tab sits in the card's bottom corner; everything else shares its height and centre line. */}
       <div className="flex h-11 shrink-0 items-end gap-3 pr-3">
         {pill}
-        <div className="flex h-8 flex-1 items-center justify-center gap-2.5">{center}</div>
+        <div className="flex h-8 flex-1 items-center justify-center gap-2.5">
+          {center}
+        </div>
         <div className="flex h-8 shrink-0 items-center gap-3">{controls}</div>
       </div>
     </li>
@@ -309,6 +443,7 @@ function AudioCard({
   ...frame
 }: {
   src: string;
+  slot: number;
   pill: React.ReactNode;
   controls: React.ReactNode;
   highlight?: boolean;
@@ -349,11 +484,18 @@ function IconButton({
   );
 }
 
-function PagerButton({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
+function PagerButton({
+  onClick,
+  disabled,
+  children,
+}: {
+  onClick: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <OutlineButton onClick={onClick} disabled={disabled}>
       {children}
     </OutlineButton>
   );
 }
-

@@ -3,6 +3,7 @@
 import { CircleAlert, X } from "lucide-react";
 import { countWords, MAX_TEXT } from "@/lib/limits";
 import { cn } from "@/lib/utils";
+import { glide, useWorkspaceLayout } from "./workspace-layout";
 
 /**
  * The input box shared by every task: content on top, then a bottom bar with
@@ -25,6 +26,8 @@ export function InputPane({
   error?: React.ReactNode;
   className?: string;
 }) {
+  // On top of the outputs (vertical layout) the box can be shorter.
+  const vertical = useWorkspaceLayout() === "vertical";
   return (
     <div
       className={cn(
@@ -34,7 +37,12 @@ export function InputPane({
         className,
       )}
     >
-      <div className="relative flex min-h-[240px] flex-1 flex-col lg:min-h-[380px]">
+      <div
+        className={cn(
+          "relative flex min-h-[240px] flex-1 flex-col",
+          vertical ? "min-h-[200px]" : "lg:min-h-[380px]",
+        )}
+      >
         {children}
         {onClear && (
           <button
@@ -49,12 +57,17 @@ export function InputPane({
       </div>
       <div className="flex min-h-12 items-end justify-between gap-3 pl-4">
         {error ? (
-          <p role="alert" className="text-destructive flex min-w-0 items-start gap-1.5 self-center text-xs leading-snug">
+          <p
+            role="alert"
+            className="text-destructive flex min-w-0 items-start gap-1.5 self-center text-xs leading-snug"
+          >
             <CircleAlert className="mt-px size-3.5 shrink-0" />
             <span className="line-clamp-2">{error}</span>
           </p>
         ) : (
-          <div className="text-muted-foreground min-w-0 truncate pb-4 font-mono text-xs tabular-nums">{meta}</div>
+          <div className="text-muted-foreground min-w-0 truncate pb-4 font-mono text-xs tabular-nums">
+            {meta}
+          </div>
         )}
         {/* The action is attached to the bottom-right corner, mirroring the output cards' model tab (but larger). */}
         <div className="shrink-0 [&>button]:h-12 [&>button]:rounded-none [&>button]:rounded-tl-lg [&>button]:px-7 [&>button]:text-[15px] [&>button]:font-semibold">
@@ -91,7 +104,10 @@ export function SourceText({
     <InputPane
       onClear={value && !disabled ? () => onChange("") : undefined}
       action={action}
-      error={over && `${words} / ${maxWords} words. Remove ${extra} ${extra === 1 ? "word" : "words"} to continue.`}
+      error={
+        over &&
+        `${words} / ${maxWords} words. Remove ${extra} ${extra === 1 ? "word" : "words"} to continue.`
+      }
       meta={
         <span className={cn(over && "text-destructive")}>
           {words} / {maxWords} words
@@ -120,15 +136,39 @@ export function SourceText({
 }
 
 /**
- * Two-column workspace. Row 1: the input box (left) and the output cards
- * (right) stretch to the same height so their tops and bottoms line up.
- * Row 2 (right): domain chips and buttons. `right` is the
- * <EvalPanel>, which places its own pieces into those two rows.
+ * The workspace. Horizontal (default): two columns; row 1 has the input box
+ * (left) and the output cards (right), stretched to the same height so their
+ * tops and bottoms line up, and row 2 (right) has the domain chips and buttons.
+ * Vertical: one column, with the input on top, the output cards side by side,
+ * then the chips and buttons. `right` is the <EvalPanel>, which places its own
+ * pieces into those rows. The layout toggle is in the site header.
  */
-export function WorkspaceGrid({ left, right }: { left: React.ReactNode; right: React.ReactNode }) {
+export function WorkspaceGrid({
+  left,
+  right,
+}: {
+  left: React.ReactNode;
+  right: React.ReactNode;
+}) {
+  const layout = useWorkspaceLayout();
+  const vertical = layout === "vertical";
   return (
-    <div className="grid grid-cols-1 gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <section className="flex min-w-0 flex-col lg:col-start-1 lg:row-start-1">{left}</section>
+    <div
+      className={cn(
+        "grid grid-cols-1 gap-x-6 gap-y-4",
+        !vertical && "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
+      )}
+    >
+      <section
+        style={glide("input").style}
+        className={cn(
+          "relative flex min-w-0 flex-col",
+          glide("input").className,
+          !vertical && "lg:col-start-1 lg:row-start-1",
+        )}
+      >
+        {left}
+      </section>
       {right}
     </div>
   );

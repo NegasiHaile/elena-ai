@@ -23,7 +23,7 @@ type Step = {
 const STEPS: Step[] = [
   {
     title: "Choose the languages",
-    image: "mt-1-languages.png",
+    image: "mt-1-languages.webp",
     alt: "The language bar, with English on the left and Tigrinya on the right",
     body: (
       <>
@@ -41,7 +41,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Check the text",
-    image: "mt-2-text.png",
+    image: "mt-2-text.webp",
     alt: "The Data menu set to Health sample data, and the text box with the English text",
     body: (
       <>
@@ -62,7 +62,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Translate",
-    image: "mt-3-translate.png",
+    image: "mt-3-translate.webp",
     alt: "After clicking Translate: three translations, labelled Model A, Model B and Model C",
     body: (
       <>
@@ -87,7 +87,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Put the translations in order",
-    image: "mt-4-order.png",
+    image: "mt-4-order.webp",
     alt: "The up and down arrows on each card; Model B has been moved to the top",
     body: (
       <p>
@@ -98,7 +98,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Score each translation",
-    image: "mt-5-score.png",
+    image: "mt-5-score.webp",
     alt: "Stars given: Model B 5, Model A 4, Model C 2",
     body: (
       <>
@@ -129,7 +129,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Pick the domain",
-    image: "mt-6-domain.png",
+    image: "mt-6-domain.webp",
     alt: "The domain bar with Health selected",
     body: (
       <p>
@@ -141,7 +141,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Submit",
-    image: "mt-7-submit.png",
+    image: "mt-7-submit.webp",
     alt: "The Submit button, ready to click",
     body: (
       <p>
@@ -152,7 +152,7 @@ const STEPS: Step[] = [
   },
   {
     title: "See the results",
-    image: "mt-8-reveal.png",
+    image: "mt-8-reveal.webp",
     alt: "After submitting: model names revealed, with #1, #2 and #3 next to the stars",
     body: (
       <>
@@ -173,7 +173,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Go on to the next text",
-    image: "mt-9-next.png",
+    image: "mt-9-next.webp",
     alt: "Prev and Next to move between sample texts, and Next prompt to start the next round",
     body: (
       <ul>

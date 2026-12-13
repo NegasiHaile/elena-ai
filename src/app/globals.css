@@ -142,3 +142,25 @@
     cursor: pointer;
   }
 }
+
+/*
+ * Workspace layout switch (src/components/eval/workspace-layout.tsx): the input,
+ * output cards and controls glide and resize to their new place. Each
+ * snapshot keeps its natural size, pinned top-left and clipped to the moving box,
+ * so text doesn't stretch while the box changes shape.
+ */
+::view-transition-group(*.ws) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-image-pair(*.ws) {
+  overflow: hidden;
+  border-radius: var(--radius-lg, 0.5rem);
+}
+::view-transition-old(*.ws),
+::view-transition-new(*.ws) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+  animation-duration: 420ms;
+}
