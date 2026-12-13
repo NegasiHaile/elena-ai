@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Copy, Languages, Mic, Volume2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { DomainId } from "@/constants/domains";
@@ -245,6 +246,14 @@ function Panel({
             : rating
             ? "Order outputs best to worst with ↑ ↓, give each a score, pick the domain, then submit. Models are hidden until you submit."
             : "Model names stay hidden until you submit your evaluation."}
+        {task === "translation" && (
+          <>
+            {" "}
+            <Link href="/guide" className="text-foreground/80 hover:text-foreground underline underline-offset-2">
+              How to evaluate
+            </Link>
+          </>
+        )}
       </p>
       </div>
     </>

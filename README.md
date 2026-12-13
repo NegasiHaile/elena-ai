@@ -29,6 +29,8 @@ Each vote is tagged with one of 6 domains: General, Health, Agriculture, Educati
 3. Order the outputs best to worst (↑ ↓), give each 1–5 stars and pick the domain.
 4. Submit: the model names are revealed and the vote is added to the leaderboard.
 
+For a step-by-step walkthrough of one translation round, with screenshots, open **Guide** in the app (`/guide`) or read [docs/guide/mt-evaluation.md](docs/guide/mt-evaluation.md).
+
 If only one model supports a language, the round shows that single output to rate with stars. It counts towards votes and the average score, but not towards the ranking.
 
 Which model sits behind each slot is sealed in an AES-256-GCM token, so the browser cannot see or change it before voting. Each round accepts exactly one vote.
