@@ -90,8 +90,8 @@ export function LeaderboardView({ query: current, data }: { query: LeaderboardQu
         </Link>
       </header>
 
-      <div className="space-y-4">
-        {/* Services: underline tabs on a divider; domains below: filled tabs. */}
+      <div>
+        {/* Services: underline tabs on a divider; domains: a bar hanging from that divider. */}
         <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b">
           <TabStrip label="Service" className="-mb-px max-w-full">
             {SERVICE_LIST.map(({ task: t, short, name, icon }) => (
@@ -103,12 +103,12 @@ export function LeaderboardView({ query: current, data }: { query: LeaderboardQu
           </TabStrip>
           <LeaderboardFilters key={task} languages={filterLanguages} sides={sides} query={query(task, domain)} />
         </div>
-        <TabStrip label="Domain">
-          <TabLink href={href(task, "all")} icon={LayoutGrid} current={domain === "all"}>
+        <TabStrip label="Domain" bar>
+          <TabLink href={href(task, "all")} icon={LayoutGrid} current={domain === "all"} variant="segment">
             All
           </TabLink>
           {DOMAINS.map((d) => (
-            <TabLink key={d.id} href={href(task, d.id)} icon={d.icon} current={d.id === domain}>
+            <TabLink key={d.id} href={href(task, d.id)} icon={d.icon} current={d.id === domain} variant="segment">
               {d.label}
             </TabLink>
           ))}

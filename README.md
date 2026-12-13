@@ -20,7 +20,7 @@ _Elena_: winner of winners, the one that has won every competition.
 
 English, French and Chinese are _bridge_ languages for translation only, so people (for example refugees) can judge translation between their language and the languages they need. Every translation has an African language on at least one side.
 
-Each vote is tagged with one of 13 domains: General, Health, Education, Agriculture, Sport, Culture, News, Politics, Tech, Legal, Construction, Business and Environment.
+Each vote is tagged with one of 6 domains: General, Health, Agriculture, Education, Sport and Legal. We focus on these for now; every other topic counts as General. More domains, such as Culture, Business, Environment and Politics, will be added later.
 
 ## How a round works
 
@@ -104,7 +104,7 @@ Languages, services, domains and the app name each live in one file under `src/c
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/constants/languages.ts`      | Every language: name, native name, ISO 639-1 / 639-3 codes, which services it is offered for (`services: { mt, asr, tts }`) and the code each model family uses (`models`) |
 | `src/constants/services.ts`       | MT, ASR and TTS: labels, descriptions, page links and icons                                                                                                                |
-| `src/constants/domains.ts`        | The 13 domains: labels, descriptions and icons                                                                                                                             |
+| `src/constants/domains.ts`        | The 6 domains: labels, descriptions and icons                                                                                                                              |
 | `src/constants/app.ts`            | App name, tagline and the meaning of the name                                                                                                                              |
 
 A language appears for a service only when its flag is `true`. It also needs a model code for that service: in development the server logs a warning for any language that has a service switched on but no model to run it. Language and domain ids are stored with every vote, so don't change them for existing entries.
@@ -178,5 +178,6 @@ All logo versions are generated from `public/logo.png` (orange wordmark on black
 - Move the vote ledger to Postgres (only `src/lib/store.ts` changes).
 - Add rate limiting and sign-in to reduce vote spam.
 - Rebuild the leaderboard from the real vote ledger on a schedule (`npm run build:leaderboard -- --votes …`).
+- Add more domains, such as Culture, Business, Environment and Politics (a line each in `src/constants/domains.ts`).
 - Add confidence intervals to the leaderboard.
 - Replace the machine-translated samples with human-written sample sets per language.

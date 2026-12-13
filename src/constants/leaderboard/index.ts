@@ -1,6 +1,6 @@
 import type { DomainId } from "@/constants/domains";
 import type { Service } from "@/constants/services";
-import data from "./leaderboard-2026-12-12.json";
+import data from "./leaderboard-2026-12-13.json";
 
 /**
  * The leaderboard: one board per service × domain × language scope, from

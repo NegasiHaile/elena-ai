@@ -82,7 +82,8 @@ export default async function AboutPage() {
           })}
         </div>
         <p className="text-muted-foreground text-sm">
-          Domains: {DOMAINS.map((d) => d.label).join(", ")}.
+          Domains: {DOMAINS.map((d) => d.label).join(", ")}. We focus on these for now, with every other topic under
+          General; more domains, such as Culture, Business, Environment and Politics, will follow.
         </p>
       </section>
 
