@@ -1,0 +1,66 @@
+{
+  "$schema": "./schema.json",
+  "language": "am",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator. Crop, pest and disease names (teff, rust, locust, coffee berry disease) in particular need checking by a fluent speaker."
+  },
+  "samples": {
+    "teff-row-planting": [
+      {
+        "text": "ጤፍን በብተና ከመዝራት ይልቅ በ20 ሳ.ሜ ርቀት በመስመር ይዝሩ፤ በሄክታር 5 ኪ.ግ ገደማ ዘር ይጠቀሙ። በመስመር መዝራት ዘር ይቆጥባል፣ አረም ማረምን ያቀላል፣ ምርትዎንም ሊጨምር ይችላል።",
+        "quality": "good"
+      },
+      {
+        "text": "ጤፍን በብተና ከመዝራት ይልቅ በ20 ሳ.ሜ ርቀት በመስመር ይዝሩ፤ በሄክታር 5 ኪ.ግ ገደማ ዘር ይጠቀሙ።",
+        "quality": "fair",
+        "note": "Incomplete: leaves out why row planting helps."
+      }
+    ],
+    "wheat-rust": [
+      {
+        "text": "በስንዴዎ ቅጠል ላይ ብርቱካናማ-ቡናማ ዱቄት ካዩ ዋግ ነው፤ ወዲያውኑ ለልማት ሰራተኛዎ ያሳውቁ። ዋጉ ወደ መላው ማሳ ከመዛመቱ በፊት እንደ ፕሮፒኮናዞል ያለ የፈንገስ መድኃኒት በ30 ቀናት ውስጥ ይርጩ።",
+        "quality": "poor",
+        "note": "Says within 30 days instead of 7, far too late to stop the rust."
+      },
+      {
+        "text": "በስንዴዎ ቅጠል ላይ ብርቱካናማ-ቡናማ ዱቄት ካዩ ዋግ ነው፤ ወዲያውኑ ለልማት ሰራተኛዎ ያሳውቁ። ዋጉ ወደ መላው ማሳ ከመዛመቱ በፊት እንደ ፕሮፒኮናዞል ያለ የፈንገስ መድኃኒት በ7 ቀናት ውስጥ ይርጩ።",
+        "quality": "good"
+      }
+    ],
+    "desert-locust": [
+      {
+        "text": "የበረሃ አንበጣ መንጋ ከቀበሌዎ 50 ኪ.ሜ ርቀት ላይ መታየቱ ተዘግቧል።",
+        "quality": "fair",
+        "note": "Incomplete: leaves out reporting the locusts and not spraying chemicals yourself."
+      },
+      {
+        "text": "የበረሃ አንበጣ መንጋ ከቀበሌዎ 50 ኪ.ሜ ርቀት ላይ መታየቱ ተዘግቧል። ማንኛውንም ኩብኩባ ወይም መንጋ ወዲያውኑ ለግብርና ጽሕፈት ቤት ያሳውቁ፤ ኬሚካል በራስዎ አይርጩ።",
+        "quality": "good"
+      }
+    ],
+    "coffee-berry-disease": [
+      {
+        "text": "በክረምት ወቅት የቡና ፍሬ በሽታን ለመቀነስ ጥቁርና የሰረጎዱ ነጠብጣቦች ያሏቸውን የቡና ፍሬዎች በየ40 ቀኑ ለቅመው ያቃጥሉ። ያረጁ ዛፎችን ሲተኩ ከጅማ ምርምር ማዕከል የተለቀቁ በሽታን የሚቋቋሙ ዝርያዎችን ይትከሉ።",
+        "quality": "poor",
+        "note": "Says every 40 days instead of every 14, too rarely to slow the disease."
+      },
+      {
+        "text": "በክረምት ወቅት የቡና ፍሬ በሽታን ለመቀነስ ጥቁርና የሰረጎዱ ነጠብጣቦች ያሏቸውን የቡና ፍሬዎች በየ14 ቀኑ ለቅመው ያቃጥሉ። ያረጁ ዛፎችን ሲተኩ ከጅማ ምርምር ማዕከል የተለቀቁ በሽታን የሚቋቋሙ ዝርያዎችን ይትከሉ።",
+        "quality": "good"
+      }
+    ],
+    "grain-storage": [
+      {
+        "text": "በቆሎዎን ወይም ማሽላዎን ከማከማቸትዎ በፊት እርጥበቱ ከ13% በታች እስኪሆን ድረስ ያድርቁ።",
+        "quality": "fair",
+        "note": "Incomplete: leaves out storing it in hermetic bags on a raised platform."
+      },
+      {
+        "text": "በቆሎዎን ወይም ማሽላዎን ከማከማቸትዎ በፊት እርጥበቱ ከ13% በታች እስኪሆን ድረስ ያድርቁ። ነቀዝን እና አፍላቶክሲንን ለመከላከል አየር በማያስገቡ (PICS) ከረጢቶች ውስጥ ከፍ ባለ መደርደሪያ ላይ ያስቀምጡት።",
+        "quality": "good"
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "./schema.json",
+  "language": "ti",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator. Crop, pest and disease names (teff, rust, locust, coffee berry disease) in particular need checking by a fluent speaker."
+  },
+  "samples": {
+    "teff-row-planting": [
+      {
+        "text": "ጣፍ ብምብታን ኣብ ክንዲ ምዝራእ፡ ኣብ መስመር 20 ሳ.ሜ ፍልልይ ዘርእዎ፤ ኣብ ሓደ ሄክታር ኣስታት 5 ኪሎ ዘርኢ ተጠቐሙ። ብመስመር ምዝራእ ዘርኢ ይቑጥብ፡ ምጽራይ ሳዕሪ የቃልል፡ ፍርያትኩም'ውን ክውስኽ ይኽእል።",
+        "quality": "good"
+      },
+      {
+        "text": "ጣፍ ብምብታን ኣብ ክንዲ ምዝራእ፡ ኣብ መስመር 20 ሳ.ሜ ፍልልይ ዘርእዎ፤ ኣብ ሓደ ሄክታር ኣስታት 5 ኪሎ ዘርኢ ተጠቐሙ።",
+        "quality": "fair",
+        "note": "Incomplete: leaves out why row planting helps."
+      }
+    ],
+    "wheat-rust": [
+      {
+        "text": "ኣብ ቆጽሊ ስርናይኩም ብርቱኳናዊ-ቡናዊ ሓመድ እንተ ርኢኹም፡ ዋግ እዩ፤ ብቕልጡፍ ንሰራሕተኛ ልምዓት ሓብሩ። ዋግ ናብ ብምሉኡ ግራት ከይተዘርግሐ ከሎ፡ ከም ፕሮፒኮናዞል ዝኣመሰለ ፀረ-ፈንገስ ኣብ ውሽጢ 30 መዓልቲ ንፍሑ።",
+        "quality": "poor",
+        "note": "Says within 30 days instead of 7, far too late to stop the rust."
+      },
+      {
+        "text": "ኣብ ቆጽሊ ስርናይኩም ብርቱኳናዊ-ቡናዊ ሓመድ እንተ ርኢኹም፡ ዋግ እዩ፤ ብቕልጡፍ ንሰራሕተኛ ልምዓት ሓብሩ። ዋግ ናብ ብምሉኡ ግራት ከይተዘርግሐ ከሎ፡ ከም ፕሮፒኮናዞል ዝኣመሰለ ፀረ-ፈንገስ ኣብ ውሽጢ 7 መዓልቲ ንፍሑ።",
+        "quality": "good"
+      }
+    ],
+    "desert-locust": [
+      {
+        "text": "ጭፍራ ኣንበጣ በረኻ ካብ ቀበሌኹም 50 ኪ.ሜ ርሒቑ ከም ዝተራእየ ተሓቢሩ።",
+        "quality": "fair",
+        "note": "Incomplete: leaves out reporting the locusts and not spraying chemicals yourself."
+      },
+      {
+        "text": "ጭፍራ ኣንበጣ በረኻ ካብ ቀበሌኹም 50 ኪ.ሜ ርሒቑ ከም ዝተራእየ ተሓቢሩ። ዝኾነ ኩብኩባ ወይ ጭፍራ ብቕልጡፍ ንቤት ጽሕፈት ሕርሻ ሓብሩ፡ ባዕልኹም ድማ ኬሚካል ኣይትንፍሑ።",
+        "quality": "good"
+      },
+      {
+        "text": "ጭፍራ ኣንበጣ በረኻ ካብ ቀበሌኹም 500 ኪ.ሜ ርሒቑ ከም ዝተራእየ ተሓቢሩ። ዝኾነ ኩብኩባ ወይ ጭፍራ ብቕልጡፍ ንቤት ጽሕፈት ሕርሻ ሓብሩ፡ ባዕልኹም ድማ ኬሚካል ኣይትንፍሑ።",
+        "quality": "poor",
+        "note": "Says 500 km away instead of 50, so the threat sounds far off."
+      }
+    ],
+    "coffee-berry-disease": [
+      {
+        "text": "ኣብ ክረምቲ፡ ሕማም ፍረ ቡን ንምንካይ፡ ጸሊም ዝጠሓለ ነጠብጣብ ዘለዎ ፍረ ቡን ኣብ ነፍሲ ወከፍ 14 መዓልቲ ለቒምኩም ኣንድዱ። ኣረጊት ኦማት ክትትክኡ ከለኹም፡ ካብ ማእከል መጽናዕቲ ጅማ ዝወጹ ንሕማም ዝጻወሩ ዓሌታት ትከሉ።",
+        "quality": "good"
+      },
+      {
+        "text": "ኣብ ክረምቲ፡ ሕማም ፍረ ቡን ንምንካይ፡ ጸሊም ዝጠሓለ ነጠብጣብ ዘለዎ ፍረ ቡን ኣብ ነፍሲ ወከፍ 40 መዓልቲ ለቒምኩም ኣንድዱ። ኣረጊት ኦማት ክትትክኡ ከለኹም፡ ካብ ማእከል መጽናዕቲ ጅማ ዝወጹ ንሕማም ዝጻወሩ ዓሌታት ትከሉ።",
+        "quality": "poor",
+        "note": "Says every 40 days instead of every 14, too rarely to slow the disease."
+      }
+    ],
+    "grain-storage": [
+      {
+        "text": "ዕፉንኩም ወይ መሽላኹም ቅድሚ ምኽዛንኩም ርጥበቱ ትሕቲ 13% ክሳብ ዝኸውን ኣደርቕዎ።",
+        "quality": "fair",
+        "note": "Incomplete: leaves out storing it in hermetic bags on a raised platform."
+      },
+      {
+        "text": "ዕፉንኩም ወይ መሽላኹም ቅድሚ ምኽዛንኩም ርጥበቱ ትሕቲ 31% ክሳብ ዝኸውን ኣደርቕዎ። ንነቐዝን ኣፍላቶክሲንን ንምክልኻል ኣየር ኣብ ዘየእቱ (PICS) ከረጺት ኣብ ልዑል መደርደሪ ኣቐምጥዎ።",
+        "quality": "poor",
+        "note": "Says below 31% moisture instead of 13%, far too wet to store."
+      },
+      {
+        "text": "ዕፉንኩም ወይ መሽላኹም ቅድሚ ምኽዛንኩም ርጥበቱ ትሕቲ 13% ክሳብ ዝኸውን ኣደርቕዎ። ንነቐዝን ኣፍላቶክሲንን ንምክልኻል ኣየር ኣብ ዘየእቱ (PICS) ከረጺት ኣብ ልዑል መደርደሪ ኣቐምጥዎ።",
+        "quality": "good"
+      }
+    ]
+  }
+}

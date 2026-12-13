@@ -1,0 +1,71 @@
+{
+  "$schema": "./schema.json",
+  "language": "ig",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator. Crop, pest and disease names (teff, rust, locust, coffee berry disease) in particular need checking by a fluent speaker."
+  },
+  "samples": {
+    "teff-row-planting": [
+      {
+        "text": "Kụọ teff n'ahịrị dị cm 20 n'etiti ha kama ịgbasa ya, jiri ihe dị ka kilo 5 nke mkpụrụ kwa hekta. Ịkụ n'ahịrị na-echekwa mkpụrụ, na-eme ka ịwepụ ahịhịa dị mfe, ma nwee ike ịbawanye owuwe ihe ubi gị.",
+        "quality": "good"
+      },
+      {
+        "text": "Kụọ teff n'ahịrị dị cm 20 n'etiti ha kama ịgbasa ya, jiri ihe dị ka kilo 5 nke mkpụrụ kwa hekta.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out why row planting helps."
+      }
+    ],
+    "wheat-rust": [
+      {
+        "text": "Ọ bụrụ na ị hụ ntụ oroma na aja aja n'akwụkwọ ọka wit gị, ọ bụ ọrịa nchara: gwa onye ndụmọdụ ọrụ ugbo gị ozugbo.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out spraying a fungicide within 7 days."
+      },
+      {
+        "text": "Ọ bụrụ na ị hụ ntụ oroma na aja aja n'akwụkwọ ọka wit gị, ọ bụ ọrịa nchara: gwa onye ndụmọdụ ọrụ ugbo gị ozugbo. Gbaa ọgwụ fungus dị ka propiconazole n'ime ụbọchị 7, tupu nchara agbasaa n'ubi niile.",
+        "quality": "good"
+      }
+    ],
+    "desert-locust": [
+      {
+        "text": "A kọọla na igwe igurube ọzara nọ kilomita 500 site n'obodo gị. Kọọrọ ụlọ ọrụ ọrụ ugbo ozugbo maka igurube ọ bụla ị hụrụ, ma ghara ịgba ọgwụ kemịkalụ n'onwe gị.",
+        "quality": "poor",
+        "note": "Says 500 km away instead of 50, so the threat sounds far off."
+      },
+      {
+        "text": "A kọọla na igwe igurube ọzara nọ kilomita 50 site n'obodo gị. Kọọrọ ụlọ ọrụ ọrụ ugbo ozugbo maka igurube ọ bụla ị hụrụ, ma ghara ịgba ọgwụ kemịkalụ n'onwe gị.",
+        "quality": "good"
+      }
+    ],
+    "coffee-berry-disease": [
+      {
+        "text": "N'oge udu mmiri, tụtụọ ma kpọọ mkpụrụ kọfị nwere ntụpọ gbara ọchịchịrị kwa ụbọchị 14 iji belata ọrịa mkpụrụ kọfị. Mgbe ị na-edochi osisi ochie, kụọ ụdị na-eguzogide ọrịa sitere n'ụlọ nyocha Jimma.",
+        "quality": "good"
+      },
+      {
+        "text": "N'oge udu mmiri, tụtụọ ma kpọọ mkpụrụ kọfị nwere ntụpọ gbara ọchịchịrị kwa ụbọchị 14 iji belata ọrịa mkpụrụ kọfị.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out planting resistant varieties."
+      }
+    ],
+    "grain-storage": [
+      {
+        "text": "Kpọọ ọka gị ma ọ bụ sọgọm nkụ ruo mgbe mmiri dị n'ime ya erughị 13% tupu ị chekwaa ya. Debe ya n'ime akpa PICS na-anaghị ekwe ikuku banye n'elu ebe e welitere elu iji gbochie ahụhụ na aflatoxin.",
+        "quality": "good"
+      },
+      {
+        "text": "Kpọọ ọka gị ma ọ bụ sọgọm nkụ ruo mgbe mmiri dị n'ime ya erughị 13% tupu ị chekwaa ya.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out storing it in hermetic bags on a raised platform."
+      },
+      {
+        "text": "Kpọọ ọka gị ma ọ bụ sọgọm nkụ ruo mgbe mmiri dị n'ime ya erughị 31% tupu ị chekwaa ya. Debe ya n'ime akpa PICS na-anaghị ekwe ikuku banye n'elu ebe e welitere elu iji gbochie ahụhụ na aflatoxin.",
+        "quality": "poor",
+        "note": "Says below 31% moisture instead of 13%, far too wet to store."
+      }
+    ]
+  }
+}

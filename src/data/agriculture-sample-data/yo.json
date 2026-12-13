@@ -1,0 +1,86 @@
+{
+  "$schema": "./schema.json",
+  "language": "yo",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator. Crop, pest and disease names (teff, rust, locust, coffee berry disease) in particular need checking by a fluent speaker."
+  },
+  "samples": {
+    "teff-row-planting": [
+      {
+        "text": "Gbin teff ní ìlà tí ó jìnnà sí ara wọn ní cm 20 dípò fífọ́n-ọn ká, kí o lo nǹkan bí 5 kg irúgbìn fún hẹ́kítà kọ̀ọ̀kan.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out why row planting helps."
+      },
+      {
+        "text": "Gbin teff ní ìlà tí ó jìnnà sí ara wọn ní cm 20 dípò fífọ́n-ọn ká, kí o lo nǹkan bí 5 kg irúgbìn fún hẹ́kítà kọ̀ọ̀kan. Gbígbìn ní ìlà máa ń dín irúgbìn kù, ó máa ń jẹ́ kí ìpalẹ̀ rọrùn, ó sì lè mú kí ìkórè rẹ pọ̀ sí i.",
+        "quality": "good"
+      }
+    ],
+    "wheat-rust": [
+      {
+        "text": "Tí o bá rí ìyẹ̀fun aláwọ̀ ọsàn lórí ewé àlìkámà rẹ, ipata ni: sọ fún òṣìṣẹ́ ìmọ̀ràn àgbẹ̀ rẹ lẹ́sẹ̀kẹsẹ̀. Fọ́n oògùn olu bí propiconazole láàrín ọjọ́ 30, kí ipata tó tàn ká gbogbo oko.",
+        "quality": "poor",
+        "note": "Says within 30 days instead of 7, far too late to stop the rust."
+      },
+      {
+        "text": "Tí o bá rí ìyẹ̀fun aláwọ̀ ọsàn lórí ewé àlìkámà rẹ, ipata ni: sọ fún òṣìṣẹ́ ìmọ̀ràn àgbẹ̀ rẹ lẹ́sẹ̀kẹsẹ̀.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out spraying a fungicide within 7 days."
+      },
+      {
+        "text": "Tí o bá rí ìyẹ̀fun aláwọ̀ ọsàn lórí ewé àlìkámà rẹ, ipata ni: sọ fún òṣìṣẹ́ ìmọ̀ràn àgbẹ̀ rẹ lẹ́sẹ̀kẹsẹ̀. Fọ́n oògùn olu bí propiconazole láàrín ọjọ́ 7, kí ipata tó tàn ká gbogbo oko.",
+        "quality": "good"
+      }
+    ],
+    "desert-locust": [
+      {
+        "text": "Wọ́n ti ròyìn pé agbo eṣú aṣálẹ̀ wà ní kìlómítà 50 sí agbègbè rẹ.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out reporting the locusts and not spraying chemicals yourself."
+      },
+      {
+        "text": "Wọ́n ti ròyìn pé agbo eṣú aṣálẹ̀ wà ní kìlómítà 50 sí agbègbè rẹ. Fi tó ọ́fíìsì iṣẹ́ àgbẹ̀ létí lẹ́sẹ̀kẹsẹ̀ nípa eṣú èyíkéyìí tí o bá rí, má sì fọ́n kẹ́míkà fúnra rẹ.",
+        "quality": "good"
+      },
+      {
+        "text": "Wọ́n ti ròyìn pé agbo eṣú aṣálẹ̀ wà ní kìlómítà 500 sí agbègbè rẹ. Fi tó ọ́fíìsì iṣẹ́ àgbẹ̀ létí lẹ́sẹ̀kẹsẹ̀ nípa eṣú èyíkéyìí tí o bá rí, má sì fọ́n kẹ́míkà fúnra rẹ.",
+        "quality": "poor",
+        "note": "Says 500 km away instead of 50, so the threat sounds far off."
+      }
+    ],
+    "coffee-berry-disease": [
+      {
+        "text": "Ní àkókò òjò, já àwọn èso kọfí tí ó ní àmì dúdú tó rì wọlé kí o sì sun wọ́n lẹ́ẹ̀kan ní gbogbo ọjọ́ 40 láti dín àrùn èso kọfí kù. Nígbà tí o bá ń rọ́pò àwọn igi àtijọ́, gbin irú tí ó ń kojú àrùn láti ilé-iṣẹ́ ìwádìí Jimma.",
+        "quality": "poor",
+        "note": "Says every 40 days instead of every 14, too rarely to slow the disease."
+      },
+      {
+        "text": "Ní àkókò òjò, já àwọn èso kọfí tí ó ní àmì dúdú tó rì wọlé kí o sì sun wọ́n lẹ́ẹ̀kan ní gbogbo ọjọ́ 14 láti dín àrùn èso kọfí kù. Nígbà tí o bá ń rọ́pò àwọn igi àtijọ́, gbin irú tí ó ń kojú àrùn láti ilé-iṣẹ́ ìwádìí Jimma.",
+        "quality": "good"
+      },
+      {
+        "text": "Ní àkókò òjò, já àwọn èso kọfí tí ó ní àmì dúdú tó rì wọlé kí o sì sun wọ́n lẹ́ẹ̀kan ní gbogbo ọjọ́ 14 láti dín àrùn èso kọfí kù.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out planting resistant varieties."
+      }
+    ],
+    "grain-storage": [
+      {
+        "text": "Sá àgbàdo tàbí ọkà bàbà rẹ títí ọ̀rinrin rẹ̀ yóò fi kéré sí 13% kí o tó tọ́jú rẹ̀.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out storing it in hermetic bags on a raised platform."
+      },
+      {
+        "text": "Sá àgbàdo tàbí ọkà bàbà rẹ títí ọ̀rinrin rẹ̀ yóò fi kéré sí 13% kí o tó tọ́jú rẹ̀. Tọ́jú rẹ̀ sínú àpò PICS tí afẹ́fẹ́ kò lè wọ̀ lórí pèpéle gíga láti dènà kòkòrò àti aflatoxin.",
+        "quality": "good"
+      },
+      {
+        "text": "Sá àgbàdo tàbí ọkà bàbà rẹ títí ọ̀rinrin rẹ̀ yóò fi kéré sí 31% kí o tó tọ́jú rẹ̀. Tọ́jú rẹ̀ sínú àpò PICS tí afẹ́fẹ́ kò lè wọ̀ lórí pèpéle gíga láti dènà kòkòrò àti aflatoxin.",
+        "quality": "poor",
+        "note": "Says below 31% moisture instead of 13%, far too wet to store."
+      }
+    ]
+  }
+}

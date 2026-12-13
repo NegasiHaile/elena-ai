@@ -1,0 +1,81 @@
+{
+  "$schema": "./schema.json",
+  "language": "sn",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator. Crop, pest and disease names (teff, rust, locust, coffee berry disease) in particular need checking by a fluent speaker."
+  },
+  "samples": {
+    "teff-row-planting": [
+      {
+        "text": "Dyara teff mumitsetse yakapamhidzana 20 cm pane kuikanda, uchishandisa mbeu inenge 50 kg pahekita imwe. Kudyara mumitsetse kunochengetedza mbeu, kunorerutsa kusakura uye kunogona kuwedzera goho rako.",
+        "quality": "poor",
+        "note": "Says 50 kg of seed per hectare instead of 5, ten times too much for row planting."
+      },
+      {
+        "text": "Dyara teff mumitsetse yakapamhidzana 20 cm pane kuikanda, uchishandisa mbeu inenge 5 kg pahekita imwe. Kudyara mumitsetse kunochengetedza mbeu, kunorerutsa kusakura uye kunogona kuwedzera goho rako.",
+        "quality": "good"
+      },
+      {
+        "text": "Dyara teff mumitsetse yakapamhidzana 20 cm pane kuikanda, uchishandisa mbeu inenge 5 kg pahekita imwe.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out why row planting helps."
+      }
+    ],
+    "wheat-rust": [
+      {
+        "text": "Ukaona upfu hweorenji pamashizha egorosi rako, ingura: udza mushandi wezvekurima ipapo ipapo.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out spraying a fungicide within 7 days."
+      },
+      {
+        "text": "Ukaona upfu hweorenji pamashizha egorosi rako, ingura: udza mushandi wezvekurima ipapo ipapo. Pfapfaidza mushonga wehowa wakaita se propiconazole mukati memazuva 30, ingura isati yapararira munda wese.",
+        "quality": "poor",
+        "note": "Says within 30 days instead of 7, far too late to stop the rust."
+      },
+      {
+        "text": "Ukaona upfu hweorenji pamashizha egorosi rako, ingura: udza mushandi wezvekurima ipapo ipapo. Pfapfaidza mushonga wehowa wakaita se propiconazole mukati memazuva 7, ingura isati yapararira munda wese.",
+        "quality": "good"
+      }
+    ],
+    "desert-locust": [
+      {
+        "text": "Mapoka emhashu dzerenje aonekwa 50 km kubva kunharaunda yako.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out reporting the locusts and not spraying chemicals yourself."
+      },
+      {
+        "text": "Mapoka emhashu dzerenje aonekwa 50 km kubva kunharaunda yako. Zivisa hofisi yezvekurima ipapo ipapo kana ukaona mhashu, uye usapfapfaidza makemikari wega.",
+        "quality": "good"
+      }
+    ],
+    "coffee-berry-disease": [
+      {
+        "text": "Mumwaka wemvura, nhonga uye upise nhunzi dzekofi dzine mavara matema akanyura mazuva 40 ega ega kudzikisira chirwere chenhunzi dzekofi. Paunotsiva miti yekare, dyara mhando dzinodzivirira chirwere kubva kunzvimbo yetsvakurudzo yeJimma.",
+        "quality": "poor",
+        "note": "Says every 40 days instead of every 14, too rarely to slow the disease."
+      },
+      {
+        "text": "Mumwaka wemvura, nhonga uye upise nhunzi dzekofi dzine mavara matema akanyura mazuva 14 ega ega kudzikisira chirwere chenhunzi dzekofi.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out planting resistant varieties."
+      },
+      {
+        "text": "Mumwaka wemvura, nhonga uye upise nhunzi dzekofi dzine mavara matema akanyura mazuva 14 ega ega kudzikisira chirwere chenhunzi dzekofi. Paunotsiva miti yekare, dyara mhando dzinodzivirira chirwere kubva kunzvimbo yetsvakurudzo yeJimma.",
+        "quality": "good"
+      }
+    ],
+    "grain-storage": [
+      {
+        "text": "Omesa chibage kana mapfunde ako kusvikira hunyoro hwacho hwave pasi pe13% usati wazvichengeta. Zvichengete mumabhegi ePICS asingapindi mhepo pamusoro pedara rakakwirira kudzivirira zvipfukuto ne aflatoxin.",
+        "quality": "good"
+      },
+      {
+        "text": "Omesa chibage kana mapfunde ako kusvikira hunyoro hwacho hwave pasi pe31% usati wazvichengeta. Zvichengete mumabhegi ePICS asingapindi mhepo pamusoro pedara rakakwirira kudzivirira zvipfukuto ne aflatoxin.",
+        "quality": "poor",
+        "note": "Says below 31% moisture instead of 13%, far too wet to store."
+      }
+    ]
+  }
+}

@@ -64,6 +64,16 @@ export async function datasetOutputs(datasetId: string, promptId: string, source
   return outputs?.length ? outputs.map((o) => o.text) : null;
 }
 
+/**
+ * The dataset's own translation of a prompt into `target` (its first output
+ * marked good), or null. The speech pages use it as the sample text, so it
+ * matches what the translation page shows.
+ */
+export async function datasetTranslation(datasetId: string, promptId: string, target: string): Promise<string | null> {
+  const outputs = (await outputsFile(datasetId, target))?.samples[promptId];
+  return outputs?.find((o) => o.quality === "good")?.text ?? null;
+}
+
 /** Why a dataset round can't run, for the API's error message. */
 export function noDatasetOutputs(datasetId: string, promptId: string, source: { name: string }, target: { name: string }) {
   const dataset = getDataset(datasetId);

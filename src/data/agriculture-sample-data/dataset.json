@@ -1,0 +1,57 @@
+{
+  "$schema": "./dataset.schema.json",
+  "id": "agriculture",
+  "name": "Agriculture sample data",
+  "description": "Farming advice for Ethiopia and the region, in English: teff, wheat rust, desert locust, coffee berry disease and grain storage, with rates, timings and distances that must survive translation.",
+  "task": "translation",
+  "source": "en",
+  "targets": [
+    "af",
+    "am",
+    "ar",
+    "ha",
+    "ig",
+    "ln",
+    "om",
+    "rw",
+    "sn",
+    "so",
+    "sw",
+    "ti",
+    "xh",
+    "yo",
+    "zu"
+  ],
+  "prompts": [
+    {
+      "id": "teff-row-planting",
+      "domain": "agriculture",
+      "text": "Sow teff in rows 20 cm apart instead of broadcasting it, using about 5 kg of seed per hectare. Row planting saves seed, makes weeding easier and can raise your yield.",
+      "note": "Ethiopian extension advice for row-planted teff: rows about 20 cm apart and 5-7 kg of seed per hectare, against 25-30 kg when broadcast."
+    },
+    {
+      "id": "wheat-rust",
+      "domain": "agriculture",
+      "text": "If you see orange-brown powder on your wheat leaves, it is rust: tell your development agent at once. Spray a fungicide such as propiconazole within 7 days, before the rust spreads to the whole field.",
+      "note": "Stem and yellow rust are major threats to wheat in Ethiopia; propiconazole is a commonly used fungicide."
+    },
+    {
+      "id": "desert-locust",
+      "domain": "agriculture",
+      "text": "Desert locust swarms have been reported 50 km from your kebele. Report any hoppers or swarms to the agriculture office at once, and do not spray chemicals yourself.",
+      "note": "Desert locust control is done by trained teams; farmers report sightings to the woreda or kebele agriculture office."
+    },
+    {
+      "id": "coffee-berry-disease",
+      "domain": "agriculture",
+      "text": "In the rainy season, pick and burn coffee berries with dark sunken spots every 14 days to slow coffee berry disease. When you replace old trees, plant resistant varieties from the Jimma research centre.",
+      "note": "Coffee berry disease (Colletotrichum kahawae); the Jimma Agricultural Research Center has released resistant coffee varieties."
+    },
+    {
+      "id": "grain-storage",
+      "domain": "agriculture",
+      "text": "Dry your maize or sorghum until its moisture is below 13% before you store it. Keep it in hermetic (PICS) bags on a raised platform to stop weevils and aflatoxin.",
+      "note": "Grain stores safely at 13% moisture or less; PICS bags are triple-layer hermetic bags used across Africa."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "./schema.json",
+  "language": "ln",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator. Crop, pest and disease names (teff, rust, locust, coffee berry disease) in particular need checking by a fluent speaker."
+  },
+  "samples": {
+    "teff-row-planting": [
+      {
+        "text": "Lonáká teff na milɔngɔ ya cm 20 na kati na yango na esika ya kopanza yango, na kosalela kilo 50 ya mboto na hektare moko. Kolona na milɔngɔ ebombaka mboto, epɛtolaka matiti na pɛtɛpɛtɛ mpe ekoki kobakisa mbuma na yo.",
+        "quality": "poor",
+        "note": "Says 50 kg of seed per hectare instead of 5, ten times too much for row planting."
+      },
+      {
+        "text": "Lonáká teff na milɔngɔ ya cm 20 na kati na yango na esika ya kopanza yango, na kosalela kilo 5 ya mboto na hektare moko. Kolona na milɔngɔ ebombaka mboto, epɛtolaka matiti na pɛtɛpɛtɛ mpe ekoki kobakisa mbuma na yo.",
+        "quality": "good"
+      }
+    ],
+    "wheat-rust": [
+      {
+        "text": "Soki omoni putulu ya langi ya orange na nkasa ya blé na yo, ezali bokɔnɔ ya rouille: yebisá mosali ya bilanga noki.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out spraying a fungicide within 7 days."
+      },
+      {
+        "text": "Soki omoni putulu ya langi ya orange na nkasa ya blé na yo, ezali bokɔnɔ ya rouille: yebisá mosali ya bilanga noki. Sopá nkisi ya fungi lokola propiconazole na mikolo 7, liboso rouille epalangana na elanga mobimba.",
+        "quality": "good"
+      }
+    ],
+    "desert-locust": [
+      {
+        "text": "Bayebisi ete etonga ya mayanzi ya esobe emonani na kilomɛtɛlɛ 50 ya etúká na yo. Yebisá biro ya bilanga noki soki omoni mayanzi, mpe kosopa bankisi ya kemiki yo moko te.",
+        "quality": "good"
+      },
+      {
+        "text": "Bayebisi ete etonga ya mayanzi ya esobe emonani na kilomɛtɛlɛ 50 ya etúká na yo.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out reporting the locusts and not spraying chemicals yourself."
+      }
+    ],
+    "coffee-berry-disease": [
+      {
+        "text": "Na eleko ya mbula, búka mpe tumbá mbuma ya kafe oyo ezali na matɔ́nɔ ya moindo mikolo 40 nyonso mpɔ́ na kokitisa bokɔnɔ ya mbuma ya kafe. Ntango ozali kobongola banzete ya kala, lonáká mitindo oyo etelemelaka bokɔnɔ, euti na centre ya bolukiluki ya Jimma.",
+        "quality": "poor",
+        "note": "Says every 40 days instead of every 14, too rarely to slow the disease."
+      },
+      {
+        "text": "Na eleko ya mbula, búka mpe tumbá mbuma ya kafe oyo ezali na matɔ́nɔ ya moindo mikolo 14 nyonso mpɔ́ na kokitisa bokɔnɔ ya mbuma ya kafe. Ntango ozali kobongola banzete ya kala, lonáká mitindo oyo etelemelaka bokɔnɔ, euti na centre ya bolukiluki ya Jimma.",
+        "quality": "good"
+      },
+      {
+        "text": "Na eleko ya mbula, búka mpe tumbá mbuma ya kafe oyo ezali na matɔ́nɔ ya moindo mikolo 14 nyonso mpɔ́ na kokitisa bokɔnɔ ya mbuma ya kafe.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out planting resistant varieties."
+      }
+    ],
+    "grain-storage": [
+      {
+        "text": "Kaukisá masangu to sorgo na yo kino mai na kati na yango ekita na nse ya 13% liboso ya kobomba yango. Bombá yango na basaki PICS oyo mopɛpɛ ekɔtaka te likoló ya etando mpɔ́ na kopekisa ba nsɛlɛlɛ mpe aflatoxine.",
+        "quality": "good"
+      },
+      {
+        "text": "Kaukisá masangu to sorgo na yo kino mai na kati na yango ekita na nse ya 13% liboso ya kobomba yango.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out storing it in hermetic bags on a raised platform."
+      },
+      {
+        "text": "Kaukisá masangu to sorgo na yo kino mai na kati na yango ekita na nse ya 31% liboso ya kobomba yango. Bombá yango na basaki PICS oyo mopɛpɛ ekɔtaka te likoló ya etando mpɔ́ na kopekisa ba nsɛlɛlɛ mpe aflatoxine.",
+        "quality": "poor",
+        "note": "Says below 31% moisture instead of 13%, far too wet to store."
+      }
+    ]
+  }
+}

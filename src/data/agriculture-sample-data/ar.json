@@ -1,0 +1,76 @@
+{
+  "$schema": "./schema.json",
+  "language": "ar",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator. Crop, pest and disease names (teff, rust, locust, coffee berry disease) in particular need checking by a fluent speaker."
+  },
+  "samples": {
+    "teff-row-planting": [
+      {
+        "text": "ازرع التِّف في صفوف تبعد 20 سم بدلًا من نثره، مستخدمًا نحو 5 كغ من البذور لكل هكتار.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out why row planting helps."
+      },
+      {
+        "text": "ازرع التِّف في صفوف تبعد 20 سم بدلًا من نثره، مستخدمًا نحو 5 كغ من البذور لكل هكتار. الزراعة في صفوف توفّر البذور وتسهّل إزالة الأعشاب وقد تزيد محصولك.",
+        "quality": "good"
+      },
+      {
+        "text": "ازرع التِّف في صفوف تبعد 20 سم بدلًا من نثره، مستخدمًا نحو 50 كغ من البذور لكل هكتار. الزراعة في صفوف توفّر البذور وتسهّل إزالة الأعشاب وقد تزيد محصولك.",
+        "quality": "poor",
+        "note": "Says 50 kg of seed per hectare instead of 5, ten times too much for row planting."
+      }
+    ],
+    "wheat-rust": [
+      {
+        "text": "إذا رأيت مسحوقًا برتقاليًا بنيًا على أوراق القمح، فهو الصدأ: أخبر المرشد الزراعي فورًا.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out spraying a fungicide within 7 days."
+      },
+      {
+        "text": "إذا رأيت مسحوقًا برتقاليًا بنيًا على أوراق القمح، فهو الصدأ: أخبر المرشد الزراعي فورًا. رُشّ مبيدًا فطريًا مثل البروبيكونازول خلال 7 أيام، قبل أن ينتشر الصدأ في الحقل كله.",
+        "quality": "good"
+      }
+    ],
+    "desert-locust": [
+      {
+        "text": "أُبلغ عن أسراب من الجراد الصحراوي على بُعد 500 كم من منطقتك. أبلغ مكتب الزراعة فورًا عن أي حوريات أو أسراب، ولا ترشّ المبيدات بنفسك.",
+        "quality": "poor",
+        "note": "Says 500 km away instead of 50, so the threat sounds far off."
+      },
+      {
+        "text": "أُبلغ عن أسراب من الجراد الصحراوي على بُعد 50 كم من منطقتك.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out reporting the locusts and not spraying chemicals yourself."
+      },
+      {
+        "text": "أُبلغ عن أسراب من الجراد الصحراوي على بُعد 50 كم من منطقتك. أبلغ مكتب الزراعة فورًا عن أي حوريات أو أسراب، ولا ترشّ المبيدات بنفسك.",
+        "quality": "good"
+      }
+    ],
+    "coffee-berry-disease": [
+      {
+        "text": "في موسم الأمطار، اقطف ثمار البن ذات البقع الداكنة الغائرة وأحرقها كل 40 يومًا لإبطاء مرض ثمار البن. عند استبدال الأشجار القديمة، ازرع أصنافًا مقاومة من مركز جيما للبحوث.",
+        "quality": "poor",
+        "note": "Says every 40 days instead of every 14, too rarely to slow the disease."
+      },
+      {
+        "text": "في موسم الأمطار، اقطف ثمار البن ذات البقع الداكنة الغائرة وأحرقها كل 14 يومًا لإبطاء مرض ثمار البن. عند استبدال الأشجار القديمة، ازرع أصنافًا مقاومة من مركز جيما للبحوث.",
+        "quality": "good"
+      }
+    ],
+    "grain-storage": [
+      {
+        "text": "جفف الذرة أو الذرة الرفيعة حتى تقل رطوبتها عن 31% قبل تخزينها. احفظها في أكياس محكمة الإغلاق (PICS) على منصة مرتفعة لمنع السوس والأفلاتوكسين.",
+        "quality": "poor",
+        "note": "Says below 31% moisture instead of 13%, far too wet to store."
+      },
+      {
+        "text": "جفف الذرة أو الذرة الرفيعة حتى تقل رطوبتها عن 13% قبل تخزينها. احفظها في أكياس محكمة الإغلاق (PICS) على منصة مرتفعة لمنع السوس والأفلاتوكسين.",
+        "quality": "good"
+      }
+    ]
+  }
+}

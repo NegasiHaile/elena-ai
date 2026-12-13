@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { api } from "@/lib/api/client";
 import type { Language } from "@/constants/languages";
 import type { DatasetDetail, DatasetPrompt } from "@/lib/api/types";
 import { MAX_WORDS } from "@/constants/limits";
@@ -10,15 +11,17 @@ import { ActionButton } from "./buttons";
 import { useSampleDatasets } from "./datasets";
 import { EvalPanel } from "./eval-panel";
 import { LanguageBar, TabSelect, useLanguageChoice } from "./language-bar";
-import { fetchPrompt, prefetchNext, usePromptSource, type DataSource } from "./sample-prompts";
+import { fetchPrompt, prefetchNext, usePromptSource } from "./sample-prompts";
 import { SourceText, WorkspaceGrid } from "./source-text";
 import { useBattle } from "./use-battle";
 
+const CUSTOM = "custom";
+
 /**
- * Text-to-speech: custom text, or the first sample dataset's prompts in the
- * selected language (GET /api/datasets/:id/prompts/:prompt?lang=). The page
- * opens on custom text and moves to the first prompt once the samples arrive,
- * unless the person has already started typing.
+ * Text-to-speech: custom text, or a sample dataset's prompts in the selected
+ * language (GET /api/datasets/:id/prompts/:prompt?lang=). The page opens on
+ * custom text and moves to the first dataset's first prompt once the samples
+ * arrive, unless the person has already started typing.
  */
 export function TtsWorkspace({ languages }: { languages: Language[] }) {
   const codes = languages.map((l) => l.code);
@@ -28,6 +31,7 @@ export function TtsWorkspace({ languages }: { languages: Language[] }) {
   );
   const prompt = usePromptSource();
   const [loading, setLoading] = useState(false);
+  const [dataset, setDataset] = useState<DatasetDetail | null>(null);
   const request = useRef(0);
   const battle = useBattle();
   const running = battle.state.status === "running";
@@ -41,9 +45,9 @@ export function TtsWorkspace({ languages }: { languages: Language[] }) {
 
   // When the samples arrive, show the first prompt, unless the person is already on their own text.
   const samples = useSampleDatasets(({ first }) => {
+    setDataset(first);
     if (!prompt.text && battle.state.status === "idle") fetchInto(first, prompt.load(0, first.prompts), language.value);
   });
-  const dataset = samples?.first ?? null;
 
   /** Show prompt `shown` of `from` in `lang` (translated by the API); later requests win. */
   function fetchInto(from: DatasetDetail, shown: DatasetPrompt, lang: string, autorun = false) {
@@ -71,26 +75,34 @@ export function TtsWorkspace({ languages }: { languages: Language[] }) {
     if (dataset && prompt.prompt) fetchInto(dataset, prompt.prompt, code);
   }
 
-  function chooseData(v: DataSource) {
-    if (v === prompt.source) return;
+  /** The Data dropdown: a dataset (fetched from the API if it isn't the one in use) or custom text. */
+  async function chooseData(value: string) {
+    if (value === (prompt.source === "samples" && dataset ? dataset.id : CUSTOM)) return;
+    battle.reset();
     request.current++;
     setLoading(false);
-    battle.reset();
-    if (v === "custom" || !dataset) return prompt.choose("custom");
-    fetchInto(dataset, prompt.load(prompt.hasPrompts ? prompt.index : 0, dataset.prompts), language.value);
+    if (value === CUSTOM) return prompt.choose("custom");
+    let next = dataset;
+    if (value !== dataset?.id) {
+      try {
+        next = await api.dataset(value);
+      } catch (err) {
+        return toast.error((err as Error).message);
+      }
+      setDataset(next);
+    }
+    fetchInto(next!, prompt.load(next === dataset && prompt.hasPrompts ? prompt.index : 0, next!.prompts), language.value);
   }
 
-  const options: { value: DataSource; label: string }[] = [
-    ...(dataset ? [{ value: "samples" as const, label: "Sample prompts" }] : []),
-    { value: "custom", label: "Custom text" },
-  ];
+  const dataValue = prompt.source === "samples" && dataset ? dataset.id : CUSTOM;
+  const options = [...(samples?.list ?? []).map((d) => ({ value: d.id, label: d.name })), { value: CUSTOM, label: "Custom text" }];
 
   return (
     <div className="space-y-3">
       <LanguageBar
         source={{ choice: language, languages, label: "Languages" }}
         onSelectSource={selectLanguage}
-        extra={<TabSelect label="Data" value={prompt.source} options={options} onChange={chooseData} />}
+        extra={<TabSelect label="Data" value={dataValue} options={options} onChange={chooseData} />}
       />
       <WorkspaceGrid
         left={

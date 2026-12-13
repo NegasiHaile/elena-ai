@@ -1,0 +1,86 @@
+{
+  "$schema": "./schema.json",
+  "language": "rw",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator. Crop, pest and disease names (teff, rust, locust, coffee berry disease) in particular need checking by a fluent speaker."
+  },
+  "samples": {
+    "teff-row-planting": [
+      {
+        "text": "Tera teff ku mirongo itandukanyijwe na cm 20 aho kuyinyanyagiza, ukoresheje imbuto zigera ku biro 50 kuri hegitari. Gutera ku mirongo bizigama imbuto, byoroshya kubagara kandi bishobora kongera umusaruro wawe.",
+        "quality": "poor",
+        "note": "Says 50 kg of seed per hectare instead of 5, ten times too much for row planting."
+      },
+      {
+        "text": "Tera teff ku mirongo itandukanyijwe na cm 20 aho kuyinyanyagiza, ukoresheje imbuto zigera ku biro 5 kuri hegitari. Gutera ku mirongo bizigama imbuto, byoroshya kubagara kandi bishobora kongera umusaruro wawe.",
+        "quality": "good"
+      },
+      {
+        "text": "Tera teff ku mirongo itandukanyijwe na cm 20 aho kuyinyanyagiza, ukoresheje imbuto zigera ku biro 5 kuri hegitari.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out why row planting helps."
+      }
+    ],
+    "wheat-rust": [
+      {
+        "text": "Nubona ifu y'ibara rya oranje n'ikigina ku mababi y'ingano zawe, ni uburwayi bw'ingese: bimenyeshe umujyanama w'ubuhinzi ako kanya. Tera umuti wica ibihumyo nka propiconazole mu minsi 7, mbere y'uko ingese ikwira umurima wose.",
+        "quality": "good"
+      },
+      {
+        "text": "Nubona ifu y'ibara rya oranje n'ikigina ku mababi y'ingano zawe, ni uburwayi bw'ingese: bimenyeshe umujyanama w'ubuhinzi ako kanya.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out spraying a fungicide within 7 days."
+      }
+    ],
+    "desert-locust": [
+      {
+        "text": "Hari amakuru avuga ko inzige zo mu butayu zagaragaye ku birometero 500 uvuye mu karere kawe. Menyesha ibiro by'ubuhinzi ako kanya niba ubonye inzige, kandi ntugatere imiti wenyine.",
+        "quality": "poor",
+        "note": "Says 500 km away instead of 50, so the threat sounds far off."
+      },
+      {
+        "text": "Hari amakuru avuga ko inzige zo mu butayu zagaragaye ku birometero 50 uvuye mu karere kawe.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out reporting the locusts and not spraying chemicals yourself."
+      },
+      {
+        "text": "Hari amakuru avuga ko inzige zo mu butayu zagaragaye ku birometero 50 uvuye mu karere kawe. Menyesha ibiro by'ubuhinzi ako kanya niba ubonye inzige, kandi ntugatere imiti wenyine.",
+        "quality": "good"
+      }
+    ],
+    "coffee-berry-disease": [
+      {
+        "text": "Mu gihe cy'imvura, soroma kandi utwike imbuto za kawa zifite utudomo twirabura twinjiye buri minsi 40 kugira ngo ugabanye indwara y'imbuto za kawa. Igihe usimbuza ibiti bishaje, tera amoko yihanganira indwara yo mu kigo cy'ubushakashatsi cya Jimma.",
+        "quality": "poor",
+        "note": "Says every 40 days instead of every 14, too rarely to slow the disease."
+      },
+      {
+        "text": "Mu gihe cy'imvura, soroma kandi utwike imbuto za kawa zifite utudomo twirabura twinjiye buri minsi 14 kugira ngo ugabanye indwara y'imbuto za kawa.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out planting resistant varieties."
+      },
+      {
+        "text": "Mu gihe cy'imvura, soroma kandi utwike imbuto za kawa zifite utudomo twirabura twinjiye buri minsi 14 kugira ngo ugabanye indwara y'imbuto za kawa. Igihe usimbuza ibiti bishaje, tera amoko yihanganira indwara yo mu kigo cy'ubushakashatsi cya Jimma.",
+        "quality": "good"
+      }
+    ],
+    "grain-storage": [
+      {
+        "text": "Umisha ibigori cyangwa amasaka yawe kugeza ubuhehere bwabyo buri munsi ya 31% mbere yo kubihunika. Bibike mu mifuka ya PICS itinjiza umwuka hejuru y'urubaho ruzamuye kugira ngo urinde imungu na aflatoxine.",
+        "quality": "poor",
+        "note": "Says below 31% moisture instead of 13%, far too wet to store."
+      },
+      {
+        "text": "Umisha ibigori cyangwa amasaka yawe kugeza ubuhehere bwabyo buri munsi ya 13% mbere yo kubihunika.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out storing it in hermetic bags on a raised platform."
+      },
+      {
+        "text": "Umisha ibigori cyangwa amasaka yawe kugeza ubuhehere bwabyo buri munsi ya 13% mbere yo kubihunika. Bibike mu mifuka ya PICS itinjiza umwuka hejuru y'urubaho ruzamuye kugira ngo urinde imungu na aflatoxine.",
+        "quality": "good"
+      }
+    ]
+  }
+}

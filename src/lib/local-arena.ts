@@ -12,7 +12,7 @@ import type {
   StartedBattle,
   VoteRequest,
 } from "./api/types";
-import { datasetDetail, datasetOutputs, getPrompt, listDatasets, noDatasetOutputs, preloadOutputs } from "./datasets";
+import { datasetDetail, datasetOutputs, datasetTranslation, getPrompt, listDatasets, noDatasetOutputs, preloadOutputs } from "./datasets";
 import { placeholderOutputs, runDemo } from "./inference/demo";
 import type { InferenceRequest } from "./inference/types";
 import { leaderboard, parseLeaderboardQuery, revealRatings } from "./leaderboard";
@@ -105,9 +105,12 @@ function text(value: unknown, maxWords: number) {
  */
 async function samplePrompt(datasetId: string, promptId: string, params: URLSearchParams) {
   const prompt = getPrompt(datasetId, promptId) ?? fail("No such prompt.", 404);
-  if (params.get("as") !== "audio") return json({ text: prompt.text } satisfies SampleTextResponse);
+  const lang = language(params.get("lang"));
+  // The dataset's own translation when it has one; the English prompt otherwise.
+  const text = (await datasetTranslation(datasetId, promptId, lang.code)) ?? prompt.text;
+  if (params.get("as") !== "audio") return json({ text } satisfies SampleTextResponse);
   const voice = getModel("mms-tts")!;
-  const out = await runDemo(voice, { task: "tts", text: prompt.text, language: language(params.get("lang")) }, { latency: false });
+  const out = await runDemo(voice, { task: "tts", text, language: lang }, { latency: false });
   if (out.kind !== "audio") fail("Could not load the sample.", 502);
   return new Response(await (await fetch(out.audio)).blob());
 }

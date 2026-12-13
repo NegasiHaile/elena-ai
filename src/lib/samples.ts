@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { getDataset } from "@/data";
-import { getPrompt } from "./datasets";
+import { datasetTranslation, getPrompt } from "./datasets";
 import { inferenceMode, runModel } from "./inference";
 import { getLanguage } from "@/constants/languages";
 import type { ModelSpec } from "./models";
@@ -14,9 +14,10 @@ import { DATA_DIR } from "./store";
  * Dataset prompts in any arena language, for the speech pages
  * (GET /api/datasets/:id/prompts/:prompt?lang=…).
  *
- * The prompts are written in English. For speech pages they are translated into
- * the selected language with the strongest MT model, then spoken with a
- * TTS model for ASR input. Every step is cached on disk per inference mode,
+ * The prompts are written in English. For speech pages they use the dataset's
+ * own translation into the selected language when it has one, otherwise a
+ * translation by the strongest MT model; ASR input is that text spoken by a
+ * TTS model. Every step is cached on disk per inference mode,
  * so a sample is generated once.
  */
 
@@ -91,6 +92,8 @@ const cacheName = (datasetId: string, prompt: { id: string; text: string }, code
 export async function sampleText(datasetId: string, promptId: string, code: string): Promise<string> {
   const { prompt, language, source } = resolve(datasetId, promptId, code);
   if (language.code === source.code) return prompt.text;
+  const own = await datasetTranslation(datasetId, promptId, language.code);
+  if (own) return own;
 
   const models = ordered(eligibleModels("translation", { source, target: language }), TRANSLATORS);
   if (!models.length) throw new SampleError(`No translation model covers ${language.name}.`);
@@ -112,7 +115,8 @@ export async function sampleAudio(datasetId: string, promptId: string, code: str
   if (!models.length) throw new SampleError(`No speech model can voice ${language.name} samples yet.`);
 
   const text = await sampleText(datasetId, promptId, code);
-  const url = await cached(cacheName(datasetId, prompt, language.code, "dataurl"), () =>
+  // Keyed by the spoken text, so a changed translation is voiced again.
+  const url = await cached(cacheName(datasetId, { id: prompt.id, text }, language.code, "dataurl"), () =>
     firstOk(models, async (model) => {
       const out = await runModel(model, { task: "tts", text, language }, { latency: false });
       return out.kind === "audio" ? out.audio : undefined;

@@ -1,0 +1,76 @@
+{
+  "$schema": "./schema.json",
+  "language": "xh",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator. Crop, pest and disease names (teff, rust, locust, coffee berry disease) in particular need checking by a fluent speaker."
+  },
+  "samples": {
+    "teff-row-planting": [
+      {
+        "text": "Hlwayela i-teff ngemigca eyahlukaniswe ngee-cm ezingama-20 endaweni yokuyisasaza, usebenzisa malunga ne-50 kg yembewu kwihektare nganye. Ukutyala ngemigca konga imbewu, kwenza ukuhlakula kube lula kwaye kunokwandisa isivuno sakho.",
+        "quality": "poor",
+        "note": "Says 50 kg of seed per hectare instead of 5, ten times too much for row planting."
+      },
+      {
+        "text": "Hlwayela i-teff ngemigca eyahlukaniswe ngee-cm ezingama-20 endaweni yokuyisasaza, usebenzisa malunga ne-5 kg yembewu kwihektare nganye. Ukutyala ngemigca konga imbewu, kwenza ukuhlakula kube lula kwaye kunokwandisa isivuno sakho.",
+        "quality": "good"
+      }
+    ],
+    "wheat-rust": [
+      {
+        "text": "Ukuba ubona umgubo o-orenji emagqabini engqolowa yakho, yi-rust: xelela igosa lezolimo kwangoko. Tshiza isibulali-fungi esifana ne-propiconazole kwiintsuku ezi-7, phambi kokuba i-rust isasazeke kulo lonke ibala.",
+        "quality": "good"
+      },
+      {
+        "text": "Ukuba ubona umgubo o-orenji emagqabini engqolowa yakho, yi-rust: xelela igosa lezolimo kwangoko. Tshiza isibulali-fungi esifana ne-propiconazole kwiintsuku ezi-30, phambi kokuba i-rust isasazeke kulo lonke ibala.",
+        "quality": "poor",
+        "note": "Says within 30 days instead of 7, far too late to stop the rust."
+      },
+      {
+        "text": "Ukuba ubona umgubo o-orenji emagqabini engqolowa yakho, yi-rust: xelela igosa lezolimo kwangoko.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out spraying a fungicide within 7 days."
+      }
+    ],
+    "desert-locust": [
+      {
+        "text": "Kuxeliwe ukuba imihlambi yeenkumbi zentlango ibonwe kwi-50 km ukusuka kwindawo yakho. Xela nayiphi na inkumbi kwi-ofisi yezolimo kwangoko, kwaye ungatshizi iikhemikhali ngokwakho.",
+        "quality": "good"
+      },
+      {
+        "text": "Kuxeliwe ukuba imihlambi yeenkumbi zentlango ibonwe kwi-50 km ukusuka kwindawo yakho.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out reporting the locusts and not spraying chemicals yourself."
+      }
+    ],
+    "coffee-berry-disease": [
+      {
+        "text": "Ngexesha leemvula, khetha uze utshise amaqunube ekofu anamabala amnyama atshonileyo rhoqo emva kweentsuku ezi-14 ukunciphisa isifo samaqunube ekofu. Xa utshintsha imithi emidala, tyala iintlobo ezixhathisa isifo ezivela kwiziko lophando laseJimma.",
+        "quality": "good"
+      },
+      {
+        "text": "Ngexesha leemvula, khetha uze utshise amaqunube ekofu anamabala amnyama atshonileyo rhoqo emva kweentsuku ezi-14 ukunciphisa isifo samaqunube ekofu.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out planting resistant varieties."
+      }
+    ],
+    "grain-storage": [
+      {
+        "text": "Yomisa umbona okanye amazimba akho de ukufuma kwawo kube ngaphantsi kwe-13% phambi kokuba uwagcine. Wagcine kwiingxowa ze-PICS ezingangenisi moya phezu kweqonga eliphakamileyo ukuthintela izinambuzane ne-aflatoxin.",
+        "quality": "good"
+      },
+      {
+        "text": "Yomisa umbona okanye amazimba akho de ukufuma kwawo kube ngaphantsi kwe-31% phambi kokuba uwagcine. Wagcine kwiingxowa ze-PICS ezingangenisi moya phezu kweqonga eliphakamileyo ukuthintela izinambuzane ne-aflatoxin.",
+        "quality": "poor",
+        "note": "Says below 31% moisture instead of 13%, far too wet to store."
+      },
+      {
+        "text": "Yomisa umbona okanye amazimba akho de ukufuma kwawo kube ngaphantsi kwe-13% phambi kokuba uwagcine.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out storing it in hermetic bags on a raised platform."
+      }
+    ]
+  }
+}

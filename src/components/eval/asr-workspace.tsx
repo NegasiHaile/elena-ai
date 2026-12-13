@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { api } from "@/lib/api/client";
 import type { Language } from "@/constants/languages";
 import type { DatasetDetail, DatasetPrompt } from "@/lib/api/types";
 import { AudioInput } from "./audio-input";
@@ -9,16 +10,18 @@ import { ActionButton } from "./buttons";
 import { useSampleDatasets } from "./datasets";
 import { EvalPanel } from "./eval-panel";
 import { LanguageBar, TabSelect, useLanguageChoice } from "./language-bar";
-import { fetchPrompt, prefetchNext, usePromptSource, type DataSource } from "./sample-prompts";
+import { fetchPrompt, prefetchNext, usePromptSource } from "./sample-prompts";
 import { WorkspaceGrid } from "./source-text";
 import { useBattle } from "./use-battle";
 
+const CUSTOM = "custom";
+
 /**
- * Speech recognition: your own recording or upload, or the first sample
- * dataset's prompts spoken in the selected language
+ * Speech recognition: your own recording or upload, or a sample dataset's
+ * prompts spoken in the selected language
  * (GET /api/datasets/:id/prompts/:prompt?lang=&as=audio). The page opens on
- * the loading wave and shows the first sample once it arrives (or the record /
- * upload choice when there are no samples).
+ * the loading wave and shows the first dataset's first sample once it arrives
+ * (or the record / upload choice when there are no samples).
  */
 export function AsrWorkspace({ languages }: { languages: Language[] }) {
   const codes = languages.map((l) => l.code);
@@ -30,6 +33,7 @@ export function AsrWorkspace({ languages }: { languages: Language[] }) {
   const [audio, setAudio] = useState<File | null>(null);
   // Starts as loading: the first sample is on its way (no flash of the record / upload choice).
   const [loading, setLoading] = useState(true);
+  const [dataset, setDataset] = useState<DatasetDetail | null>(null);
   const request = useRef(0);
   const battle = useBattle();
   const running = battle.state.status === "running";
@@ -37,12 +41,12 @@ export function AsrWorkspace({ languages }: { languages: Language[] }) {
   // When the samples arrive, load the first one, unless the person already has their own audio.
   const samples = useSampleDatasets(
     ({ first }) => {
+      setDataset(first);
       if (!audio && battle.state.status === "idle") fetchInto(first, prompt.load(0, first.prompts), language.value);
       else setLoading(false);
     },
     () => setLoading(false), // no samples: offer record / upload
   );
-  const dataset = samples?.first ?? null;
 
   function run(file = audio, lang = language.value) {
     if (!file || running) return;
@@ -88,25 +92,33 @@ export function AsrWorkspace({ languages }: { languages: Language[] }) {
     setAudio(file);
   }
 
-  function chooseData(v: DataSource) {
-    if (v === prompt.source) return;
+  /** The Data dropdown: a dataset (fetched from the API if it isn't the one in use) or your own audio. */
+  async function chooseData(value: string) {
+    if (value === (prompt.source === "samples" && dataset ? dataset.id : CUSTOM)) return;
     battle.reset();
-    if (v === "samples") loadSample(prompt.hasPrompts ? prompt.index : 0, false);
-    else takeAudio(null);
+    if (value === CUSTOM) return takeAudio(null);
+    let next = dataset;
+    if (value !== dataset?.id) {
+      try {
+        next = await api.dataset(value);
+      } catch (err) {
+        return toast.error((err as Error).message);
+      }
+      setDataset(next);
+    }
+    fetchInto(next!, prompt.load(next === dataset && prompt.hasPrompts ? prompt.index : 0, next!.prompts), language.value);
   }
 
+  const dataValue = prompt.source === "samples" && dataset ? dataset.id : CUSTOM;
+  const options = [...(samples?.list ?? []).map((d) => ({ value: d.id, label: d.name })), { value: CUSTOM, label: "Your audio" }];
   const samplesOn = prompt.source === "samples";
-  const options: { value: DataSource; label: string }[] = [
-    ...(dataset ? [{ value: "samples" as const, label: "Sample audio" }] : []),
-    { value: "custom", label: "Your audio" },
-  ];
 
   return (
     <div className="space-y-3">
       <LanguageBar
         source={{ choice: language, languages, label: "Spoken languages" }}
         onSelectSource={selectLanguage}
-        extra={<TabSelect label="Data" value={prompt.source} options={options} onChange={chooseData} />}
+        extra={<TabSelect label="Data" value={dataValue} options={options} onChange={chooseData} />}
       />
       <WorkspaceGrid
         left={

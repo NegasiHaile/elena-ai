@@ -1,3 +1,4 @@
+import { AGRICULTURE } from "./agriculture-sample-data";
 import { HEALTH } from "./health-smaple-data";
 import type { Dataset } from "./types";
 
@@ -10,7 +11,7 @@ import type { Dataset } from "./types";
  * Only the API side reads this (src/lib/datasets.ts); pages get datasets
  * through it.
  */
-export const DATASETS: Dataset[] = [HEALTH];
+export const DATASETS: Dataset[] = [HEALTH, AGRICULTURE];
 
 export const DEFAULT_DATASET = DATASETS[0];
 

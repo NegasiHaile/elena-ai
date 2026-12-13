@@ -1,0 +1,81 @@
+{
+  "$schema": "./schema.json",
+  "language": "af",
+  "source": "en",
+  "review": {
+    "status": "unreviewed",
+    "note": "Written for the demo, not by a professional translator. Crop, pest and disease names (teff, rust, locust, coffee berry disease) in particular need checking by a fluent speaker."
+  },
+  "samples": {
+    "teff-row-planting": [
+      {
+        "text": "Saai tef in rye 20 cm uitmekaar in plaas daarvan om dit breedwerpig te saai, met sowat 5 kg saad per hektaar. Rysaai spaar saad, maak skoffel makliker en kan jou oes verhoog.",
+        "quality": "good"
+      },
+      {
+        "text": "Saai tef in rye 20 cm uitmekaar in plaas daarvan om dit breedwerpig te saai, met sowat 50 kg saad per hektaar. Rysaai spaar saad, maak skoffel makliker en kan jou oes verhoog.",
+        "quality": "poor",
+        "note": "Says 50 kg of seed per hectare instead of 5, ten times too much for row planting."
+      },
+      {
+        "text": "Saai tef in rye 20 cm uitmekaar in plaas daarvan om dit breedwerpig te saai, met sowat 5 kg saad per hektaar.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out why row planting helps."
+      }
+    ],
+    "wheat-rust": [
+      {
+        "text": "As jy oranjebruin poeier op jou koringblare sien, is dit roes: sê dadelik vir jou landbouvoorligter. Spuit 'n swamdoder soos propikonasool binne 30 dae, voordat die roes na die hele land versprei.",
+        "quality": "poor",
+        "note": "Says within 30 days instead of 7, far too late to stop the rust."
+      },
+      {
+        "text": "As jy oranjebruin poeier op jou koringblare sien, is dit roes: sê dadelik vir jou landbouvoorligter. Spuit 'n swamdoder soos propikonasool binne 7 dae, voordat die roes na die hele land versprei.",
+        "quality": "good"
+      },
+      {
+        "text": "As jy oranjebruin poeier op jou koringblare sien, is dit roes: sê dadelik vir jou landbouvoorligter.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out spraying a fungicide within 7 days."
+      }
+    ],
+    "desert-locust": [
+      {
+        "text": "Swerms woestynsprinkane is 50 km van jou gebied af aangemeld.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out reporting the locusts and not spraying chemicals yourself."
+      },
+      {
+        "text": "Swerms woestynsprinkane is 500 km van jou gebied af aangemeld. Meld enige voetgangers of swerms dadelik by die landboukantoor aan, en moenie self chemikalieë spuit nie.",
+        "quality": "poor",
+        "note": "Says 500 km away instead of 50, so the threat sounds far off."
+      },
+      {
+        "text": "Swerms woestynsprinkane is 50 km van jou gebied af aangemeld. Meld enige voetgangers of swerms dadelik by die landboukantoor aan, en moenie self chemikalieë spuit nie.",
+        "quality": "good"
+      }
+    ],
+    "coffee-berry-disease": [
+      {
+        "text": "Pluk en verbrand in die reënseisoen elke 14 dae koffiebessies met donker, ingesonke kolle om koffiebessiesiekte te vertraag. Wanneer jy ou bome vervang, plant bestande variëteite van die Jimma-navorsingsentrum.",
+        "quality": "good"
+      },
+      {
+        "text": "Pluk en verbrand in die reënseisoen elke 14 dae koffiebessies met donker, ingesonke kolle om koffiebessiesiekte te vertraag.",
+        "quality": "fair",
+        "note": "Incomplete: leaves out planting resistant varieties."
+      }
+    ],
+    "grain-storage": [
+      {
+        "text": "Droog jou mielies of sorghum totdat die vog onder 31% is voordat jy dit stoor. Hou dit in lugdigte (PICS-)sakke op 'n verhoogde platform om kalanders en aflatoksien te keer.",
+        "quality": "poor",
+        "note": "Says below 31% moisture instead of 13%, far too wet to store."
+      },
+      {
+        "text": "Droog jou mielies of sorghum totdat die vog onder 13% is voordat jy dit stoor. Hou dit in lugdigte (PICS-)sakke op 'n verhoogde platform om kalanders en aflatoksien te keer.",
+        "quality": "good"
+      }
+    ]
+  }
+}
