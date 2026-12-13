@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
 import { DOMAINS, type DomainId } from "@/constants/domains";
 import { cn } from "@/lib/utils";
@@ -46,11 +46,12 @@ export function DomainChips({
               disabled={disabled}
               onClick={() => onChange(d.id)}
               className={cn(
-                "h-9 shrink-0 grow px-3.5 font-mono text-[13px] whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default",
+                "inline-flex h-9 shrink-0 grow items-center justify-center gap-1.5 px-3.5 font-mono text-[13px] whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default",
                 active ? "bg-foreground text-background" : "text-foreground/80 hover:bg-foreground/[0.06] hover:text-foreground",
               )}
             >
               {d.label}
+              {active && <Check aria-hidden className="animate-in fade-in zoom-in-50 size-3.5 shrink-0 duration-200" strokeWidth={2.5} />}
             </button>
           );
         })}

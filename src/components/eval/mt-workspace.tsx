@@ -51,11 +51,13 @@ export function MtWorkspace() {
     if (!prompt.text && battle.state.status === "idle") open(first, 0);
   });
 
-  // Tell the API which target languages are on screen, so switching between them is instant.
-  const targets = target.recents.join();
+  // Load the outputs for the direction in use only (dataset + target), so the round starts without a download.
+  const preload = usingDataset && dataset.source === source.value && dataset.targets.includes(target.value) ? `${dataset.id}:${target.value}` : "";
   useEffect(() => {
-    if (dataset) prefetchDatasetOutputs(dataset.id, targets.split(","));
-  }, [dataset, targets]);
+    if (!preload) return;
+    const [id, to] = preload.split(":");
+    prefetchDatasetOutputs(id, [to]);
+  }, [preload]);
 
   /** Show prompt i of a dataset, with the dataset's source language and a target it covers. */
   function open(next: DatasetDetail, i: number) {
