@@ -8,7 +8,7 @@ ELENA AI is a blind, human-ranked leaderboard for **machine translation (MT)**, 
 
 _Elena_: winner of winners, the one that has won every competition.
 
-![ELENA AI translation arena: an English instruction to take amoxicillin for pneumonia on the left, three anonymous Tigrinya translations on the right](docs/demo.png)
+![One translation round in the ELENA AI arena, with six numbered callouts: (1) English to Tigrinya selected, (2) a Health sample about taking amoxicillin for pneumonia, (3) Model B moved to the top with the arrows, (4) stars given, B 5, A 4, C 2, (5) Health domain picked, (6) Submit, which reveals the model names](docs/demo-annotated.png)
 
 ## What it covers
 
@@ -116,6 +116,14 @@ To add a model, add an entry to `MODELS` in `src/lib/models.ts` with its `suppor
 Sample datasets live in `src/data/`, one folder each: a `dataset.json` (name, languages and English prompts) and the model outputs in each target language. Each dataset appears by name in the translation page's Data dropdown, and a round on one of its prompts always shows its stored outputs. Custom text goes to the models, or, with no models connected, gets three placeholder versions that say what they stand in for, e.g. "Placeholder translation of a 12 word text from English into Amharic." See `src/data/health-smaple-data/README.md`, and run `npm run check:sample-data` after editing.
 
 The speech pages use the default dataset's prompts, which are written in English. There they are machine-translated into the selected language (strongest NLLB model first) and, for ASR, spoken with MMS-TTS. Results are cached in `data/samples/`, so each sample is generated once.
+
+## Architecture
+
+How a round moves through the code: the evaluation workspaces call the battle API, which runs the models (Hugging Face, the model Space, or demo outputs), seals the round and records the vote; the leaderboard reads the same language, model and service catalogs.
+
+[![Architecture diagram: evaluation arena UI, battle and voting backend, model inference, leaderboard, and the languages, models and samples catalogs](docs/gitdiagram-elena-ai-diagram.png)](docs/gitdiagram-elena-ai-diagram.png)
+
+_Generated with [GitDiagram](https://gitdiagram.com/negasihaile/elena-ai). Click to open full size._
 
 ## Project layout
 
