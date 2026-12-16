@@ -30,16 +30,15 @@ export function AboutHero() {
         </p>
       </div>
 
-      <div className="mx-auto max-w-3xl space-y-4 py-8 text-center sm:py-10">
+      <div className="mx-auto space-y-4 py-8 text-center sm:py-10">
         <h1 className="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl sm:leading-[1.1]">
-          <i>
-            Which AI model works best for each African language and task?
-          </i>{" "}
+          <i>Which AI model works best for each African language and task?</i>{" "}
           Judged by the people who speak them.
         </h1>
         <p className="mx-auto max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
-          {APP_NAME} is a leaderboard for MT, ASR and TTS, a benchmark built from human judgements, and private
-          benchmarking that keeps test data uncontaminated.
+          <b>{APP_NAME}</b> is a leaderboard for MT, ASR and TTS, a benchmark
+          built from human judgements, and private benchmarking that keeps test
+          data uncontaminated.
         </p>
         <p className="text-[15px] text-white/70 italic">{APP_NAME_MEANING}</p>
       </div>
