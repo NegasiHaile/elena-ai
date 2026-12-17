@@ -159,10 +159,14 @@ export function LanguageBar({
       <div
         className={cn(
           "gap-y-2",
-          // Translation, below lg: from | swap | to | extra in one row, the three controls in equal thirds
-          // (the wrappers dissolve with `contents`). From lg: input / output columns of the workspace.
+          // Translation, below lg: from | swap | to grouped on the left, each as wide as its name, and
+          // extra on the right after a fixed gap, using the rest of the row. It is exactly as wide as its
+          // column (w-full; the gap is padding inside it), so its text truncates in that space, up to the
+          // chevron. The column keeps a minimum (gap + chevron + ellipsis; more from sm, where the "Data"
+          // label shows), so the chevron always shows and the languages truncate only past that.
+          // The wrappers dissolve with `contents`. From lg: input / output columns of the workspace.
           target
-            ? "grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-x-6"
+            ? "grid grid-cols-[minmax(0,max-content)_auto_minmax(0,max-content)_minmax(4rem,1fr)] items-center gap-x-1 sm:grid-cols-[minmax(0,max-content)_auto_minmax(0,max-content)_minmax(7rem,1fr)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-x-6"
             : "flex items-center gap-x-6",
         )}
       >
@@ -199,7 +203,7 @@ export function LanguageBar({
               className="pl-1 lg:pl-8"
             />
           )}
-          {extra && <div className={cn("min-w-0", target ? "flex justify-end lg:ml-auto lg:shrink-0" : "ml-auto shrink-0")}>{extra}</div>}
+          {extra && <div className={cn("min-w-0", target ? "flex justify-end max-lg:w-full max-lg:pl-3 sm:max-lg:pl-8 lg:ml-auto lg:shrink-0" : "ml-auto shrink-0")}>{extra}</div>}
         </div>
       </div>
 
