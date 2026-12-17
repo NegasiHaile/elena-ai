@@ -156,7 +156,7 @@ function Panel({
   return (
     // Horizontal: no box of its own (`contents`), so the outputs and the controls take their
     // own cells of the workspace grid. Vertical: one column, the outputs taking the spare
-    // height (on phones the workspace fills the screen; see WORKSPACE in source-text.tsx).
+    // height (below lg the workspace fills the screen; see WORKSPACE in source-text.tsx).
     <div className="horizontal:contents vertical:flex vertical:flex-col vertical:gap-4">
       <ol
         className={cn(
@@ -429,7 +429,7 @@ function CardFrame({
       style={glide(`card-${slot}`).style}
       className={cn(
         // Side by side (vertical layout) the cards are narrow, so they get taller to read as output cards;
-        // on phones they also stretch to the spare screen height (see WORKSPACE in source-text.tsx).
+        // below lg they also stretch to the spare screen height (see WORKSPACE in source-text.tsx).
         // Large screens: at most 400px, so a long output scrolls inside its card and Submit stays in view.
         "@container flex min-h-[132px] vertical:min-h-[220px] vertical:lg:max-h-[400px] flex-1 flex-col overflow-hidden rounded-lg border border-(--surface-border) bg-(--surface) transition-shadow duration-300 [view-transition-class:ws]",
         highlight && "ring-1 ring-brand/40",

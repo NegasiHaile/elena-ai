@@ -140,13 +140,15 @@ export function SourceText({
 
 /**
  * Class for each task's outer workspace box (language bar, then <WorkspaceGrid>).
- * Vertical layout on phones: the box is at least one screen tall below the sticky
- * header (3.5rem + its 1px border) and the page's padding (2 × 1.25rem), and the
- * output cards take whatever height the language bar, input and controls leave,
- * so Submit lands at the bottom of the screen.
+ * Vertical layout below lg (phones and tablets): the box is at least one screen
+ * tall below the sticky header and the page's padding, and the output cards take
+ * whatever height the language bar, input and controls leave, so Submit lands at
+ * the bottom of the screen. Header + its 1px border + padding (see layout.tsx):
+ * under sm 3.5rem + 2 × 1.25rem; sm–md 3.5rem + 2 × 2rem; md–lg 4rem + 2 × 2rem.
+ * From lg the cards have their own min and max height instead (see eval-panel.tsx).
  */
 export const WORKSPACE =
-  "space-y-3 vertical:max-sm:flex vertical:max-sm:min-h-[calc(100svh_-_6rem_-_1px)] vertical:max-sm:flex-col";
+  "space-y-3 vertical:max-lg:flex vertical:max-lg:flex-col vertical:max-lg:min-h-[calc(100svh_-_6rem_-_1px)] vertical:sm:max-lg:min-h-[calc(100svh_-_7.5rem_-_1px)] vertical:md:max-lg:min-h-[calc(100svh_-_8rem_-_1px)]";
 
 /**
  * The workspace. Horizontal (default): two columns; row 1 has the input box
@@ -169,8 +171,8 @@ export function WorkspaceGrid({
       className={cn(
         "grid grid-cols-1 gap-x-6 gap-y-4",
         "horizontal:lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
-        // Vertical on phones: fills the rest of the workspace box; the outputs' row takes the spare height.
-        "vertical:max-sm:flex-1 vertical:max-sm:grid-rows-[auto_1fr]",
+        // Vertical below lg: fills the rest of the workspace box; the outputs' row takes the spare height.
+        "vertical:max-lg:flex-1 vertical:max-lg:grid-rows-[auto_1fr]",
       )}
     >
       <section
