@@ -124,10 +124,12 @@ function Panel({
       : null;
   const Icon = TASK_ICON[task];
   // Vertical layout: the outputs sit side by side, so the order runs left (best) to right.
+  // Only text comes from the hook; the arrow icons and the layout follow the CSS
+  // variants, so a reload starts in the chosen layout.
   const vertical = useWorkspaceLayout() === "vertical";
-  const [Earlier, Later, earlier, later, arrows] = vertical
-    ? [ArrowLeft, ArrowRight, "left", "right", "← →"]
-    : [ArrowUp, ArrowDown, "up", "down", "↑ ↓"];
+  const [earlier, later, arrows] = vertical
+    ? ["left", "right", "← →"]
+    : ["up", "down", "↑ ↓"];
 
   function move(position: number, dir: -1 | 1) {
     // The two cards swap places smoothly (see withGlide).
@@ -152,13 +154,16 @@ function Panel({
   }
 
   return (
-    <>
+    // Horizontal: no box of its own (`contents`), so the outputs and the controls take their
+    // own cells of the workspace grid. Vertical: one column, the outputs taking the spare
+    // height (on phones the workspace fills the screen; see WORKSPACE in source-text.tsx).
+    <div className="horizontal:contents vertical:flex vertical:flex-col vertical:gap-4">
       <ol
         className={cn(
           "min-w-0 gap-3.5",
-          vertical
-            ? "grid grid-cols-[repeat(auto-fit,minmax(360px,1fr))]"
-            : "flex flex-col lg:col-start-2 lg:row-start-1",
+          "horizontal:flex horizontal:flex-col horizontal:lg:col-start-2 horizontal:lg:row-start-1",
+          // One row at every width, even on a phone, so the outputs can be compared side by side.
+          "vertical:grid vertical:flex-1 vertical:auto-cols-[minmax(0,1fr)] vertical:grid-flow-col",
         )}
         aria-label="Outputs, best first"
       >
@@ -171,8 +176,11 @@ function Panel({
 
           const pill = (
             // Compact corner tab: shorter than the bar, tight padding, bold label.
-            <span className="bg-foreground/[0.09] text-foreground flex h-8 max-w-[55%] min-w-0 items-center gap-1 self-end rounded-tr-md px-2.5 font-mono text-[13px] font-semibold">
-              <Icon className="size-3.5 shrink-0" />
+            // Narrow cards: top-left corner instead.
+            <span
+              className="bg-foreground/[0.09] text-foreground flex h-7 max-w-[55%] min-w-0 items-center gap-1 self-end rounded-tr-md px-2 font-mono text-xs font-semibold sm:h-8 sm:px-2.5 sm:text-[13px] @max-sm:col-start-1 @max-sm:row-start-1 @max-sm:h-7 @max-sm:max-w-full @max-sm:self-start @max-sm:justify-self-start @max-sm:rounded-tr-none @max-sm:rounded-br-md @max-sm:px-2"
+            >
+              <Icon className="size-3.5 shrink-0 @max-sm:hidden" />
               <span className="shrink-0">Model {SLOTS[slot]}</span>
               {result && (
                 <a
@@ -188,43 +196,45 @@ function Panel({
             </span>
           );
 
-          const controls = (
-            <>
-              {solo ? null : result ? (
-                <span className="text-muted-foreground animate-in fade-in zoom-in-75 font-mono text-xs duration-300">
-                  #{result.rank}
-                </span>
-              ) : (
-                // Both arrows keep their place; the one that doesn't apply (first or last card) fades out.
-                <div className="flex w-[58px] justify-end gap-0.5">
-                  <IconButton
-                    label={`Move model ${SLOTS[slot]} ${earlier}`}
-                    disabled={locked}
-                    hidden={position === 0}
-                    onClick={() => move(position, -1)}
-                  >
-                    <Earlier />
-                  </IconButton>
-                  <IconButton
-                    label={`Move model ${SLOTS[slot]} ${later}`}
-                    disabled={locked}
-                    hidden={position === order.length - 1}
-                    onClick={() => move(position, 1)}
-                  >
-                    <Later />
-                  </IconButton>
-                </div>
-              )}
-              <StarRating
-                label={`Score for model ${SLOTS[slot]}`}
-                // A finished round's stars clear while the next one loads.
-                value={rating || revealed ? scores[slot] : 0}
-                readOnly={locked}
-                onChange={(v) =>
-                  setScores((prev) => prev.map((s, i) => (i === slot ? v : s)))
-                }
-              />
-            </>
+          const rank = solo ? null : result ? (
+            <span className="text-muted-foreground animate-in fade-in zoom-in-75 font-mono text-xs duration-300">
+              #{result.rank}
+            </span>
+          ) : (
+            // Both arrows keep their place; the one that doesn't apply (first or last card) fades out.
+            // Narrow cards: the arrows sit at the card's edges, each on the side it moves the card to.
+            <div className="flex w-[58px] justify-end gap-0.5 @max-sm:w-full @max-sm:justify-between">
+              <IconButton
+                label={`Move model ${SLOTS[slot]} ${earlier}`}
+                disabled={locked}
+                hidden={position === 0}
+                onClick={() => move(position, -1)}
+              >
+                <ArrowUp className="vertical:hidden" />
+                <ArrowLeft className="horizontal:hidden" />
+              </IconButton>
+              <IconButton
+                label={`Move model ${SLOTS[slot]} ${later}`}
+                disabled={locked}
+                hidden={position === order.length - 1}
+                onClick={() => move(position, 1)}
+              >
+                <ArrowDown className="vertical:hidden" />
+                <ArrowRight className="horizontal:hidden" />
+              </IconButton>
+            </div>
+          );
+
+          const stars = (
+            <StarRating
+              label={`Score for model ${SLOTS[slot]}`}
+              // A finished round's stars clear while the next one loads.
+              value={rating || revealed ? scores[slot] : 0}
+              readOnly={locked}
+              onChange={(v) =>
+                setScores((prev) => prev.map((s, i) => (i === slot ? v : s)))
+              }
+            />
           );
 
           const highlight = !solo && result?.rank === 1;
@@ -236,7 +246,8 @@ function Panel({
                 key={slot}
                 src={output.audio}
                 pill={pill}
-                controls={controls}
+                rank={rank}
+                stars={stars}
                 highlight={highlight}
                 stale={!!old}
               />
@@ -248,7 +259,8 @@ function Panel({
               key={slot}
               slot={slot}
               pill={pill}
-              controls={controls}
+              rank={rank}
+              stars={stars}
               highlight={highlight}
               stale={!!old}
               bodyClassName={task === "tts" ? AUDIO_BODY : undefined}
@@ -261,11 +273,11 @@ function Panel({
                         .writeText(output.text)
                         .then(() => toast.success("Copied"))
                     }
-                    className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm"
+                    className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-[13px] sm:text-sm"
                   >
                     <Copy className="size-3.5" />
                     {/* Phones and side-by-side cards are narrow: icon only. */}
-                    <span className={cn("max-sm:sr-only", vertical && "sr-only")}>Copy</span>
+                    <span className="max-sm:sr-only vertical:sr-only">Copy</span>
                   </button>
                 )
               }
@@ -273,7 +285,7 @@ function Panel({
               {output?.kind === "text" ? (
                 <p
                   dir={outputDir}
-                  className="text-[17px] leading-[1.7] break-words whitespace-pre-wrap"
+                  className="text-base leading-[1.7] break-words whitespace-pre-wrap sm:text-[17px]"
                 >
                   {output.text}
                 </p>
@@ -295,7 +307,7 @@ function Panel({
                   <span className="sr-only">{emptyText}</span>
                 </div>
               ) : (
-                <p className="text-muted-foreground/60 text-[19px] leading-[1.7]">
+                <p className="text-muted-foreground/60 text-base leading-[1.7] sm:text-[17px]">
                   {emptyText}
                 </p>
               )}
@@ -308,7 +320,7 @@ function Panel({
         style={glide("controls").style}
         className={cn(
           "min-w-0 space-y-4 [view-transition-class:ws]",
-          !vertical && "lg:col-start-2 lg:row-start-2",
+          "horizontal:lg:col-start-2 horizontal:lg:row-start-2",
         )}
       >
         <DomainChips
@@ -369,8 +381,7 @@ function Panel({
               ? "Only one model supports this language so far: give it a score, pick the domain, then submit. The model is hidden until you submit."
               : rating
                 ? `Order outputs best to worst with ${arrows}, give each a score, pick the domain, then submit. Models are hidden until you submit.`
-                : "Model names stay hidden until you submit your evaluation."}
-          {" "}
+                : "Model names stay hidden until you submit your evaluation."}{" "}
           <Link
             href="/guide"
             className="text-foreground/80 hover:text-foreground underline underline-offset-2"
@@ -379,17 +390,23 @@ function Panel({
           </Link>
         </p>
       </div>
-    </>
+    </div>
   );
 }
 
-/** Card shell: content on top; bottom bar with model label, centre slot and ranking controls. */
+/**
+ * Card shell: content on top; bottom bar with model label, centre slot, ordering
+ * arrows and stars. A narrow card (side by side on a phone) is laid out as a grid
+ * instead: model tab and copy on top, the content, then the stars, then the
+ * arrows at the card's edges. A very narrow one (three on a phone) shrinks the stars.
+ */
 function CardFrame({
   slot,
   children,
   pill,
   center,
-  controls,
+  rank,
+  stars,
   highlight,
   stale,
   bodyClassName,
@@ -397,7 +414,9 @@ function CardFrame({
   children: React.ReactNode;
   pill: React.ReactNode;
   center?: React.ReactNode;
-  controls: React.ReactNode;
+  /** Ordering arrows, or the revealed rank. */
+  rank: React.ReactNode;
+  stars: React.ReactNode;
   highlight?: boolean;
   /** Previous round's output, shown while the next round loads. */
   stale?: boolean;
@@ -409,30 +428,44 @@ function CardFrame({
     <li
       style={glide(`card-${slot}`).style}
       className={cn(
-        "flex min-h-[132px] flex-1 flex-col overflow-hidden rounded-lg border border-(--surface-border) bg-(--surface) transition-shadow duration-300 [view-transition-class:ws]",
+        // Side by side (vertical layout) the cards are narrow, so they get taller to read as output cards;
+        // on phones they also stretch to the spare screen height (see WORKSPACE in source-text.tsx).
+        // Large screens: at most 400px, so a long output scrolls inside its card and Submit stays in view.
+        "@container flex min-h-[132px] vertical:min-h-[220px] vertical:lg:max-h-[400px] flex-1 flex-col overflow-hidden rounded-lg border border-(--surface-border) bg-(--surface) transition-shadow duration-300 [view-transition-class:ws]",
         highlight && "ring-1 ring-brand/40",
       )}
     >
-      <div
-        aria-busy={stale || undefined}
-        // The previous round's output, kept while the next one loads, is disabled: no play, seek or copy.
-        inert={stale}
-        // A long output scrolls inside the card, so the footer (label, ranking, stars) always stays visible.
-        className={cn(
-          "min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 pb-3 transition-[opacity,filter]",
-          stale && "pointer-events-none animate-pulse opacity-45 grayscale",
-          bodyClassName,
-        )}
-      >
-        {children}
-      </div>
-      {/* The Model tab sits in the card's bottom corner; everything else shares its height and centre line. */}
-      <div className="flex h-11 shrink-0 items-end gap-3 pr-3">
-        {pill}
-        <div className="flex h-8 flex-1 items-center justify-center gap-2.5">
-          {center}
+      {/* The grid for narrow cards; the bar below becomes `contents` there, so its pieces are placed directly. */}
+      <div className="flex min-h-0 flex-1 flex-col @max-sm:grid @max-sm:grid-cols-[minmax(0,1fr)_auto] @max-sm:grid-rows-[auto_minmax(0,1fr)_auto_auto]">
+        <div
+          aria-busy={stale || undefined}
+          // The previous round's output, kept while the next one loads, is disabled: no play, seek or copy.
+          inert={stale}
+          // A long output scrolls inside the card, so the footer (label, ranking, stars) always stays visible.
+          className={cn(
+            "min-h-0 flex-1 overflow-y-auto px-4 pt-3.5 pb-3 transition-[opacity,filter] @max-sm:col-span-2 @max-sm:row-start-2 @max-sm:px-3 @max-sm:pt-2 @max-[9rem]:px-2",
+            stale && "pointer-events-none animate-pulse opacity-45 grayscale",
+            bodyClassName,
+          )}
+        >
+          {children}
         </div>
-        <div className="flex h-8 shrink-0 items-center gap-3">{controls}</div>
+        {/* The Model tab sits in the card's bottom corner; everything else shares its height and centre line.
+            Narrow cards: tab and copy on top, stars, then the arrows (grid rows 1, 3, 4). */}
+        <div className="flex h-10 shrink-0 items-end gap-3 pr-2.5 sm:h-11 sm:pr-3 @max-sm:contents">
+          {pill}
+          <div className="flex h-7 flex-1 items-center justify-center gap-2.5 sm:h-8 @max-sm:col-start-2 @max-sm:row-start-1 @max-sm:h-7 @max-sm:justify-end @max-sm:pr-2.5">
+            {center}
+          </div>
+          {rank && (
+            <div className="flex h-7 shrink-0 items-center sm:h-8 @max-sm:col-span-2 @max-sm:row-start-4 @max-sm:justify-center @max-sm:px-1.5 @max-sm:pb-1.5">
+              {rank}
+            </div>
+          )}
+          <div className="flex h-7 shrink-0 items-center sm:h-8 @max-sm:col-span-2 @max-sm:row-start-3 @max-sm:h-9 @max-sm:justify-center @max-[9rem]:[&_button]:p-0 @max-[9rem]:[&_svg]:size-4">
+            {stars}
+          </div>
+        </div>
       </div>
     </li>
   );
@@ -446,7 +479,8 @@ function AudioCard({
   src: string;
   slot: number;
   pill: React.ReactNode;
-  controls: React.ReactNode;
+  rank: React.ReactNode;
+  stars: React.ReactNode;
   highlight?: boolean;
   stale?: boolean;
 }) {

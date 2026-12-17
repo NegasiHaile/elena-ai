@@ -4,20 +4,24 @@ import { Columns2, Rows2 } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { LAYOUT_KEY as KEY } from "@/lib/workspace-layout-script";
 
 /**
  * Workspace layout, remembered in this browser and shared by every task:
  * - horizontal: the input on the left, the outputs stacked on the right (the default);
  * - vertical: the input on top, the outputs side by side below it.
- * Vertical only applies on wide screens (Tailwind's lg); narrower screens always stack.
+ * Both apply at every width: on narrow screens horizontal stacks everything, and
+ * vertical keeps the outputs side by side in one row so they can be compared
+ * without scrolling.
+ *
+ * The layout itself is CSS: <html data-layout> (set before the first paint by
+ * LAYOUT_SCRIPT in the root layout) drives the `vertical:` / `horizontal:`
+ * variants, so a reload starts in the chosen layout. The hook below is only for
+ * text (labels, hints), which may follow a moment later.
  */
 export type WorkspaceLayout = "horizontal" | "vertical";
 
-const KEY = "elena-ai:workspace-layout";
 const listeners = new Set<() => void>();
-// Created once and reused: the snapshot is read on every render.
-let wide: MediaQueryList | undefined;
-const wideQuery = () => (wide ??= window.matchMedia("(min-width: 64rem)"));
 
 function stored(): WorkspaceLayout {
   try {
@@ -27,26 +31,30 @@ function stored(): WorkspaceLayout {
   }
 }
 
+/** Mirror the stored layout onto <html data-layout> (what the CSS reads). */
+function applyLayout() {
+  const root = document.documentElement;
+  if (stored() === "vertical") root.dataset.layout = "vertical";
+  else delete root.dataset.layout;
+}
+
 function subscribe(onChange: () => void) {
-  const media = wideQuery();
+  // Another tab switched the layout.
+  const onStorage = () => {
+    applyLayout();
+    onChange();
+  };
   listeners.add(onChange);
-  media.addEventListener("change", onChange);
-  window.addEventListener("storage", onChange);
+  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(onChange);
-    media.removeEventListener("change", onChange);
-    window.removeEventListener("storage", onChange);
+    window.removeEventListener("storage", onStorage);
   };
 }
 
-const snapshot = (): WorkspaceLayout =>
-  wideQuery().matches && stored() === "vertical"
-    ? "vertical"
-    : "horizontal";
-
-/** The layout in effect: "vertical" only when chosen and the screen is wide enough. */
+/** The layout chosen in this browser (horizontal until the page has hydrated). */
 export function useWorkspaceLayout(): WorkspaceLayout {
-  return useSyncExternalStore(subscribe, snapshot, () => "horizontal");
+  return useSyncExternalStore(subscribe, stored, () => "horizontal");
 }
 
 /**
@@ -75,15 +83,18 @@ function setLayout(layout: WorkspaceLayout) {
   try {
     localStorage.setItem(KEY, layout);
   } catch {}
-  withGlide(() => listeners.forEach((l) => l()));
+  withGlide(() => {
+    applyLayout();
+    listeners.forEach((l) => l());
+  });
 }
 
-/** Top-bar button (evaluation pages, wide screens) that switches the workspace layout. */
+/** Top-bar button (evaluation pages, every screen size) that switches the workspace layout. */
 export function LayoutToggle({ className }: { className?: string }) {
   const vertical = useWorkspaceLayout() === "vertical";
   const label = vertical
-    ? "Put the input beside the outputs"
-    : "Put the input above the outputs";
+    ? "Stack the outputs"
+    : "Show the outputs side by side";
   return (
     <Button
       variant="ghost"
@@ -93,7 +104,8 @@ export function LayoutToggle({ className }: { className?: string }) {
       className={className}
       onClick={() => setLayout(vertical ? "horizontal" : "vertical")}
     >
-      {vertical ? <Columns2 /> : <Rows2 />}
+      <Columns2 className="horizontal:hidden" />
+      <Rows2 className="vertical:hidden" />
     </Button>
   );
 }

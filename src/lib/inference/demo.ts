@@ -27,17 +27,20 @@ function rng(seed: number) {
 /**
  * What a placeholder stands in for, in one of three wordings (one per version
  * in a round, so they differ), e.g. "Placeholder translation of a 12 word text
- * from English into Amharic." or "Placeholder transcript of a 25 second clip in Amharic."
+ * from English into Amharic:" followed by the input text on its own paragraph,
+ * or "Placeholder transcript of a 25 second clip in Amharic."
  */
 function describe(req: Exclude<InferenceRequest, { task: "tts" }>, version: number) {
   if (req.task === "translation") {
     const words = req.text.split(/\s+/).filter(Boolean).length;
     const [from, into] = [req.source.name, req.target.name];
-    return [
-      `Placeholder translation of a ${words} word text from ${from} into ${into}.`,
-      `Placeholder ${into} translation of a ${words} word ${from} text.`,
-      `Placeholder output: ${words} ${words === 1 ? "word" : "words"} of ${from} translated into ${into}.`,
+    const label = [
+      `Placeholder translation of a ${words} word text from ${from} into ${into}:`,
+      `Placeholder ${into} translation of a ${words} word ${from} text:`,
+      `Placeholder output: ${words} ${words === 1 ? "word" : "words"} of ${from} translated into ${into}:`,
     ][version % 3];
+    // The input next to the placeholder, so the output reads against what was sent.
+    return `${label}\n\n${req.text.trim()}`;
   }
   const seconds = Math.max(1, Math.round(req.audio.bytes.byteLength / 16000));
   const language = req.language.name;

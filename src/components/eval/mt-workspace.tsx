@@ -12,7 +12,7 @@ import { ActionButton } from "./buttons";
 import { EvalPanel } from "./eval-panel";
 import { LanguageBar, TabSelect, useLanguageChoice } from "./language-bar";
 import { usePromptSource } from "./sample-prompts";
-import { SourceText, WorkspaceGrid } from "./source-text";
+import { SourceText, WORKSPACE, WorkspaceGrid } from "./source-text";
 import { useBattle } from "./use-battle";
 
 const FALLBACK = "am";
@@ -139,7 +139,7 @@ export function MtWorkspace({ samples }: { samples: SampleDatasets | null }) {
   const options = [...(samples?.list ?? []).map((d) => ({ value: d.id, label: d.name })), { value: CUSTOM, label: "Custom text" }];
 
   return (
-    <div className="space-y-3">
+    <div className={WORKSPACE}>
       <LanguageBar
         source={{ choice: source, languages: MT_LANGUAGES, label: "Source languages" }}
         target={{ choice: target, languages: MT_LANGUAGES, label: "Target languages" }}

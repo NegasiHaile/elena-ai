@@ -37,7 +37,7 @@ export function StarRating({
               // Colour sweeps in from the left when a score is set (no delay while hovering).
               style={{ transitionDelay: hover ? undefined : `${(n - 1) * 40}ms` }}
               className={cn(
-                "size-[22px] stroke-[1.5] transition-[color,fill] duration-300 ease-out",
+                "size-5 stroke-[1.5] sm:size-[22px] transition-[color,fill] duration-300 ease-out",
                 n <= shown ? "fill-brand text-brand" : "fill-transparent text-muted-foreground/60",
               )}
             />

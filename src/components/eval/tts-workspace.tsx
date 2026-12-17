@@ -12,7 +12,7 @@ import { ActionButton } from "./buttons";
 import { EvalPanel } from "./eval-panel";
 import { LanguageBar, TabSelect, useLanguageChoice } from "./language-bar";
 import { fetchPrompt, prefetchNext, usePromptSource } from "./sample-prompts";
-import { SourceText, WorkspaceGrid } from "./source-text";
+import { SourceText, WORKSPACE, WorkspaceGrid } from "./source-text";
 import { useBattle } from "./use-battle";
 
 const CUSTOM = "custom";
@@ -116,7 +116,7 @@ export function TtsWorkspace({
   const options = [...(samples?.list ?? []).map((d) => ({ value: d.id, label: d.name })), { value: CUSTOM, label: "Custom text" }];
 
   return (
-    <div className="space-y-3">
+    <div className={WORKSPACE}>
       <LanguageBar
         source={{ choice: language, languages, label: "Languages" }}
         onSelectSource={selectLanguage}

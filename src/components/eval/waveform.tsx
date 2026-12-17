@@ -301,7 +301,7 @@ export function PlayButton({ player, className }: { player: AudioPlayer; classNa
       aria-label={player.playing ? "Pause" : "Play"}
       className={cn(
         // Hover: darker fill, a soft brand halo and a slight lift; press: a slight dip.
-        "grid size-10 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground transition-[background-color,box-shadow,transform] duration-150",
+        "grid size-9 shrink-0 place-items-center rounded-full bg-brand sm:size-10 text-brand-foreground transition-[background-color,box-shadow,transform] duration-150",
         "hover:bg-brand-hover hover:scale-105 hover:shadow-[0_0_0_5px_color-mix(in_oklab,var(--brand)_22%,transparent)] active:scale-95",
         "focus-visible:ring-[3px] focus-visible:ring-brand/40 focus-visible:outline-none",
         className,
@@ -313,11 +313,20 @@ export function PlayButton({ player, className }: { player: AudioPlayer; classNa
 }
 
 /** Self-contained player: waveform with the play button on its right. */
-export function WaveformPlayer({ src, className }: { src: string | Blob; className?: string }) {
+export function WaveformPlayer({
+  src,
+  className,
+  waveClassName,
+}: {
+  src: string | Blob;
+  className?: string;
+  /** For the wave itself, e.g. a different height. */
+  waveClassName?: string;
+}) {
   const player = useAudioPlayer(src);
   return (
     <PlayerRow player={player} className={className}>
-      <WaveView player={player} />
+      <WaveView player={player} className={waveClassName} />
     </PlayerRow>
   );
 }
@@ -389,7 +398,7 @@ export function WaveSlot({ className, animated = true }: { className?: string; a
         <WaveSkeleton className="absolute inset-0" animated={animated} />
       </div>
       <div className="grid shrink-0 place-items-center" style={{ paddingTop: TIMELINE }}>
-        <span className="bg-foreground/[0.07] size-10 rounded-full" />
+        <span className="bg-foreground/[0.07] size-9 rounded-full sm:size-10" />
       </div>
     </div>
   );

@@ -124,8 +124,8 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-1 md:ml-0">
           {/* Wide screens: a divider between the page links and the icon buttons. */}
           <span aria-hidden className="bg-border mr-2 ml-3 hidden h-5 w-px md:block" />
-          {/* Evaluation pages on wide screens: input beside or above the outputs. */}
-          {current && EVALUATE.includes(current) && <LayoutToggle className="hidden lg:inline-flex" />}
+          {/* Evaluation pages: outputs stacked or side by side. */}
+          {current && EVALUATE.includes(current) && <LayoutToggle />}
           <ThemeToggle />
           <button
             type="button"

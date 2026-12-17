@@ -39,11 +39,11 @@ export function TabLink({
             ]
           : variant === "segment"
             ? [
-                "h-10 grow justify-center gap-2 px-4 text-[15px] font-medium focus-visible:ring-inset sm:h-11",
+                "h-10 grow justify-center gap-2 px-3 text-sm font-medium focus-visible:ring-inset sm:h-11 sm:px-4 sm:text-[15px]",
                 current ? "bg-foreground text-background" : "text-foreground/75 hover:bg-foreground/[0.06] hover:text-foreground",
               ]
             : [
-                "h-9 gap-2 rounded px-3 text-[15px] font-medium sm:h-10 sm:px-4",
+                "h-9 gap-2 rounded px-3 text-sm font-medium sm:h-10 sm:px-4 sm:text-[15px]",
                 current ? "bg-muted text-foreground" : "text-foreground/70 hover:bg-muted/50 hover:text-foreground",
               ],
       )}

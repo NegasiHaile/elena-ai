@@ -34,7 +34,7 @@ export type LanguageChoice = ReturnType<typeof useLanguageChoice>;
 /** Underlined text tab, shared by the language bar and other option rows. */
 export function tabClass(selected: boolean) {
   return cn(
-    "relative h-12 shrink-0 px-2.5 text-[15px] font-medium whitespace-nowrap transition-colors sm:px-3",
+    "relative h-11 shrink-0 px-2.5 text-sm font-medium whitespace-nowrap transition-colors sm:h-12 sm:px-3 sm:text-[15px]",
     "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full",
     selected
       ? "text-brand after:bg-brand"
@@ -64,7 +64,7 @@ export function TabSelect<T extends string>({
 }) {
   return (
     <div className="flex min-w-0 items-center gap-1">
-      <span className={cn("text-muted-foreground shrink-0 text-[15px]", !alwaysLabel && "hidden sm:inline")}>{label}</span>
+      <span className={cn("text-muted-foreground shrink-0 text-sm sm:text-[15px]", !alwaysLabel && "hidden sm:inline")}>{label}</span>
       <SelectPrimitive.Root value={value} onValueChange={(v) => onChange(v as T)}>
         <SelectPrimitive.Trigger
           aria-label={label}
@@ -93,7 +93,7 @@ export function TabSelect<T extends string>({
                 <SelectPrimitive.Item
                   key={o.value}
                   value={o.value}
-                  className="data-[highlighted]:bg-muted data-[state=checked]:bg-brand-soft data-[state=checked]:text-brand-strong flex h-10 cursor-pointer items-center gap-2 rounded-md pr-3 pl-2 text-[15px] outline-none select-none"
+                  className="data-[highlighted]:bg-muted data-[state=checked]:bg-brand-soft data-[state=checked]:text-brand-strong flex h-9 cursor-pointer items-center gap-2 rounded-md pr-3 pl-2 text-sm outline-none sm:h-10 sm:text-[15px] select-none"
                 >
                   <span className="grid size-5 shrink-0 place-items-center">
                     <SelectPrimitive.ItemIndicator>
@@ -303,7 +303,7 @@ function PickerItem({
       onClick={onClick}
       title={title}
       className={cn(
-        "flex h-10 w-full items-center gap-2 rounded-md pr-3 pl-2 text-left text-[15px] transition-colors",
+        "flex h-9 w-full items-center gap-2 rounded-md pr-3 pl-2 text-left text-sm transition-colors sm:h-10 sm:text-[15px]",
         selected ? "bg-brand-soft text-brand-strong" : "hover:bg-muted text-foreground/90",
       )}
     >
@@ -355,11 +355,11 @@ export function LanguagePicker({
           type="button"
           onClick={onClose}
           aria-label="Close language list"
-          className="text-foreground/70 hover:bg-muted hover:text-foreground grid size-10 shrink-0 place-items-center rounded-full"
+          className="text-foreground/70 hover:bg-muted hover:text-foreground grid size-9 shrink-0 place-items-center rounded-full sm:size-10"
         >
           <ArrowLeft className="size-5" />
         </button>
-        <label className="flex h-14 flex-1 items-center gap-2">
+        <label className="flex h-12 flex-1 items-center gap-2 sm:h-14">
           <Search className="text-muted-foreground size-4 shrink-0 sm:hidden" />
           <input
             autoFocus
@@ -377,7 +377,7 @@ export function LanguagePicker({
 
       <div className="max-h-[min(62vh,560px)] overflow-y-auto p-2">
         {matches.length === 0 ? (
-          <p className="text-muted-foreground px-6 py-8 text-sm">No results for “{query}”.</p>
+          <p className="text-muted-foreground px-4 py-6 text-sm sm:px-6 sm:py-8">No results for “{query}”.</p>
         ) : (
           <ul className="columns-2 gap-2 sm:columns-3 md:columns-4 xl:columns-6">
             {any && !query.trim() && (

@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Workspace layout, from <html data-layout> (set before first paint; see workspace-layout.tsx). */
+@custom-variant vertical (&:where([data-layout="vertical"] *));
+@custom-variant horizontal (&:where(:root:not([data-layout="vertical"]) *));
 
 @theme inline {
   --color-background: var(--background);

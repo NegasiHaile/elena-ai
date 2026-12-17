@@ -151,8 +151,10 @@ export function AudioInput({
       <div
         // Extra top room when a clip is shown (or loading, so it doesn't shift), so the clear ✕ doesn't cover the wave's end-time label.
         className={cn(
-          "flex flex-1 flex-col items-center justify-center gap-5 px-6 py-8",
-          (value || loading) && !recording && "pt-13",
+          "flex flex-1 flex-col items-center justify-center gap-4 px-4 py-6 sm:gap-5 sm:px-6 sm:py-8",
+          // Vertical layout: the box has a fixed height (see InputPane), so the audio pieces are more compact.
+          (recording || value || loading) && "vertical:gap-2 vertical:py-3",
+          (value || loading) && !recording && "pt-13 sm:pt-13 vertical:pt-11",
           // The record / upload choice fills the box: two halves split by a line.
           !recording && !loading && !value && "items-stretch p-0",
         )}
@@ -179,13 +181,13 @@ export function AudioInput({
               </span>
               Recording
             </div>
-            {analyser && <LiveWave analyser={analyser} className="w-full" />}
+            {analyser && <LiveWave analyser={analyser} className="w-full vertical:h-[44px]" />}
             <button
               type="button"
               onClick={() => stopRef.current()}
               aria-label="Stop recording"
               title="Stop recording"
-              className="grid size-14 place-items-center rounded-full bg-red-500 text-white shadow-[0_0_0_6px] shadow-red-500/15 transition hover:scale-105 hover:bg-red-600 focus-visible:ring-[3px] focus-visible:ring-red-500/40 focus-visible:outline-none active:scale-95"
+              className="grid size-14 place-items-center rounded-full bg-red-500 vertical:size-11 text-white shadow-[0_0_0_6px] shadow-red-500/15 transition hover:scale-105 hover:bg-red-600 focus-visible:ring-[3px] focus-visible:ring-red-500/40 focus-visible:outline-none active:scale-95"
             >
               <Square className="size-5 fill-current" />
             </button>
@@ -197,6 +199,7 @@ export function AudioInput({
             key={`${value.name}-${value.size}-${value.lastModified}`}
             src={value}
             className="w-full"
+            waveClassName="vertical:h-[88px]"
           />
         ) : (
           <>
@@ -262,14 +265,14 @@ function ChoiceHalf({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "group flex flex-col items-center justify-center gap-3 px-3 py-8 text-center transition-colors outline-none",
+        "group flex flex-col items-center justify-center gap-3 px-3 py-6 text-center sm:py-8 vertical:py-4 transition-colors outline-none",
         "hover:bg-brand-soft/50 focus-visible:bg-brand-soft/50 focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-45",
         active && "bg-brand-soft/60",
       )}
     >
       <span
         className={cn(
-          "grid size-12 shrink-0 place-items-center rounded-full transition group-hover:scale-105 group-active:scale-95 sm:size-14",
+          "grid size-12 shrink-0 place-items-center rounded-full transition group-hover:scale-105 group-active:scale-95 sm:size-14 vertical:sm:size-12",
           primary
             ? "bg-brand text-brand-foreground shadow-[0_0_0_6px] shadow-brand/15 group-hover:bg-brand-hover"
             : "bg-brand-soft text-brand group-hover:bg-brand group-hover:text-brand-foreground",
@@ -279,7 +282,7 @@ function ChoiceHalf({
         <Icon className="size-5 sm:size-6" />
       </span>
       <span>
-        <span className="block text-[15px] font-semibold">{title}</span>
+        <span className="block text-sm font-semibold sm:text-[15px]">{title}</span>
         <span className="text-muted-foreground block text-sm">{hint}</span>
       </span>
     </button>
@@ -288,5 +291,5 @@ function ChoiceHalf({
 
 /** Same footprint as the player (time band, wave, play button) while a sample loads. */
 function WavePlaceholder() {
-  return <WaveSlot className="h-[150px] w-full" />;
+  return <WaveSlot className="h-[150px] w-full vertical:h-[88px]" />;
 }

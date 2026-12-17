@@ -40,7 +40,7 @@ export function AboutHero() {
           built from human judgements, and private benchmarking that keeps test
           data uncontaminated.
         </p>
-        <p className="text-[15px] text-white/70 italic">{APP_NAME_MEANING}</p>
+        <p className="text-sm text-white/70 italic sm:text-[15px]">{APP_NAME_MEANING}</p>
       </div>
 
       <CornerAction
@@ -79,7 +79,7 @@ function CornerAction({
     <Link
       href={href}
       className={cn(
-        "text-brand-foreground hover:bg-background hover:text-foreground focus-visible:bg-background focus-visible:text-foreground absolute bottom-0 border-t-2 border-white hover:border-transparent focus-visible:border-transparent inline-flex h-11 items-center gap-1.5 px-3 text-[13px] font-semibold whitespace-nowrap transition-colors outline-none min-[380px]:px-4 min-[380px]:text-sm sm:h-14 sm:gap-3 sm:px-9 sm:text-lg [&_svg]:hidden [&_svg]:size-3.5 min-[380px]:[&_svg]:block sm:[&_svg]:size-5",
+        "text-brand-foreground hover:bg-background hover:text-foreground focus-visible:bg-background focus-visible:text-foreground absolute bottom-0 border-t-2 border-white hover:border-transparent focus-visible:border-transparent inline-flex h-10 items-center gap-1.5 px-3 text-xs sm:h-11 sm:text-[13px] font-semibold whitespace-nowrap transition-colors outline-none min-[380px]:px-4 min-[380px]:text-sm sm:h-14 sm:gap-3 sm:px-9 sm:text-lg [&_svg]:hidden [&_svg]:size-3.5 min-[380px]:[&_svg]:block sm:[&_svg]:size-5",
         // Same labels on every screen: on the narrowest phones the text is smaller and the arrow hidden so both fit.
         // The border only on the sides facing into the panel.
         left

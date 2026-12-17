@@ -4,7 +4,7 @@ import { CircleAlert, X } from "lucide-react";
 import { MAX_TEXT } from "@/constants/limits";
 import { countWords } from "@/lib/limits";
 import { cn } from "@/lib/utils";
-import { glide, useWorkspaceLayout } from "./workspace-layout";
+import { glide } from "./workspace-layout";
 
 /**
  * The input box shared by every task: content on top, then a bottom bar with
@@ -27,8 +27,6 @@ export function InputPane({
   error?: React.ReactNode;
   className?: string;
 }) {
-  // On top of the outputs (vertical layout) the box can be shorter.
-  const vertical = useWorkspaceLayout() === "vertical";
   return (
     <div
       className={cn(
@@ -40,8 +38,12 @@ export function InputPane({
     >
       <div
         className={cn(
-          "relative flex min-h-[240px] flex-1 flex-col",
-          vertical ? "min-h-[200px]" : "lg:min-h-[380px]",
+          "relative flex min-h-[240px] flex-1 flex-col horizontal:lg:min-h-[380px]",
+          // On top of the outputs (vertical layout): one fixed height for every task and state
+          // (text, record / upload, recording, clip), so the box never changes size; text scrolls inside.
+          "vertical:h-[150px] vertical:min-h-0 vertical:flex-none",
+          // Large screens: the whole card (this area + the 48px bar) is as tall as an output card's minimum (220px).
+          "vertical:lg:h-[172px]",
         )}
       >
         {children}
@@ -50,13 +52,13 @@ export function InputPane({
             type="button"
             aria-label="Clear"
             onClick={onClear}
-            className="text-foreground/60 hover:bg-muted hover:text-foreground absolute top-3 right-3 grid size-9 place-items-center rounded-full"
+            className="text-foreground/60 hover:bg-muted hover:text-foreground absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full sm:top-3 sm:right-3 sm:size-9"
           >
-            <X className="size-5" />
+            <X className="size-4 sm:size-5" />
           </button>
         )}
       </div>
-      <div className="flex min-h-12 items-end justify-between gap-3 pl-4">
+      <div className="flex min-h-11 items-end justify-between gap-3 pl-3 sm:min-h-12 sm:pl-4">
         {error ? (
           <p
             role="alert"
@@ -66,12 +68,12 @@ export function InputPane({
             <span className="line-clamp-2">{error}</span>
           </p>
         ) : (
-          <div className="text-muted-foreground min-w-0 truncate pb-4 font-mono text-xs tabular-nums">
+          <div className="text-muted-foreground min-w-0 truncate pb-3.5 font-mono text-[11px] sm:pb-4 sm:text-xs tabular-nums">
             {meta}
           </div>
         )}
         {/* The action is attached to the bottom-right corner, mirroring the output cards' model tab (but larger). */}
-        <div className="shrink-0 [&>button]:h-12 [&>button]:rounded-none [&>button]:rounded-tl-lg [&>button]:px-7 [&>button]:text-[15px] [&>button]:font-semibold">
+        <div className="shrink-0 [&>button]:h-11 [&>button]:rounded-none [&>button]:rounded-tl-lg [&>button]:px-5 [&>button]:text-sm [&>button]:font-semibold sm:[&>button]:h-12 sm:[&>button]:px-7 sm:[&>button]:text-[15px]">
           {action}
         </div>
       </div>
@@ -130,11 +132,21 @@ export function SourceText({
             onSubmit();
           }
         }}
-        className="placeholder:text-muted-foreground/70 block w-full flex-1 resize-none bg-transparent py-4 pr-14 pl-5 text-[19px] leading-[1.7] outline-none disabled:opacity-60"
+        className="placeholder:text-muted-foreground/70 block w-full flex-1 resize-none bg-transparent py-3 pr-12 pl-4 text-base leading-[1.7] sm:py-4 sm:pr-14 sm:pl-5 sm:text-[17px] outline-none disabled:opacity-60"
       />
     </InputPane>
   );
 }
+
+/**
+ * Class for each task's outer workspace box (language bar, then <WorkspaceGrid>).
+ * Vertical layout on phones: the box is at least one screen tall below the sticky
+ * header (3.5rem + its 1px border) and the page's padding (2 × 1.25rem), and the
+ * output cards take whatever height the language bar, input and controls leave,
+ * so Submit lands at the bottom of the screen.
+ */
+export const WORKSPACE =
+  "space-y-3 vertical:max-sm:flex vertical:max-sm:min-h-[calc(100svh_-_6rem_-_1px)] vertical:max-sm:flex-col";
 
 /**
  * The workspace. Horizontal (default): two columns; row 1 has the input box
@@ -151,20 +163,21 @@ export function WorkspaceGrid({
   left: React.ReactNode;
   right: React.ReactNode;
 }) {
-  const layout = useWorkspaceLayout();
-  const vertical = layout === "vertical";
+  // The layout comes from the CSS variants (see workspace-layout.tsx).
   return (
     <div
       className={cn(
         "grid grid-cols-1 gap-x-6 gap-y-4",
-        !vertical && "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
+        "horizontal:lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
+        // Vertical on phones: fills the rest of the workspace box; the outputs' row takes the spare height.
+        "vertical:max-sm:flex-1 vertical:max-sm:grid-rows-[auto_1fr]",
       )}
     >
       <section
         style={glide("input").style}
         className={cn(
           "relative flex min-w-0 flex-col [view-transition-class:ws]",
-          !vertical && "lg:col-start-1 lg:row-start-1",
+          "horizontal:lg:col-start-1 horizontal:lg:row-start-1",
         )}
       >
         {left}

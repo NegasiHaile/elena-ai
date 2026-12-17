@@ -81,7 +81,7 @@ export function LeaderboardFilters({
               <ArrowLeftRight className="size-4" />
             </button>
           )}
-          <span className="text-muted-foreground shrink-0 text-[15px]">{side.label}</span>
+          <span className="text-muted-foreground shrink-0 text-sm sm:text-[15px]">{side.label}</span>
           <button
             type="button"
             onClick={() => setOpen((o) => (o === side.key ? null : side.key))}

@@ -61,7 +61,7 @@ export function LeaderboardView({ query: current, data }: { query: LeaderboardQu
   // Rows are sorted with ranked models first, so position = index for non-provisional rows.
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8">
+    <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="text-muted-foreground font-mono text-xs tracking-wider uppercase">Leaderboard</p>
@@ -71,7 +71,7 @@ export function LeaderboardView({ query: current, data }: { query: LeaderboardQu
               <Crumb /> {scope} <Crumb /> {domain === "all" ? "All domains" : domainLabel(domain)}
             </span>
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-muted-foreground text-sm sm:text-base">
             {`${total.toLocaleString("en")} ${illustrative ? "simulated " : ""}${total === 1 ? "vote" : "votes"}${illustrative ? "" : " from blind rankings"}`}
             {" · Generated "}
             <time dateTime={data.generated}>{GENERATED.format(new Date(data.generated))} UTC</time>

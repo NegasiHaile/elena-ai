@@ -18,9 +18,9 @@ import type { InferenceRequest } from "./inference/types";
 import { leaderboard, parseLeaderboardQuery, revealRatings } from "./leaderboard";
 import { MAX_AUDIO_BYTES, MAX_AUDIO_SIZE, MAX_WORDS } from "@/constants/limits";
 import { countWords } from "./limits";
-import { getModel, MAX_BATTLE_SIZE, toModelInfo } from "./models";
+import { getModel, toModelInfo } from "./models";
 import type { Vote } from "./store";
-import { eligibleModels, inScope, outOfScope, shuffle } from "./support";
+import { eligibleModels, inScope, outOfScope, roundSize, shuffle } from "./support";
 
 /**
  * The API for the static GitHub Pages build, which has no server
@@ -153,7 +153,7 @@ async function startBattle(body: FormData | Record<string, unknown>): Promise<St
   if (!pool.length) fail("No model supports this language selection yet.", 422);
 
   // A dataset prompt always shows the dataset's outputs, as Model A, B, C in order;
-  // anything else gets three placeholder versions (there are no models here).
+  // custom input gets two or three placeholder versions, at random like a real round (there are no models here).
   let dataset: string[] | null = null;
   if (from) {
     if (req.task !== "translation") fail("Sample datasets are only available for translation.");
@@ -161,7 +161,7 @@ async function startBattle(body: FormData | Record<string, unknown>): Promise<St
     if (!dataset) fail(noDatasetOutputs(from.dataset, from.prompt, req.source, req.target), 422);
     req.text = getPrompt(from.dataset, from.prompt)!.text;
   }
-  const picked = pool.slice(0, dataset ? dataset.length : MAX_BATTLE_SIZE);
+  const picked = pool.slice(0, dataset ? dataset.length : roundSize(pool.length).size);
   const outputs: BattleOutput[] = dataset
     ? await new Promise((r) => setTimeout(() => r(dataset.slice(0, picked.length).map((text) => ({ kind: "text", text }))), DATASET_DELAY_MS))
     : await placeholderOutputs(req, picked.length);

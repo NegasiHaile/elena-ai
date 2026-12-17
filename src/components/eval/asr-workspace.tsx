@@ -11,7 +11,7 @@ import { ActionButton } from "./buttons";
 import { EvalPanel } from "./eval-panel";
 import { LanguageBar, TabSelect, useLanguageChoice } from "./language-bar";
 import { fetchPrompt, prefetchNext, usePromptSource } from "./sample-prompts";
-import { WorkspaceGrid } from "./source-text";
+import { WORKSPACE, WorkspaceGrid } from "./source-text";
 import { useBattle } from "./use-battle";
 
 const CUSTOM = "custom";
@@ -115,7 +115,7 @@ export function AsrWorkspace({ languages, samples }: { languages: Language[]; sa
   const samplesOn = prompt.source === "samples";
 
   return (
-    <div className="space-y-3">
+    <div className={WORKSPACE}>
       <LanguageBar
         source={{ choice: language, languages, label: "Spoken languages" }}
         onSelectSource={selectLanguage}

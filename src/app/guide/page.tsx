@@ -207,7 +207,7 @@ export default function GuidePage() {
         </p>
         <Link
           href="/mt"
-          className="bg-foreground text-background inline-flex h-10 items-center gap-1.5 rounded-md px-4 text-sm font-semibold transition-opacity hover:opacity-90"
+          className="bg-foreground text-background inline-flex h-9 items-center gap-1.5 rounded-md px-3.5 text-sm font-semibold sm:h-10 sm:px-4 transition-opacity hover:opacity-90"
         >
           Start evaluating <ArrowUpRight className="size-4" />
         </Link>
@@ -218,12 +218,12 @@ export default function GuidePage() {
           <li key={step.image} className="grid gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-8">
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <span className="bg-brand text-brand-foreground grid size-8 shrink-0 place-items-center rounded-md font-mono text-sm font-semibold">
+                <span className="bg-brand text-brand-foreground grid size-7 shrink-0 place-items-center rounded-md font-mono text-[13px] font-semibold sm:size-8 sm:text-sm">
                   {i + 1}
                 </span>
-                <h2 className="text-xl font-semibold tracking-tight">{step.title}</h2>
+                <h2 className="text-lg font-semibold tracking-tight sm:text-xl">{step.title}</h2>
               </div>
-              <div className="text-muted-foreground space-y-3 text-[15px] leading-relaxed [&_b]:text-foreground [&_b]:font-semibold [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
+              <div className="text-muted-foreground space-y-3 text-sm leading-relaxed sm:text-[15px] [&_b]:text-foreground [&_b]:font-semibold [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
                 {step.body}
               </div>
             </div>
@@ -249,9 +249,9 @@ export default function GuidePage() {
         ))}
       </ol>
 
-      <section className="space-y-3 rounded-lg border border-(--surface-border) bg-(--surface) p-5 md:p-6">
-        <h2 className="text-lg font-semibold tracking-tight">Good to know</h2>
-        <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-[15px] leading-relaxed [&_b]:text-foreground [&_b]:font-semibold">
+      <section className="space-y-3 rounded-lg border border-(--surface-border) bg-(--surface) p-4 sm:p-5 md:p-6">
+        <h2 className="text-base font-semibold tracking-tight sm:text-lg">Good to know</h2>
+        <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm leading-relaxed sm:text-[15px] [&_b]:text-foreground [&_b]:font-semibold">
           <li>
             <b>One translation only:</b> if just one model supports your language pair, you see a single translation.
             Give it a score, pick the domain and submit; there is nothing to put in order.

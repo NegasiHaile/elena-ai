@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { openBattle, sealBattle } from "./battle-token";
 import type { OutputOrigin, Reveal, StartedBattle, VoteRequest } from "./api/types";
 import { inferenceMode, runModel, type BattleOutput, type InferenceRequest } from "./inference";
-import { getModel, MAX_BATTLE_SIZE, MIN_BATTLE_SIZE, toModelInfo, type ModelSpec } from "./models";
+import { getModel, MIN_BATTLE_SIZE, toModelInfo, type ModelSpec } from "./models";
 import { revealRatings } from "./leaderboard";
 import { appendVote } from "./store";
 import { datasetOutputs, getPrompt, noDatasetOutputs } from "./datasets";
@@ -91,12 +91,12 @@ async function startDatasetRound(req: InferenceRequest, from: DatasetRef, pool: 
 }
 
 /**
- * No models connected (demo mode): three placeholder versions of the input,
- * each made differently, so the whole flow can be tried. Their text marks them
- * as placeholders.
+ * No models connected (demo mode): two or three placeholder versions of the
+ * input (random, like a real round; see roundSize), each made differently, so
+ * the whole flow can be tried. Their text marks them as placeholders.
  */
 async function startPlaceholderRound(req: InferenceRequest, pool: ModelSpec[]): Promise<StartedBattle> {
-  const picked = pool.slice(0, MAX_BATTLE_SIZE);
+  const picked = pool.slice(0, roundSize(pool.length).size);
   const outputs = await placeholderOutputs(req, picked.length);
   return seal(req, picked.map((model, i) => ({ model, output: outputs[i] })), { demo: true, origin: "placeholder" });
 }

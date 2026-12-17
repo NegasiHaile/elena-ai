@@ -46,7 +46,7 @@ export function DomainChips({
               disabled={disabled}
               onClick={() => onChange(d.id)}
               className={cn(
-                "inline-flex h-9 shrink-0 grow items-center justify-center gap-1.5 px-3.5 font-mono text-[13px] whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default",
+                "inline-flex h-8 shrink-0 grow items-center justify-center gap-1.5 px-3 font-mono text-xs sm:h-9 sm:px-3.5 sm:text-[13px] whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default",
                 active ? "bg-foreground text-background" : "text-foreground/80 hover:bg-foreground/[0.06] hover:text-foreground",
               )}
             >

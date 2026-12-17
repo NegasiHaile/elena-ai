@@ -64,14 +64,14 @@ export default async function AboutPage() {
               <Link
                 key={service.id}
                 href={service.href}
-                className="group rounded-lg border border-(--surface-border) bg-(--surface) p-5 transition-shadow hover:shadow-md"
+                className="group rounded-lg border border-(--surface-border) bg-(--surface) p-4 transition-shadow hover:shadow-md sm:p-5"
               >
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <Icon className="size-4 opacity-70" />
                   {service.name}
                   <span className="text-muted-foreground font-mono text-xs">{service.short}</span>
                 </div>
-                <p className="mt-4 text-4xl font-semibold tracking-tight tabular-nums">{languages}</p>
+                <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums sm:mt-4 sm:text-4xl">{languages}</p>
                 <p className="text-muted-foreground text-sm">{note}</p>
                 <p className="text-muted-foreground mt-3 text-sm">
                   {modelsForTask(service.task).length} models ·{" "}
@@ -147,7 +147,7 @@ export default async function AboutPage() {
 function SectionHeading({ title, lead }: { title: string; lead: string }) {
   return (
     <div className="space-y-1">
-      <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2>
       <p className="text-muted-foreground">{lead}</p>
     </div>
   );
@@ -155,14 +155,14 @@ function SectionHeading({ title, lead }: { title: string; lead: string }) {
 
 function Pillar({ icon: Icon, title, children }: { icon: typeof Mic; title: string; children: React.ReactNode }) {
   return (
-    <div className="p-5 md:p-6">
+    <div className="p-4 sm:p-5 md:p-6">
       <div className="flex items-center gap-3">
-        <span className="bg-muted text-foreground/80 grid size-9 shrink-0 place-items-center rounded-md">
+        <span className="bg-muted text-foreground/80 grid size-8 shrink-0 place-items-center rounded-md sm:size-9">
           <Icon className="size-[18px]" />
         </span>
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        <h2 className="text-base font-semibold tracking-tight sm:text-lg">{title}</h2>
       </div>
-      <p className="text-muted-foreground mt-3 text-[15px] leading-relaxed">{children}</p>
+      <p className="text-muted-foreground mt-3 text-sm leading-relaxed sm:text-[15px]">{children}</p>
     </div>
   );
 }
@@ -172,19 +172,19 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
     <li className="space-y-2">
       <span className="text-muted-foreground font-mono text-xs">0{n}</span>
       <h3 className="font-semibold">{title}</h3>
-      <p className="text-muted-foreground text-[15px] leading-relaxed">{children}</p>
+      <p className="text-muted-foreground text-sm leading-relaxed sm:text-[15px]">{children}</p>
     </li>
   );
 }
 
 function Panel({ icon: Icon, title, children }: { icon: typeof Mic; title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border p-6">
-      <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+    <div className="rounded-lg border p-4 sm:p-6">
+      <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight sm:text-lg">
         <Icon className="text-foreground/70 size-5" />
         {title}
       </h2>
-      <div className="text-muted-foreground mt-4 text-[15px] leading-relaxed">{children}</div>
+      <div className="text-muted-foreground mt-4 text-sm leading-relaxed sm:text-[15px]">{children}</div>
     </div>
   );
 }
@@ -205,7 +205,7 @@ function Principle({ icon: Icon, title, children }: { icon: typeof Mic; title: s
         <Icon className="size-4 opacity-70" />
         {title}
       </h3>
-      <p className="text-muted-foreground text-[15px] leading-relaxed">{children}</p>
+      <p className="text-muted-foreground text-sm leading-relaxed sm:text-[15px]">{children}</p>
     </div>
   );
 }
