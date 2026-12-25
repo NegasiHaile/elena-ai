@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="docs/logo.png" alt="ELENA AI" width="420" />
+  <img src="docs/logo.png" alt="ELENAU AI" width="420" />
 </p>
 
 <p align="center"><strong>African Language Leaderboard</strong></p>
 
-ELENA AI is a blind, human-ranked leaderboard for **machine translation (MT)**, **speech-to-text (ASR)** and **text-to-speech (TTS)** models in **African languages**. People who speak a language compare anonymous model outputs, rank and score them, and only then see which models they judged. Every vote feeds a leaderboard per service, language and domain.
+ELENAU AI is a blind, human-ranked leaderboard for **machine translation (MT)**, **speech-to-text (ASR)** and **text-to-speech (TTS)** models in **African languages**. People who speak a language compare anonymous model outputs, rank and score them, and only then see which models they judged. Every vote feeds a leaderboard per service, language and domain.
 
-_Elena_: winner of winners, the one that has won every competition.
+_ELENA U_: means “THE WINNER”. _ELENA_ is the one that has won all matches, and _U_ is for “THE”.
 
-![One translation round in the ELENA AI arena, with six numbered callouts: (1) English to Tigrinya selected, (2) a Health sample about taking amoxicillin for pneumonia, (3) Model B moved to the top with the arrows, (4) stars given, B 5, A 4, C 2, (5) Health domain picked, (6) Submit, which reveals the model names](docs/demo-annotated.png)
+![One translation round in the ELENAU AI arena, with six numbered callouts: (1) English to Tigrinya selected, (2) a Health sample about taking amoxicillin for pneumonia, (3) Model B moved to the top with the arrows, (4) stars given, B 5, A 4, C 2, (5) Health domain picked, (6) Submit, which reveals the model names](docs/demo-annotated.png)
 
 ## What it covers
 
@@ -174,7 +174,7 @@ All logo versions are generated from `public/logo.png` (orange wordmark on black
 
 | File                                                 | Use                                                              |
 | ---------------------------------------------------- | ---------------------------------------------------------------- |
-| `public/logo-wordmark.webp`, `public/logo-wordmark-white.webp` | Site header, light / dark mode: small WebP files (498×60, 3× the shown height) that load fast |
+| `public/logo-wordmark.webp`, `public/logo-wordmark-white.webp` | Site header, light / dark mode: small WebP files (650×60, 3× the shown height) that load fast |
 | `public/logo-wordmark.png`                           | Full-size wordmark, brand colour, transparent background         |
 | `public/logo-wordmark-white.png`                     | Full-size wordmark, white, transparent background                |
 | `public/logo-mark.png`, `public/logo-mark-white.png` | The "E" mark alone, transparent, brand colour / white            |

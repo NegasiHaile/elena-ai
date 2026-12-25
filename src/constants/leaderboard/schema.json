@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "leaderboard.schema.json",
-  "title": "ELENA AI leaderboard",
+  "title": "ELENAU AI leaderboard",
   "description": "Every leaderboard the arena shows: one board per service, domain and language scope. Built by scripts/build-leaderboard.mjs into src/constants/leaderboard/leaderboard-<YYYY-MM-DD>.json.",
   "type": "object",
   "required": ["status", "note", "generated", "method", "services"],

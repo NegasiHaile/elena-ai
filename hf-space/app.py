@@ -1,7 +1,7 @@
 """
-ELENA AI model server: a Hugging Face Space that runs the models that
+ELENAU AI model server: a Hugging Face Space that runs the models that
 Hugging Face's hosted inference doesn't serve (NLLB, M2M100, MADLAD, Whisper
-Small, MMS, SeamlessM4T v2). The ELENA AI app calls it from its server with
+Small, MMS, SeamlessM4T v2). The ELENAU AI app calls it from its server with
 HF_SPACE_URL (and HF_SPACE_KEY, if API_KEY is set here).
 
   POST /translate  {"model", "text", "src", "tgt"}          -> {"text"}
@@ -133,7 +133,7 @@ def to_wav(samples: np.ndarray, rate: int) -> bytes:
 
 # ── API ──────────────────────────────────────────────────────────────────────
 
-app = FastAPI(title="ELENA AI model server")
+app = FastAPI(title="ELENAU AI model server")
 
 
 def check_key(x_api_key: str = Header(default="")):

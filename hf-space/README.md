@@ -1,5 +1,5 @@
 ---
-title: ELENA AI Models
+title: ELENAU AI Models
 emoji: 🏆
 colorFrom: red
 colorTo: gray
@@ -8,10 +8,10 @@ app_port: 7860
 pinned: false
 ---
 
-# ELENA AI model server
+# ELENAU AI model server
 
 Runs the models that Hugging Face's hosted inference doesn't serve, for the
-ELENA AI leaderboard: NLLB-200 (600M, 1.3B, 3.3B), M2M100 1.2B, MADLAD-400 3B,
+ELENAU AI leaderboard: NLLB-200 (600M, 1.3B, 3.3B), M2M100 1.2B, MADLAD-400 3B,
 Whisper Small, MMS-1B All, MMS-TTS and SeamlessM4T v2.
 
 | Endpoint | Body | Returns |

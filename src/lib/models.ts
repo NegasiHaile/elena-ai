@@ -28,7 +28,7 @@ export type ModelSpec = {
   repo: (ctx: { source?: Language; target?: Language; language?: Language }) => string;
   /**
    * Served by Hugging Face's hosted inference (checked against each model's
-   * inference providers on the Hub). Every other model runs on the ELENA AI
+   * inference providers on the Hub). Every other model runs on the ELENAU AI
    * Space (HF_SPACE_URL, see hf-space/) unless HF_ENDPOINT_<ID> points elsewhere.
    */
   serverless?: boolean;

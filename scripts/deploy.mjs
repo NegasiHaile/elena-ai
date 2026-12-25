@@ -66,10 +66,10 @@ function flattenSegmentFiles(root) {
 function instantHomeRedirect(root, target) {
   writeFileSync(
     path.join(root, "index.html"),
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ELENA AI</title>` +
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ELENAU AI</title>` +
       `<meta http-equiv="refresh" content="0; url=${target}"><link rel="canonical" href="${target}">` +
       `<script>location.replace(${JSON.stringify(target)} + location.search + location.hash)</script></head>` +
-      `<body><a href="${target}">Continue to ELENA AI</a></body></html>`,
+      `<body><a href="${target}">Continue to ELENAU AI</a></body></html>`,
   );
 }
 

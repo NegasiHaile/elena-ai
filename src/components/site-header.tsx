@@ -77,26 +77,26 @@ export function SiteHeader() {
           className="flex shrink-0 items-center"
           onClick={() => setMenu(false)}
         >
-          {/* Wordmark from public/logo.png as small WebP files (3x the shown height), served as-is and fetched first (preload + high priority; both are tiny, and which one shows depends on the theme): brand colour in light mode, white in dark mode. */}
+          {/* Sized so the header fits: smaller on the narrowest phones and from md to lg, where the page links share the bar. Wordmark from public/logo.png as small WebP files (3x the shown height), served as-is and fetched first (preload + high priority; both are tiny, and which one shows depends on the theme): brand colour in light mode, white in dark mode. */}
           <Image
             src={asset("/logo-wordmark.webp")}
             alt={APP_NAME}
-            width={498}
+            width={650}
             height={60}
             preload
             fetchPriority="high"
             unoptimized
-            className="h-[18px] w-auto md:h-5 dark:hidden"
+            className="h-[15px] w-auto min-[360px]:h-[18px] md:h-4 lg:h-5 dark:hidden"
           />
           <Image
             src={asset("/logo-wordmark-white.webp")}
             alt={APP_NAME}
-            width={498}
+            width={650}
             height={60}
             preload
             fetchPriority="high"
             unoptimized
-            className="hidden h-[18px] w-auto md:h-5 dark:block"
+            className="hidden h-[15px] w-auto min-[360px]:h-[18px] md:h-4 lg:h-5 dark:block"
           />
         </Link>
 
@@ -175,7 +175,7 @@ function TopLink({ item, active }: { item: NavItem; active: boolean }) {
       aria-current={active ? "page" : undefined}
       title={item.long}
       className={cn(
-        "relative flex items-center gap-1.5 px-3 text-[15px] font-medium whitespace-nowrap transition-colors lg:px-3.5",
+        "relative flex items-center gap-1.5 px-2 text-[15px] font-medium whitespace-nowrap transition-colors lg:px-3.5",
         "after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full",
         active
           ? "text-brand after:bg-brand"

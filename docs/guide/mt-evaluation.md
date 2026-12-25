@@ -1,6 +1,6 @@
 # How to evaluate one translation round
 
-This guide walks you through one round on the **MT** (machine translation) page of ELENA AI, from picking your languages to submitting your judgement. A round takes a few minutes.
+This guide walks you through one round on the **MT** (machine translation) page of ELENAU AI, from picking your languages to submitting your judgement. A round takes a few minutes.
 
 In a round you compare two or three anonymous translations of the same text, put them in order from best to worst and give each a score. You only see which AI models wrote them after you submit, so your judgement isn't swayed by their names.
 

@@ -63,7 +63,7 @@ async function audioOutput(model: ModelSpec, res: Response): Promise<BattleOutpu
   return { kind: "audio", audio: `data:${type};base64,${base64}` };
 }
 
-// ── ELENA AI Space (hf-space/) ──────────────────────────────────────────────
+// ── ELENAU AI Space (hf-space/) ──────────────────────────────────────────────
 
 /** The model-specific language code the Space needs, from src/constants/languages.ts. */
 function spaceCode(model: ModelSpec, language: Language) {
