@@ -1,5 +1,5 @@
 import "server-only";
-import type { ModelSpec } from "../models";
+import type { Model } from "@/constants/models";
 import { runDemo } from "./demo";
 import { runHuggingFace } from "./huggingface";
 import type { BattleOutput, InferenceRequest } from "./types";
@@ -12,7 +12,7 @@ export function inferenceMode(): InferenceMode {
 }
 
 /** `latency: false` skips the demo provider's simulated model delay (used for built-in samples). */
-export function runModel(model: ModelSpec, req: InferenceRequest, opts?: { latency?: boolean }): Promise<BattleOutput> {
+export function runModel(model: Model, req: InferenceRequest, opts?: { latency?: boolean }): Promise<BattleOutput> {
   return inferenceMode() === "live" ? runHuggingFace(model, req) : runDemo(model, req, opts);
 }
 

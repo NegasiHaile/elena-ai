@@ -1,9 +1,9 @@
-import { BookOpen } from "lucide-react";
+import { BookOpen, Info } from "lucide-react";
 import { APP_NAME, APP_REPO_URL, APP_TAGLINE } from "@/constants/app";
 import Link from "next/link";
 import { GitHubMark } from "./github-mark";
 
-/** Site-wide footer: the name, the evaluation guide and a link to the source code on GitHub. */
+/** Site-wide footer: the name, the About page, the evaluation guide and a link to the source code on GitHub. */
 export function SiteFooter() {
   return (
     <footer className="border-t">
@@ -13,6 +13,13 @@ export function SiteFooter() {
           {APP_TAGLINE}
         </p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <Link
+            href="/about"
+            className="hover:text-foreground inline-flex items-center gap-2 transition-colors"
+          >
+            <Info className="size-4" />
+            About
+          </Link>
           <Link
             href="/guide"
             className="hover:text-foreground inline-flex items-center gap-2 transition-colors"

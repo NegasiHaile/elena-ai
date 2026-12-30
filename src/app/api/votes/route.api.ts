@@ -1,21 +1,24 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { BattleError, submitVote } from "@/lib/battle";
+import { WINNERS } from "@/lib/models";
 import { DOMAIN_IDS, type DomainId } from "@/constants/domains";
-import { MAX_BATTLE_SIZE, MIN_BATTLE_SIZE } from "@/lib/models";
 
 export const runtime = "nodejs";
 
 const body = z.object({
-  token: z.string().min(1).max(4096),
-  ranking: z.array(z.number().int()).min(MIN_BATTLE_SIZE).max(MAX_BATTLE_SIZE),
-  scores: z.array(z.number().int().min(1).max(5)).min(MIN_BATTLE_SIZE).max(MAX_BATTLE_SIZE),
+  // Holds the input text (up to MAX_TEXT characters, 3 bytes each in Ethiopic) and the round's models.
+  token: z.string().min(1).max(32_768),
+  // One entry per output shown; submitVote checks them against the round's `evaluations`.
+  ranking: z.array(z.number().int()).nullish(),
+  scores: z.array(z.number().int().min(1).max(5)).nullish(),
+  winner: z.enum(WINNERS).nullish(),
   domain: z.enum(DOMAIN_IDS as [DomainId, ...DomainId[]]),
 });
 
 export async function POST(request: Request) {
   const parsed = body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Rate every output and pick a domain." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "Evaluate every output and pick a domain." }, { status: 400 });
   try {
     return NextResponse.json(await submitVote(parsed.data));
   } catch (err) {

@@ -1,8 +1,9 @@
 "use client";
 
 import type { DomainId } from "@/constants/domains";
+import type { DatasetOutput } from "@/data";
 import { getLanguage, type Language } from "@/constants/languages";
-import type { Task } from "@/constants/services";
+import type { Evaluations, Task } from "@/constants/services";
 import type {
   BattleOutput,
   DatasetsResponse,
@@ -12,13 +13,14 @@ import type {
   StartedBattle,
   VoteRequest,
 } from "./api/types";
-import { datasetDetail, datasetOutputs, datasetTranslation, getPrompt, listDatasets, noDatasetOutputs, preloadOutputs } from "./datasets";
+import { datasetDetail, datasetClip, datasetModels, datasetOutputs, demoOutputs, datasetTranslation, getPrompt, roundEvaluations, listDatasets, noDatasetOutputs, preloadOutputs } from "./datasets";
 import { placeholderOutputs, runDemo } from "./inference/demo";
 import type { InferenceRequest } from "./inference/types";
 import { leaderboard, parseLeaderboardQuery, revealRatings } from "./leaderboard";
 import { MAX_AUDIO_BYTES, MAX_AUDIO_SIZE, MAX_WORDS } from "@/constants/limits";
 import { countWords } from "./limits";
-import { getModel, toModelInfo } from "./models";
+import { getModel } from "@/constants/models";
+import { readAnswers, slotModelInfo } from "./models";
 import type { Vote } from "./store";
 import { eligibleModels, inScope, outOfScope, roundSize, shuffle } from "./support";
 
@@ -100,8 +102,8 @@ function text(value: unknown, maxWords: number) {
 
 /**
  * GET /api/datasets/:id/prompts/:prompt?lang=…[&as=audio]. There is no model
- * to translate the prompt here, so the text stays as written; the audio is a
- * placeholder clip of it.
+ * to translate the prompt here, so the text stays as written; the audio is the
+ * dataset's own recording, or a placeholder clip.
  */
 async function samplePrompt(datasetId: string, promptId: string, params: URLSearchParams) {
   const prompt = getPrompt(datasetId, promptId) ?? fail("No such prompt.", 404);
@@ -109,6 +111,8 @@ async function samplePrompt(datasetId: string, promptId: string, params: URLSear
   // The dataset's own translation when it has one; the English prompt otherwise.
   const text = (await datasetTranslation(datasetId, promptId, lang.code)) ?? prompt.text;
   if (params.get("as") !== "audio") return json({ text } satisfies SampleTextResponse);
+  const clip = await datasetClip(datasetId, promptId, lang.code);
+  if (clip) return fetch(clip);
   const voice = getModel("mms-tts")!;
   const out = await runDemo(voice, { task: "tts", text, language: lang }, { latency: false });
   if (out.kind !== "audio") fail("Could not load the sample.", 502);
@@ -120,7 +124,7 @@ async function samplePrompt(datasetId: string, promptId: string, params: URLSear
 /** Pause before showing dataset outputs, like a real model would take. */
 const DATASET_DELAY_MS = 700;
 
-type Round = { task: Task; models: string[]; meta: Record<string, string>; input?: string };
+type Round = { task: Task; evaluations: Evaluations; models: string[]; meta: Record<string, string>; input?: string };
 /** Open rounds by token. Kept in memory: a reload starts a new round anyway. */
 const rounds = new Map<string, Round>();
 
@@ -143,43 +147,48 @@ async function toRequest(body: FormData | Record<string, unknown>): Promise<Infe
 /** POST /api/battles, with a BattleRequest (JSON) or form data for speech recognition. */
 async function startBattle(body: FormData | Record<string, unknown>): Promise<StartedBattle> {
   const req = await toRequest(body);
-  const from =
-    !(body instanceof FormData) && typeof body.dataset === "string" && typeof body.prompt === "string"
-      ? { dataset: body.dataset, prompt: body.prompt }
-      : undefined;
+  const [datasetId, promptId] = body instanceof FormData ? [body.get("dataset"), body.get("prompt")] : [body.dataset, body.prompt];
+  const from = typeof datasetId === "string" && typeof promptId === "string" ? { dataset: datasetId, prompt: promptId } : undefined;
   const ctx = req.task === "translation" ? { source: req.source, target: req.target } : { language: req.language };
   if (!inScope(req.task, ctx)) fail(outOfScope(req), 422);
   const pool = shuffle(eligibleModels(req.task, ctx));
   if (!pool.length) fail("No model supports this language selection yet.", 422);
 
-  // A dataset prompt always shows the dataset's outputs, as Model A, B, C in order;
-  // custom input gets two or three placeholder versions, at random like a real round (there are no models here).
-  let dataset: string[] | null = null;
-  if (from) {
-    if (req.task !== "translation") fail("Sample datasets are only available for translation.");
+  // A translation of a dataset prompt always shows all of the dataset's outputs, as Model A, B, C, … in order;
+  // speech and custom input get two placeholder versions, like a real round (there are no models here).
+  // On a dataset prompt, the dataset's own recordings or transcripts are used when it has them.
+  let dataset: DatasetOutput[] | null = null;
+  if (from && req.task === "translation") {
     dataset = await datasetOutputs(from.dataset, from.prompt, req.source.code, req.target.code);
     if (!dataset) fail(noDatasetOutputs(from.dataset, from.prompt, req.source, req.target), 422);
     req.text = getPrompt(from.dataset, from.prompt)!.text;
   }
-  const picked = pool.slice(0, dataset ? dataset.length : roundSize(pool.length).size);
-  const outputs: BattleOutput[] = dataset
-    ? await new Promise((r) => setTimeout(() => r(dataset.slice(0, picked.length).map((text) => ({ kind: "text", text }))), DATASET_DELAY_MS))
-    : await placeholderOutputs(req, picked.length);
+  const models = dataset ? datasetModels(dataset, pool) : pool.slice(0, roundSize(pool.length)).map((m) => m.id);
+  const stored: BattleOutput[] | null = dataset
+    ? dataset.map(({ text }) => ({ kind: "text", text }))
+    : from && req.task !== "translation"
+      ? await demoOutputs(req.task, from.dataset, from.prompt, req.language.code, models.length)
+      : null;
+  if (stored) await new Promise((r) => setTimeout(r, DATASET_DELAY_MS));
+  const outputs = stored ?? (await placeholderOutputs(req, models.length));
+  const evaluations = roundEvaluations(req.task, from?.dataset, models.length);
   const token = crypto.randomUUID();
   rounds.set(token, {
     task: req.task,
-    models: picked.map((m) => m.id),
+    evaluations,
+    models,
     meta: req.task === "translation" ? { source: req.source.code, target: req.target.code } : { language: req.language.code },
     input: req.task === "asr" ? undefined : req.text,
   });
-  return { token, outputs, origin: dataset ? "dataset" : "placeholder" };
+  return { token, outputs, evaluations, origin: stored ? "dataset" : "placeholder" };
 }
 
 /** POST /api/votes */
-async function submitVote({ token, ranking, scores, domain }: VoteRequest): Promise<Reveal> {
+async function submitVote({ token, domain, ...sent }: VoteRequest): Promise<Reveal> {
   const round = rounds.get(token) ?? fail("This round has expired. Start a new one.", 410);
-  const n = round.models.length;
-  if (ranking?.length !== n || scores?.length !== n || new Set(ranking).size !== n) fail("Rank every output exactly once.");
+  const answers = readAnswers(round.evaluations, round.models.length, sent);
+  if (typeof answers === "string") fail(answers);
+  const { scores, order, winner } = answers;
   rounds.delete(token); // one vote per round
 
   saveVotes([
@@ -188,8 +197,10 @@ async function submitVote({ token, ranking, scores, domain }: VoteRequest): Prom
       id: token,
       task: round.task,
       domain: domain as DomainId,
-      ranking: ranking.map((i) => round.models[i]),
-      scores: Object.fromEntries(round.models.map((id, slot) => [id, scores[slot]])),
+      ranking: order && order.map((i) => round.models[i]),
+      scores: scores ? Object.fromEntries(round.models.map((id, slot) => [id, scores[slot]])) : undefined,
+      winner,
+      models: round.models,
       meta: round.meta,
       input: round.input,
       createdAt: new Date().toISOString(),
@@ -199,8 +210,8 @@ async function submitVote({ token, ranking, scores, domain }: VoteRequest): Prom
   const ratingOf = revealRatings(round.task, domain, round.meta);
   return {
     slots: round.models.map((id, slot) => ({
-      model: toModelInfo(getModel(id)!),
-      rank: ranking.indexOf(slot) + 1,
+      model: slotModelInfo(id),
+      rank: order && order.indexOf(slot) + 1,
       rating: ratingOf(id),
     })),
   };

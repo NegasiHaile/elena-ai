@@ -6,7 +6,7 @@ import { getDataset } from "@/data";
 import { datasetTranslation, getPrompt } from "./datasets";
 import { inferenceMode, runModel } from "./inference";
 import { getLanguage } from "@/constants/languages";
-import type { ModelSpec } from "./models";
+import type { Model } from "@/constants/models";
 import { eligibleModels } from "./support";
 import { DATA_DIR } from "./store";
 
@@ -54,7 +54,7 @@ function cached(name: string, make: () => Promise<string>): Promise<string> {
   return job;
 }
 
-const ordered = (models: ModelSpec[], preference: string[]) =>
+const ordered = (models: Model[], preference: string[]) =>
   models.sort((a, b) => rank(preference, a.id) - rank(preference, b.id));
 
 function rank(preference: string[], id: string) {
@@ -63,7 +63,7 @@ function rank(preference: string[], id: string) {
 }
 
 /** Try models in order until one answers. */
-async function firstOk<T>(models: ModelSpec[], call: (model: ModelSpec) => Promise<T | undefined>): Promise<T> {
+async function firstOk<T>(models: Model[], call: (model: Model) => Promise<T | undefined>): Promise<T> {
   let lastError: unknown;
   for (const model of models) {
     try {

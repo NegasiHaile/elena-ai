@@ -1,6 +1,6 @@
 "use client";
 
-import { Columns2, Rows2 } from "lucide-react";
+import { Columns2 } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
@@ -104,8 +104,8 @@ export function LayoutToggle({ className }: { className?: string }) {
       className={className}
       onClick={() => setLayout(vertical ? "horizontal" : "vertical")}
     >
-      <Columns2 className="horizontal:hidden" />
-      <Rows2 className="vertical:hidden" />
+      {/* Two columns; a quarter turn makes it two rows. Same time and easing as the cards (globals.css). */}
+      <Columns2 className="horizontal:rotate-90 transition-transform duration-[420ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none" />
     </Button>
   );
 }

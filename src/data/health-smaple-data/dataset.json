@@ -22,6 +22,10 @@
     "yo",
     "zu"
   ],
+  "evaluations": { "rate": true, "rank": true, "better": false },
+  "asrPrompts": {
+    "ar": ["amoxicillin-pneumonia", "malaria-artemether", "amlodipine-blood-pressure", "warfarin-ibuprofen"]
+  },
   "prompts": [
     {
       "id": "amoxicillin-pneumonia",

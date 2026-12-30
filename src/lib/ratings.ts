@@ -1,6 +1,6 @@
 import type { DomainId } from "@/constants/domains";
 import type { LeaderboardRow } from "./api/types";
-import { modelsForTask, toModelInfo } from "./models";
+import { ratedModels, toModelInfo } from "./models";
 import { type Task } from "@/constants/services";
 import type { Vote } from "./store";
 
@@ -12,12 +12,22 @@ export const MIN_VOTES = 5;
 export type { LeaderboardRow } from "./api/types";
 
 /**
- * Elo over the pairwise outcomes implied by each ranking
- * (1st beats 2nd and 3rd, 2nd beats 3rd), replayed in vote order.
+ * Elo over the pairwise outcomes of each vote, replayed in vote order. The
+ * clearest answer decides: the output chosen as better, else the order (1st
+ * beats 2nd and 3rd, 2nd beats 3rd), else the stars (more win, equal is a tie). A tie is half a win each for the
+ * rating, and no win in the win rate.
  */
+function outcome({ winner, models, ranking, scores = {} }: Vote): { ids: string[]; tied: (i: number, j: number) => boolean } {
+  const order = winner && models ? (winner === "model_b" ? [...models].reverse() : models) : ranking;
+  if (order) return { ids: order, tied: () => false };
+  const ids = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+  return { ids, tied: (i, j) => scores[ids[i]] === scores[ids[j]] };
+}
+
+/** A task's models with their ratings from these votes, best first (see outcome). */
 export function computeLeaderboard(task: Task, domain: DomainId | "all", votes: Vote[]): LeaderboardRow[] {
   const rows = new Map<string, LeaderboardRow>(
-    modelsForTask(task).map((m) => [
+    ratedModels(task).map((m) => [
       m.id,
       {
         model: toModelInfo(m),
@@ -38,8 +48,10 @@ export function computeLeaderboard(task: Task, domain: DomainId | "all", votes: 
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
   for (const vote of relevant) {
-    const ranked = vote.ranking.map((id) => rows.get(id));
-    if (ranked.some((r) => !r)) continue; // model removed from registry
+    // Best first; `tied`: whether i, listed before j, tied with it instead of beating it.
+    const { ids, tied } = outcome(vote);
+    const ranked = ids.map((id) => rows.get(id));
+    if (ranked.some((r) => !r)) continue; // model removed from src/constants/models.ts
     const players = ranked as LeaderboardRow[];
     const before = players.map((p) => p.rating);
     const delta = players.map(() => 0);
@@ -47,9 +59,11 @@ export function computeLeaderboard(task: Task, domain: DomainId | "all", votes: 
     for (let i = 0; i < players.length; i++) {
       for (let j = i + 1; j < players.length; j++) {
         const expected = 1 / (1 + 10 ** ((before[j] - before[i]) / 400));
-        delta[i] += K_FACTOR * (1 - expected);
-        delta[j] -= K_FACTOR * (1 - expected);
-        players[i].wins += 1;
+        const tie = tied(i, j);
+        const change = K_FACTOR * ((tie ? 0.5 : 1) - expected);
+        delta[i] += change;
+        delta[j] -= change;
+        if (!tie) players[i].wins += 1;
         players[i].comparisons += 1;
         players[j].comparisons += 1;
       }
@@ -58,7 +72,8 @@ export function computeLeaderboard(task: Task, domain: DomainId | "all", votes: 
       p.rating += delta[i];
       p.votes += 1;
     });
-    if (players.length > 1) players[0].firstPlace += 1; // a solo round has no ranking
+    // A solo round has no winner, and neither has a tie at the top.
+    if (players.length > 1 && !tied(0, 1)) players[0].firstPlace += 1;
 
     for (const [id, score] of Object.entries(vote.scores ?? {})) {
       const s = scoreSum.get(id) ?? { total: 0, count: 0 };

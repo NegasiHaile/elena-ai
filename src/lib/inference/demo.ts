@@ -1,4 +1,4 @@
-import type { ModelSpec } from "../models";
+import type { Model } from "@/constants/models";
 import type { BattleOutput, InferenceRequest } from "./types";
 
 /**
@@ -111,7 +111,7 @@ function base64(bytes: Uint8Array) {
  * `latency`: pause like a real model would (0.3–1 s) so rounds feel realistic.
  * Built-in samples pass false: preparing them should be instant.
  */
-export async function runDemo(model: ModelSpec, req: InferenceRequest, { latency = true } = {}): Promise<BattleOutput> {
+export async function runDemo(model: Model, req: InferenceRequest, { latency = true } = {}): Promise<BattleOutput> {
   const seed = hash(model.id);
   if (latency) await new Promise((r) => setTimeout(r, 300 + (seed % 700)));
   switch (req.task) {
@@ -124,8 +124,8 @@ export async function runDemo(model: ModelSpec, req: InferenceRequest, { latency
 }
 
 /**
- * Placeholder outputs for a whole round when no models are connected: up to
- * three versions, each worded differently (see describe), so the round has
+ * Placeholder outputs for a whole round when no models are connected: one
+ * version per slot, each worded differently (see describe), so the round has
  * something to rank. `latency` pauses like real models would. The page shows
  * them like any other output; each text says it is a placeholder and what for
  * (see describe).

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api } from "@/lib/api/client";
 import type { Language } from "@/constants/languages";
+import { SERVICES } from "@/constants/services";
 import type { DatasetDetail, DatasetPrompt } from "@/lib/api/types";
 import type { SampleDatasets } from "@/lib/datasets";
 import { AudioInput } from "./audio-input";
@@ -16,6 +17,12 @@ import { useBattle } from "./use-battle";
 
 const CUSTOM = "custom";
 
+/** The prompts a dataset offers for speech recognition in `lang`: its `asrPrompts`, or all of them. */
+function promptsIn({ prompts, asrPrompts }: DatasetDetail, lang: string) {
+  const ids = asrPrompts?.[lang];
+  return ids ? prompts.filter((p) => ids.includes(p.id)) : prompts;
+}
+
 /**
  * Speech recognition: your own recording or upload, or a sample dataset's
  * prompts spoken in the selected language
@@ -27,10 +34,10 @@ const CUSTOM = "custom";
 export function AsrWorkspace({ languages, samples }: { languages: Language[]; samples: SampleDatasets | null }) {
   const codes = languages.map((l) => l.code);
   const language = useLanguageChoice(
-    codes.includes("am") ? "am" : codes[0],
-    ["am", "sw", "ha"].filter((c) => codes.includes(c)),
+    codes.includes("ar") ? "ar" : codes[0],
+    ["ar", "am", "sw"].filter((c) => codes.includes(c)),
   );
-  const prompt = usePromptSource(samples ? { prompts: samples.first.prompts, text: "" } : undefined);
+  const prompt = usePromptSource(samples ? { prompts: promptsIn(samples.first, language.value), text: "" } : undefined);
   const [audio, setAudio] = useState<File | null>(null);
   // Starts as loading when there are samples: the first clip is on its way (no flash of the record / upload choice).
   const [loading, setLoading] = useState(!!samples);
@@ -39,13 +46,22 @@ export function AsrWorkspace({ languages, samples }: { languages: Language[]; sa
   const battle = useBattle();
   const running = battle.state.status === "running";
 
-  function run(file = audio, lang = language.value) {
+  /** `sample`: the dataset prompt being played, whose `evaluations` the round uses. */
+  function run(file = audio, lang = language.value, sample = currentSample()) {
     if (!file || running) return;
     const form = new FormData();
     form.set("task", "asr");
     form.set("language", lang);
     form.set("audio", file);
+    if (sample) {
+      form.set("dataset", sample.dataset);
+      form.set("prompt", sample.prompt);
+    }
     battle.start(form);
+  }
+
+  function currentSample() {
+    return dataset && prompt.prompt ? { dataset: dataset.id, prompt: prompt.prompt.id } : null;
   }
 
   /** Fetch prompt `shown` of `from`, spoken in `lang`; later requests win over earlier ones. */
@@ -62,8 +78,8 @@ export function AsrWorkspace({ languages, samples }: { languages: Language[]; sa
       .then((file) => {
         if (id !== request.current) return;
         setAudio(file);
-        if (autorun) run(file, lang);
-        prefetchNext(from.id, from.prompts, shown, lang, "audio");
+        if (autorun) run(file, lang, { dataset: from.id, prompt: shown.id });
+        prefetchNext(from.id, promptsIn(from, lang), shown, lang, "audio");
       })
       .catch((error: Error) => id === request.current && toast.error(error.message))
       .finally(() => id === request.current && setLoading(false));
@@ -71,18 +87,21 @@ export function AsrWorkspace({ languages, samples }: { languages: Language[]; sa
 
   // On load: fetch the first prompt's clip.
   useEffect(() => {
-    if (samples) requestClip(samples.first, samples.first.prompts[0], language.value);
+    if (samples) requestClip(samples.first, promptsIn(samples.first, language.value)[0], language.value);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the sample the page opened on
   }, []);
 
   function loadSample(i: number, autorun: boolean) {
     if (!dataset) return;
-    fetchInto(dataset, prompt.load(i, dataset.prompts), language.value, autorun);
+    fetchInto(dataset, prompt.load(i, promptsIn(dataset, language.value)), language.value, autorun);
   }
 
   function selectLanguage(code: string) {
     language.select(code);
-    if (dataset && prompt.prompt) fetchInto(dataset, prompt.prompt, code);
+    if (!dataset || !prompt.prompt) return;
+    // Stay on the same prompt, or start over when this language doesn't have it.
+    const prompts = promptsIn(dataset, code);
+    fetchInto(dataset, prompt.load(Math.max(prompts.indexOf(prompt.prompt), 0), prompts), code);
   }
 
   /** Recording, upload or clear: leave the samples. */
@@ -107,7 +126,8 @@ export function AsrWorkspace({ languages, samples }: { languages: Language[]; sa
       }
       setDataset(next);
     }
-    fetchInto(next!, prompt.load(next === dataset && prompt.hasPrompts ? prompt.index : 0, next!.prompts), language.value);
+    const prompts = promptsIn(next!, language.value);
+    fetchInto(next!, prompt.load(next === dataset && prompt.index < prompts.length ? prompt.index : 0, prompts), language.value);
   }
 
   const dataValue = prompt.source === "samples" && dataset ? dataset.id : CUSTOM;
@@ -142,6 +162,7 @@ export function AsrWorkspace({ languages, samples }: { languages: Language[]; sa
             domain={prompt.domain}
             onDomainChange={prompt.setDomain}
             emptyText="Transcript"
+            evaluations={(samplesOn && dataset ? dataset : SERVICES.asr.realtime).evaluations}
             pager={
               samplesOn
                 ? {

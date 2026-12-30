@@ -90,7 +90,7 @@
       "required": ["model", "rating", "votes", "wins", "comparisons", "firstPlace", "avgScore"],
       "additionalProperties": false,
       "properties": {
-        "model": { "description": "Model id (src/lib/models.ts).", "type": "string" },
+        "model": { "description": "Model id (src/constants/models.ts).", "type": "string" },
         "rating": { "description": "Elo rating, rounded.", "type": "integer" },
         "votes": { "description": "Rounds the model was ranked in.", "type": "integer", "minimum": 0 },
         "wins": { "description": "Pairwise wins.", "type": "integer", "minimum": 0 },

@@ -96,7 +96,7 @@ export const api = {
   /** GET /api/datasets/:id/prompts/:prompt?lang=&as=audio : a prompt spoken in a language (speech recognition input). */
   promptAudio: (dataset: string, prompt: string, lang: string): Promise<Blob> =>
     once(`audio:${dataset}:${prompt}:${lang}`, async () =>
-      (await ok(await send(`/api/datasets/${enc(dataset)}/prompts/${enc(prompt)}?lang=${enc(lang)}&as=audio`))).blob(),
+      (await ok(await send(`/api/datasets/${enc(dataset)}/prompts/${enc(prompt)}?lang=${enc(lang)}&as=audio`, { cache: "no-store" }))).blob(), // always the current recording, never a copy the browser saved earlier
     ),
 
   /** POST /api/battles: JSON, or form data for speech recognition (task=asr, language, audio). */

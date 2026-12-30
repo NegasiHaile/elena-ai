@@ -22,6 +22,7 @@
     "yo",
     "zu"
   ],
+  "evaluations": { "rate": true, "rank": true, "better": false },
   "prompts": [
     {
       "id": "teff-row-planting",

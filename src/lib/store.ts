@@ -3,6 +3,7 @@ import { appendFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { DomainId } from "@/constants/domains";
 import type { Task } from "@/constants/services";
+import type { Winner } from "./models";
 
 /**
  * Append-only vote ledger (JSON Lines). Simple and durable for a single
@@ -13,8 +14,10 @@ export type Vote = {
   id: string; // battle id (one vote per battle)
   task: Task;
   domain: DomainId;
-  ranking: string[]; // model ids, best → worst
-  scores?: Record<string, number>; // model id → 1–5 stars
+  ranking: string[] | null; // model ids, best → worst; null when the round didn't ask for an order
+  scores?: Record<string, number>; // model id → 1–5 stars; left out when the round didn't ask for them
+  winner?: Winner | null; // the better output, as LMArena stores it; null when the round didn't ask for it
+  models?: string[]; // model ids in slot order, so model_a is the first; missing in older votes
   meta: Record<string, string>;
   input?: string;
   createdAt: string;

@@ -2,7 +2,8 @@ import type { DomainId } from "@/constants/domains";
 import { serviceForTask, type Task } from "@/constants/services";
 import { LEADERBOARD as data, type BoardRow } from "@/constants/leaderboard";
 import type { LeaderboardQuery, LeaderboardResponse, LeaderboardRow } from "./api/types";
-import { getModel, modelsForTask, toModelInfo } from "./models";
+import { getModel, modelsFor } from "@/constants/models";
+import { toModelInfo } from "./models";
 
 export { parseLeaderboardQuery } from "./leaderboard-query";
 
@@ -29,11 +30,11 @@ export function leaderboard(query: LeaderboardQuery): LeaderboardResponse {
 
   const rated = (found?.rows ?? []).flatMap((row: BoardRow): LeaderboardRow[] => {
     const model = getModel(row.model);
-    if (model?.task !== task) return []; // model since removed from the registry
+    if (model?.service !== serviceForTask(task).id) return []; // model since removed from src/constants/models.ts
     return [{ ...row, model: toModelInfo(model), provisional: row.votes < minVotes }];
   });
-  // Every model of the service is listed; those without votes here come last, unranked.
-  const unrated = modelsForTask(task)
+  // Every active model of the service is listed; those without votes here come last, unranked.
+  const unrated = modelsFor(serviceForTask(task).id)
     .filter((m) => !rated.some((r) => r.model.id === m.id))
     .map((m): LeaderboardRow => ({
       model: toModelInfo(m),

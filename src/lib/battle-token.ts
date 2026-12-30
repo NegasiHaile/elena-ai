@@ -1,16 +1,18 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import type { Task } from "@/constants/services";
+import type { Evaluations, Task } from "@/constants/services";
 
 /**
  * A battle is stateless: which model sits behind slot A/B/C is sealed in an
  * AES-256-GCM token the browser cannot read or forge. The client only sees
- * anonymous outputs until it submits a ranking.
+ * anonymous outputs until it votes.
  */
 export type BattlePayload = {
   id: string;
   task: Task;
-  models: string[]; // model ids in slot order (A, B, C)
+  /** What the vote must include, fixed when the round started. */
+  evaluations: Evaluations;
+  models: string[]; // model ids (or a sample dataset's model names) in slot order (A, B, …)
   meta: Record<string, string>;
   input?: string;
   iat: number;
@@ -53,7 +55,8 @@ export function openBattle(token: string): BattlePayload | null {
     decipher.setAuthTag(raw.subarray(12, 28));
     const json = Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString("utf8");
     const payload = JSON.parse(json) as BattlePayload;
-    if (Date.now() - payload.iat > TTL_MS) return null;
+    // No evaluations: a round started before they were added, so it has expired too.
+    if (!payload.evaluations || Date.now() - payload.iat > TTL_MS) return null;
     return payload;
   } catch {
     return null;

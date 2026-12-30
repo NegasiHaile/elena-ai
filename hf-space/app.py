@@ -8,7 +8,7 @@ HF_SPACE_URL (and HF_SPACE_KEY, if API_KEY is set here).
   POST /asr?model=&lang=   body: audio bytes (any format)   -> {"text"}
   POST /tts        {"model", "text", "lang"}                -> audio/wav
 
-Language codes are the model-specific codes from src/constants/languages.ts
+Language codes are the model-specific codes from src/constants/models.ts
 (e.g. NLLB "amh_Ethi", MMS "amh"); the app sends them already resolved.
 
 Models load on first use and the least recently used ones are unloaded when

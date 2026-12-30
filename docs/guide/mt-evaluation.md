@@ -2,7 +2,7 @@
 
 This guide walks you through one round on the **MT** (machine translation) page of ELENAU AI, from picking your languages to submitting your judgement. A round takes a few minutes.
 
-In a round you compare two or three anonymous translations of the same text, put them in order from best to worst and give each a score. You only see which AI models wrote them after you submit, so your judgement isn't swayed by their names.
+In a round you compare two or more anonymous translations of the same text and choose the better one or, for sample texts, put them in order from best to worst and give each a score. You only see which AI models wrote them after you submit, so your judgement isn't swayed by their names.
 
 You will need to read the source language and be fluent in the target language.
 
@@ -32,7 +32,7 @@ Read the text in the box before you go on, so you know what the translations sho
 
 ![After clicking Translate: three translations, labelled Model A, Model B and Model C](../../public/guide/mt-3-translate.webp)
 
-Click **Translate**. After a moment, two or three translations appear on the right, labelled **Model A**, **Model B** and **Model C**. The labels are anonymous; the real model names are hidden until you submit.
+Click **Translate**. After a moment, two translations appear on the right, labelled **Model A** and **Model B**. Sample texts can show more, as in the example. The labels are anonymous; the real model names are hidden until you submit.
 
 Read each translation carefully and compare it with the original text. Things to look for:
 
@@ -44,7 +44,7 @@ Read each translation carefully and compare it with the original text. Things to
 
 ![The ↑ and ↓ arrows on each card; Model B has been moved to the top](../../public/guide/mt-4-order.webp)
 
-Use the **↑** and **↓** arrows on each card to put the translations in order, **best at the top**. In the example, Model B was the best, so it was moved up to first place.
+Use the **↑** and **↓** arrows on each card to put the translations in order, **best at the top**. In the example, Model B was the best, so it was moved up to first place. With your own text there are no arrows and no stars: just click **Translation A is better** or **Translation B is better**, then go to step 6. After you submit you can copy the translation you chose, and only that one, so choose the one you would really use.
 
 ## 5. Score each translation
 
@@ -83,7 +83,7 @@ When every translation is in order and scored and the domain is set, click **Sub
 Your evaluation is recorded and the page shows:
 
 - **The model names** next to each label (for example, _Model B · MADLAD-400 MT 3B_).
-- **#1, #2, #3**: the final ranking from your scores. The best translation is highlighted.
+- **#1, #2, #3**, if you put them in order: the final ranking. The best translation is highlighted.
 - The message _"Thanks — your evaluation was recorded."_
 
 ## 9. Go on to the next text

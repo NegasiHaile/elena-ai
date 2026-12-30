@@ -33,7 +33,7 @@ Scopes are the leaderboard's language filters:
 |             | `sw`           | Swahili                    |
 
 `rows` holds only models with at least one vote in that board, best first,
-and `model` is an id from `src/lib/models.ts`. The API adds the model's name,
+and `model` is an id from `src/constants/models.ts`. The API adds the model's name,
 organisation and license from there, marks models with fewer than `minVotes`
 votes as provisional, and lists the service's other models last with no votes.
 A view with no board (no votes yet) shows every model unranked.

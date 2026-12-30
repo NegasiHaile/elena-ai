@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { getLanguage, languagesFor } from "@/constants/languages";
+import { SERVICES } from "@/constants/services";
 import { api, prefetchDatasetOutputs } from "@/lib/api/client";
 import type { DatasetDetail } from "@/lib/api/types";
 import type { SampleDatasets } from "@/lib/datasets";
@@ -19,7 +20,7 @@ const FALLBACK = "am";
 /** Preferred target when switching to a dataset from a direction it has no outputs for. */
 const DATASET_TARGET = "ti";
 const CUSTOM = "custom";
-/** Languages switched on for translation in src/constants/languages.ts. */
+/** Languages at least one active translation model supports. */
 const MT_LANGUAGES = languagesFor("mt");
 const isBridge = (code: string) => !!getLanguage(code)?.bridge;
 
@@ -155,8 +156,7 @@ export function MtWorkspace({ samples }: { samples: SampleDatasets | null }) {
             onChange={prompt.edit}
             onSubmit={() => run()}
             disabled={running}
-            dir={getLanguage(source.value)?.rtl ? "rtl" : "ltr"}
-            placeholder="Enter text"
+            placeholder="Enter text to translate"
             maxWords={MAX_WORDS.translation}
             action={
               <ActionButton onClick={() => run()} disabled={!prompt.text.trim() || tooLong || source.value === target.value || running}>
@@ -168,6 +168,8 @@ export function MtWorkspace({ samples }: { samples: SampleDatasets | null }) {
         right={
           <EvalPanel
             task="translation"
+            storedOutputs={usingDataset}
+            evaluations={(usingDataset ? dataset : SERVICES.mt.realtime).evaluations}
             battle={battle}
             domain={prompt.domain}
             onDomainChange={prompt.setDomain}

@@ -25,8 +25,8 @@ Each vote is tagged with one of 6 domains: General, Health, Agriculture, Educati
 ## How a round works
 
 1. Pick the language(s), then type text (up to 250 words for MT, 100 for TTS), record or upload audio (up to 1 minute, 2 MB), or step through the built-in samples with **Prev / Next**. All input limits live in [src/constants/limits.ts](src/constants/limits.ts).
-2. The server picks 2–3 random models that support the selection, runs them in parallel and returns their outputs as **Model A, B and C**. If a model fails, another eligible model takes its place.
-3. Order the outputs best to worst (↑ ↓), give each 1–5 stars and pick the domain.
+2. The server picks two random models that support the selection, runs them in parallel and returns their outputs as **Model A and Model B**. If a model fails, another eligible model takes its place. A built-in sample shows all the outputs its dataset has, which can be more than two.
+3. For your own text or audio, choose the better output (**Translation A is better**) and pick the domain. On the sample datasets, order the outputs best to worst (↑ ↓) and give each 1–5 stars. What a round asks for is data: `realtime.evaluations` in [src/constants/services.ts](src/constants/services.ts) for people's own text or audio, per service, and `evaluations` (`rate`, `rank`, `better`) in each `dataset.json`.
 4. Submit: the model names are revealed and the vote is added to the leaderboard.
 
 For a step-by-step walkthrough of one translation round, with screenshots, open **Guide** in the app (`/guide`) or read [docs/guide/mt-evaluation.md](docs/guide/mt-evaluation.md).
@@ -35,9 +35,27 @@ If only one model supports a language, the round shows that single output to rat
 
 Which model sits behind each slot is sealed in an AES-256-GCM token, so the browser cannot see or change it before voting. Each round accepts exactly one vote.
 
+## The reward: keep the output you choose
+
+**This rule is central to how we get honest evaluations.** In a real-time round, people can copy or download an output only after they submit which one is better, and only the one they chose:
+
+| Service | Reward | Before submitting | After submitting, on the chosen output | On the other output |
+| --- | --- | --- | --- | --- |
+| Translation | Copy the translation | Not available | Available | Not available |
+| Speech to text | Copy the transcription | Not available | Available | Not available |
+| Text to speech | Download the audio | Not available (it can be played) | Available | Not available (it can be played) |
+
+**Why it matters:** people come with their own text or audio because they need the result. The only output they can take away is the one they call better, so it pays to read or listen to both and choose the one they would really use. A careless choice leaves them with the worse result. An honest one gives them the better result, and gives us a vote we can trust.
+
+- This covers every way of copying text from the page: the **Copy** button, Ctrl+C, the right-click menu and dragging. Trying it too early shows a message asking to choose and submit first.
+- The decision is made on **Submit**. Until then people can change their choice and the domain as often as they like.
+- It applies where `better` is on. The sample datasets, and languages with a single model, have no such choice, so nothing is held back there.
+
+The rule lives in one file, [src/lib/output-guard.ts](src/lib/output-guard.ts). It runs in the browser, so it is an incentive and not protection against developer tools or screenshots.
+
 ## Ratings
 
-Each ranking counts as pairwise results between its outputs (with three: 1st beats 2nd and 3rd, 2nd beats 3rd), scored with Elo (start 1000, K = 16) and replayed in vote order for the selected service, language and domain. Models with fewer than 5 votes in a view are shown as provisional.
+Each vote counts as pairwise results between its outputs: the output chosen as better wins. Without that choice the order decides, and without an order more stars win and equal stars are a tie. They are scored with Elo (start 1000, K = 16) and replayed in vote order for the selected service, language and domain. Models with fewer than 5 votes in a view are shown as provisional.
 
 The leaderboard itself is one constant file, `src/constants/leaderboard/leaderboard-<YYYY-MM-DD>.json`, named with the date it was generated: a board for every service × domain × language scope, built by `npm run build:leaderboard` with that same Elo code. Each build writes a new dated file, removes the old one and points `src/constants/leaderboard/index.ts` at it. It is bundled with the app, so the leaderboard shows with no loading, and the page shows when it was generated. The current file is **illustrative**, built from simulated votes, and the leaderboard page says so. Running `npm run build:leaderboard -- --votes data/votes.jsonl` rebuilds it from real votes and marks it as measured. New votes are recorded as they come in, but they change the leaderboard only when the file is rebuilt and the app redeployed. See `src/constants/leaderboard/README.md`, and run `npm run check:leaderboard` after editing.
 
@@ -104,16 +122,17 @@ Languages, services, domains and the app name each live in one file under `src/c
 
 | File                              | What it holds                                                                                                                                                              |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/constants/languages.ts`      | Every language: name, native name, ISO 639-1 / 639-3 codes, which services it is offered for (`services: { mt, asr, tts }`) and the code each model family uses (`models`) |
-| `src/constants/services.ts`       | MT, ASR and TTS: labels, descriptions, page links and icons                                                                                                                |
+| `src/constants/languages.ts`      | Every language: name, native name, ISO 639-1 / 639-3 codes |
+| `src/constants/models.ts`         | Every model: name, organization, license, service, status, how it is called, and the languages it supports with the code it uses for each |
+| `src/constants/services.ts`       | MT, ASR and TTS: labels, descriptions, page links, icons, and what real-time rounds ask for (`rate`, `rank`, `better`)                                                                                                                |
 | `src/constants/domains.ts`        | The 6 domains: labels, descriptions and icons                                                                                                                              |
 | `src/constants/app.ts`            | App name, tagline and the meaning of the name                                                                                                                              |
 
-A language appears for a service only when its flag is `true`. It also needs a model code for that service: in development the server logs a warning for any language that has a service switched on but no model to run it. Language and domain ids are stored with every vote, so don't change them for existing entries.
+A language is offered for a service when at least one active model in `src/constants/models.ts` lists it; there is no separate switch. To keep one out anyway, add `disabledFor: ["asr"]` to the language. Language and domain ids are stored with every vote, so don't change them for existing entries.
 
-To add a model, add an entry to `MODELS` in `src/lib/models.ts` with its `supports()` rule and adapter.
+To add a model, add an entry to `MODELS` in `src/constants/models.ts` with its languages and adapter. Its languages are then offered automatically. To stop using a model, set its `status` to `paused` or `retired`; don't delete it, or the votes it took part in stop counting.
 
-Sample datasets live in `src/data/`, one folder each: a `dataset.json` (name, languages and English prompts) and the model outputs in each target language. Each dataset appears by name in the translation page's Data dropdown, and a round on one of its prompts always shows its stored outputs. Custom text goes to the models, or, with no models connected, gets three placeholder versions that say what they stand in for, e.g. "Placeholder translation of a 12 word text from English into Amharic." See `src/data/health-smaple-data/README.md`, and run `npm run check:sample-data` after editing.
+Sample datasets live in `src/data/`, one folder each: a `dataset.json` (name, languages and English prompts) and the model outputs in each target language. Each dataset appears by name in the translation page's Data dropdown, and a round on one of its prompts always shows its stored outputs. Custom text goes to the models, or, with no models connected, gets two placeholder versions that say what they stand in for, e.g. "Placeholder translation of a 12 word text from English into Amharic." See `src/data/health-smaple-data/README.md`, and run `npm run check:sample-data` after editing.
 
 The speech pages use the default dataset's prompts, which are written in English. There they are machine-translated into the selected language (strongest NLLB model first) and, for ASR, spoken with MMS-TTS. Results are cached in `data/samples/`, so each sample is generated once.
 
@@ -136,7 +155,7 @@ src/lib/api/              the API contract (types.ts) and the page's API client 
 src/lib/local-arena.ts    the API answered in the browser, for the static GitHub Pages build
 src/components/eval/      evaluation UI: workspaces, language bar, output cards, waveform player, recorder
 src/components/           site header, leaderboard filters, tab bars
-src/lib/models.ts         model registry
+src/lib/models.ts         which languages a model supports, and its code for each
 src/lib/support.ts        which models and languages a request can use
 src/lib/inference/        Hugging Face, Space and demo providers
 hf-space/                 the Hugging Face Space that runs the models
@@ -160,8 +179,8 @@ The page gets all its data through one client, `src/lib/api/client.ts`, from thi
 | `GET /api/datasets` | The sample datasets: id, name, source and target languages, number of prompts |
 | `GET /api/datasets/:id` | One dataset with its prompts |
 | `GET /api/datasets/:id/prompts/:prompt?lang=sw` | A prompt in a language, `{ text }` (machine-translated for the speech pages); add `&as=audio` for it spoken |
-| `POST /api/battles` | Starts a round: `{ token, outputs, origin }`. JSON for translation (`task, text, source, target`, plus `dataset` and `prompt` for a dataset prompt) and TTS (`task, text, language`); multipart form data for speech recognition (`task=asr, language, audio`) |
-| `POST /api/votes` | Records a vote (`token, ranking, scores, domain`) and reveals the models |
+| `POST /api/battles` | Starts a round: `{ token, outputs, evaluations, origin }`, where `evaluations` (`{ rate, rank, better }`) says what the vote must include. JSON for translation (`task, text, source, target`, plus `dataset` and `prompt` for a dataset prompt) and TTS (`task, text, language`); multipart form data for speech recognition (`task=asr, language, audio`). Speech rounds also take `dataset` and `prompt`, so the dataset's `evaluations` apply |
+| `POST /api/votes` | Records a vote (`token, domain`, plus `scores` if `evaluations.rate`, `ranking` if `evaluations.rank` and `winner` (`model_a` or `model_b`) if `evaluations.better`) and reveals the models |
 | `GET /api/leaderboard?task=&domain=&from=&to=&lang=` | The rankings for those filters, from the leaderboard constant: `{ query, status, note, generated, rows, total, minVotes }` |
 
 `origin` says where a round's outputs came from: `models`, `dataset` (stored outputs; these votes go to the demo vote ledger) or `placeholder` (no models connected; the text itself says it is a placeholder, e.g. "Placeholder translation of a 12 word text from English into Amharic.").

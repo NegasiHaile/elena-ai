@@ -167,3 +167,10 @@
   object-position: left top;
   animation-duration: 420ms;
 }
+/* The header stays above the moving cards and shows live, so the layout icon turns without a cross-fade. */
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}

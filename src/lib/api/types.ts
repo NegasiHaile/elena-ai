@@ -16,9 +16,9 @@
  */
 
 import type { DomainId } from "@/constants/domains";
-import type { Task } from "@/constants/services";
+import type { Evaluations, Task } from "@/constants/services";
 import type { BattleOutput } from "@/lib/inference/types";
-import type { ModelInfo } from "@/lib/models";
+import type { ModelInfo, Winner } from "@/lib/models";
 
 export type { BattleOutput } from "@/lib/inference/types";
 export type { ModelInfo } from "@/lib/models";
@@ -40,6 +40,8 @@ export type DatasetSummary = {
   source: string;
   /** Target languages the dataset has outputs for. */
   targets: string[];
+  /** What rounds on it ask for. */
+  evaluations: Evaluations;
   /** Number of prompts. */
   size: number;
 };
@@ -47,14 +49,18 @@ export type DatasetSummary = {
 export type DatasetsResponse = { datasets: DatasetSummary[] };
 
 /** GET /api/datasets/:id: the dataset with its prompts. */
-export type DatasetDetail = Omit<DatasetSummary, "size"> & { prompts: DatasetPrompt[] };
+export type DatasetDetail = Omit<DatasetSummary, "size"> & {
+  prompts: DatasetPrompt[];
+  /** The only prompts speech recognition offers in a language (code → prompt ids). Languages not listed offer every prompt. */
+  asrPrompts?: Record<string, string[]>;
+};
 
 /** GET /api/datasets/:id/prompts/:prompt?lang=: a prompt in another language (machine-translated for the speech pages). */
 export type SampleTextResponse = { text: string };
 
 // ── Rounds and votes ────────────────────────────────────────────────────────
 
-/** POST /api/battles with JSON. Speech recognition sends multipart form data: task=asr, language, audio. */
+/** POST /api/battles with JSON. Speech recognition sends multipart form data: task=asr, language, audio (and dataset, prompt). */
 export type BattleRequest =
   | {
       task: "translation";
@@ -65,7 +71,14 @@ export type BattleRequest =
       dataset?: string;
       prompt?: string;
     }
-  | { task: "tts"; text: string; language: string };
+  | {
+      task: "tts";
+      text: string;
+      language: string;
+      /** The dataset prompt the text came from: models still run, and the dataset's `evaluations` apply. */
+      dataset?: string;
+      prompt?: string;
+    };
 
 /**
  * Where a round's outputs came from:
@@ -78,24 +91,28 @@ export type OutputOrigin = "models" | "dataset" | "placeholder";
 export type StartedBattle = {
   /** Identifies the round when voting. */
   token: string;
-  /** In slot order: Model A, B, C. */
+  /** In slot order: Model A, B (and on for a sample dataset with more outputs). */
   outputs: BattleOutput[];
+  /** What the vote must include. From the sample dataset, or the service (src/constants/services.ts) for people's own input. */
+  evaluations: Evaluations;
   origin: OutputOrigin;
 };
 
 export type VoteRequest = {
   token: string;
-  /** Slot indices from best to worst, e.g. [2, 0, 1]. */
-  ranking: number[];
-  /** 1–5 stars per slot (A, B, C). */
-  scores: number[];
+  /** Slot indices from best to worst, e.g. [2, 0, 1]. Required if `evaluations.rank`, ignored otherwise. */
+  ranking?: number[] | null;
+  /** 1–5 stars per slot. Required if `evaluations.rate`, ignored otherwise. */
+  scores?: number[] | null;
+  /** The better output. Required if `evaluations.better`, ignored otherwise. */
+  winner?: Winner | null;
   domain: DomainId;
 };
 
 /** POST /api/votes: the models behind the slots, revealed. */
 export type Reveal = {
-  /** `rating`: the model's leaderboard rating for this round's domain and languages. */
-  slots: { model: ModelInfo; rank: number; rating: number }[];
+  /** `rank`: null when the round didn't ask for an order. `rating`: the model's leaderboard rating for this round's domain and languages. */
+  slots: { model: ModelInfo; rank: number | null; rating: number }[];
 };
 
 // ── Leaderboard ─────────────────────────────────────────────────────────────

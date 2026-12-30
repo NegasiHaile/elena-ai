@@ -67,8 +67,8 @@ const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Click <b>Translate</b>. After a moment, two or three translations appear, labelled <b>Model A</b>,{" "}
-          <b>Model B</b> and <b>Model C</b>. The labels are anonymous; the real model names are hidden until you submit.
+          Click <b>Translate</b>. After a moment, two translations appear, labelled <b>Model A</b> and{" "}
+          <b>Model B</b>. Sample texts can show more, as in the example. The labels are anonymous; the real model names are hidden until you submit.
         </p>
         <p>Read each translation carefully and compare it with the original text. Things to look for:</p>
         <ul>
@@ -92,7 +92,10 @@ const STEPS: Step[] = [
     body: (
       <p>
         Use the <b>↑</b> and <b>↓</b> arrows on each card to put the translations in order, <b>best at the top</b>. In
-        the example, Model B was the best, so it was moved up to first place.
+        the example, Model B was the best, so it was moved up to first place. With your own text
+        there are no arrows and no stars: just click <b>Translation A is better</b> or <b>Translation B is better</b>, then
+        go to step 6. After you submit you can copy the translation you chose, and only that one, so choose the one you would
+        really use.
       </p>
     ),
   },
@@ -162,7 +165,7 @@ const STEPS: Step[] = [
             <b>The model names</b> next to each label (for example, <i>Model B · MADLAD-400 MT 3B</i>).
           </li>
           <li>
-            <b>#1, #2, #3</b>: the final ranking from your scores. The best translation is highlighted.
+            <b>#1, #2, #3</b>, if you put them in order: the final ranking. The best translation is highlighted.
           </li>
           <li>
             The message <i>“Thanks — your evaluation was recorded.”</i>
@@ -200,8 +203,8 @@ export default function GuidePage() {
         <p className="text-muted-foreground text-sm font-medium">Guide · Machine translation</p>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">How to evaluate one translation round</h1>
         <p className="text-muted-foreground max-w-3xl text-[15px] leading-relaxed sm:text-base">
-          In a round you compare two or three anonymous translations of the same text, put them in order from best to
-          worst and give each a score. You only see which AI models wrote them after you submit, so your judgement
+          In a round you compare two or more anonymous translations of the same text and choose the better one or, for
+          sample texts, put them in order from best to worst and give each a score. You only see which AI models wrote them after you submit, so your judgement
           isn&apos;t swayed by their names. A round takes a few minutes; you need to read the source language and be
           fluent in the target language.
         </p>

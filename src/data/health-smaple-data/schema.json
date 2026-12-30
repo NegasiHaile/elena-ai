@@ -29,15 +29,36 @@
         "note": { "description": "Anything a reviewer should know, e.g. how confident the writer was.", "type": "string" }
       }
     },
+    "audio": {
+      "description": "Optional demo recordings per sample, keyed by the sample's id, in slot order (Model A, B): files in public/. Text to speech plays them when no real models are connected; samples without any get a placeholder sound.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 2,
+        "items": { "type": "string", "pattern": "^/.+\\.(mp3|wav|ogg|m4a)$" }
+      }
+    },
+    "transcripts": {
+      "description": "Optional demo recordings to transcribe, keyed by the sample's id. Speech recognition plays `audio` (a file in public/) as the sample's clip, and shows `outputs` (Model A, B) when no real models are connected.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["audio", "outputs"],
+        "properties": {
+          "audio": { "type": "string", "pattern": "^/.+\\.(mp3|wav|ogg|m4a)$" },
+          "outputs": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/output" } }
+        }
+      }
+    },
     "samples": {
       "description": "Outputs per sample, keyed by the sample's id in src/constants/sample-prompts.ts.",
       "type": "object",
       "propertyNames": { "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
       "additionalProperties": {
-        "description": "The outputs in slot order: the first is Model A, then B, then C.",
+        "description": "The outputs in slot order: the first is Model A, then B, and so on. Two or more, one per model.",
         "type": "array",
         "minItems": 2,
-        "maxItems": 3,
         "items": { "$ref": "#/$defs/output" }
       }
     }
@@ -49,6 +70,11 @@
       "required": ["text", "quality"],
       "properties": {
         "text": { "description": "One line: no line breaks or repeated spaces.", "type": "string", "minLength": 1 },
+        "model": {
+          "description": "The model that wrote it, shown after the vote: an id from src/constants/models.ts, or any other name. Without it, a random model is named.",
+          "type": "string",
+          "minLength": 1
+        },
         "quality": {
           "description": "How good the output is meant to be. Never shown to people voting: it documents the data. good = accurate and complete; fair = usable but with a slip; poor = a serious error.",
           "enum": ["good", "fair", "poor"]

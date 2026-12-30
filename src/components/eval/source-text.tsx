@@ -87,7 +87,6 @@ export function SourceText({
   onSubmit,
   placeholder,
   disabled,
-  dir,
   maxWords,
   action,
 }: {
@@ -96,7 +95,6 @@ export function SourceText({
   onSubmit: () => void;
   placeholder: string;
   disabled?: boolean;
-  dir?: "ltr" | "rtl";
   maxWords: number;
   action: React.ReactNode;
 }) {
@@ -121,7 +119,8 @@ export function SourceText({
         aria-label="Source text"
         aria-invalid={over || undefined}
         value={value}
-        dir={dir}
+        // The browser follows the text: Arabic turns right to left as it is typed or pasted.
+        dir="auto"
         disabled={disabled}
         maxLength={MAX_TEXT}
         placeholder={placeholder}

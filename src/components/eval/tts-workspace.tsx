@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api } from "@/lib/api/client";
 import type { Language } from "@/constants/languages";
+import { SERVICES } from "@/constants/services";
 import type { DatasetDetail, DatasetPrompt } from "@/lib/api/types";
 import type { SampleDatasets } from "@/lib/datasets";
 import { MAX_WORDS } from "@/constants/limits";
@@ -49,9 +50,14 @@ export function TtsWorkspace({
 
   const tooLong = countWords(prompt.text) > MAX_WORDS.tts;
 
-  function run(text = prompt.text, lang = language.value) {
+  /** `sample`: the dataset prompt on screen, whose `evaluations` the round uses. */
+  function run(text = prompt.text, lang = language.value, sample = currentSample()) {
     if (!text.trim() || countWords(text) > MAX_WORDS.tts || running) return;
-    battle.start({ task: "tts", text, language: lang });
+    battle.start({ task: "tts", text, language: lang, ...sample });
+  }
+
+  function currentSample() {
+    return dataset && prompt.prompt ? { dataset: dataset.id, prompt: prompt.prompt.id } : null;
   }
 
   /** Show prompt `shown` of `from` in `lang` (translated by the API); later requests win. */
@@ -67,7 +73,7 @@ export function TtsWorkspace({
       .then((text) => {
         if (id !== request.current) return;
         prompt.fill(text);
-        if (autorun) run(text, lang);
+        if (autorun) run(text, lang, { dataset: from.id, prompt: shown.id });
         prefetchNext(from.id, from.prompts, shown, lang);
       })
       .catch((error: Error) => id === request.current && toast.error(error.message))
@@ -149,6 +155,7 @@ export function TtsWorkspace({
             domain={prompt.domain}
             onDomainChange={prompt.setDomain}
             emptyText="Audio"
+            evaluations={(prompt.source === "samples" && dataset ? dataset : SERVICES.tts.realtime).evaluations}
             pager={
               prompt.source === "samples"
                 ? { index: prompt.index, total: prompt.total, onPrev: () => goTo(prompt.index - 1), onNext: () => goTo(prompt.index + 1) }

@@ -1,5 +1,9 @@
-import { DATASETS, getDataset, type DatasetInfo, type DatasetOutputs } from "@/data";
-import type { DatasetDetail, DatasetSummary } from "./api/types";
+import type { Model } from "@/constants/models";
+import { serviceForTask, type Evaluations, type Task } from "@/constants/services";
+import { DATASETS, getDataset, type DatasetInfo, type DatasetOutput, type DatasetOutputs } from "@/data";
+import type { BattleOutput, DatasetDetail, DatasetSummary } from "./api/types";
+import { BATTLE_SIZE } from "./models";
+import { asset } from "./static";
 
 export type { DatasetDetail, DatasetSummary } from "./api/types";
 
@@ -13,7 +17,10 @@ export type { DatasetDetail, DatasetSummary } from "./api/types";
  */
 
 /** Just the dataset's details (the JSON file also has a "$schema" line, which isn't for the page). */
-const details = ({ id, name, description, task, source, targets }: DatasetInfo) => ({ id, name, description, task, source, targets });
+const details = (dataset: DatasetInfo) => {
+  const { id, name, description, task, source, targets } = dataset;
+  return { id, name, description, task, source, targets, evaluations: datasetEvaluations(dataset) };
+};
 
 const summary = (dataset: DatasetInfo): DatasetSummary => ({ ...details(dataset), size: dataset.prompts.length });
 
@@ -27,7 +34,27 @@ export function datasetDetail(id: string): DatasetDetail | null {
   return {
     ...details(dataset),
     prompts: dataset.prompts.map(({ id, domain, text }) => ({ id, domain, text })),
+    asrPrompts: dataset.asrPrompts,
   };
+}
+
+/** A dataset's `evaluations`: only `true` turns one on. */
+function datasetEvaluations({ evaluations: { rate, rank, better } }: DatasetInfo): Evaluations {
+  return { rate: rate === true, rank: rank === true, better: better === true };
+}
+
+/**
+ * What a round asks for: the dataset's `evaluations` when its input came from
+ * one, the service's real-time ones otherwise. One output has nothing to be
+ * ordered against, "better" needs exactly two, and a round never asks for
+ * nothing, so stars fill in. It is kept with the round, so editing the data never affects a round in progress.
+ */
+export function roundEvaluations(task: Task, datasetId: string | undefined, outputs: number): Evaluations {
+  const dataset = datasetId ? getDataset(datasetId) : undefined;
+  const wanted = dataset ? datasetEvaluations(dataset) : serviceForTask(task).realtime.evaluations;
+  const rank = wanted.rank && outputs > 1;
+  const better = wanted.better && outputs === BATTLE_SIZE;
+  return { rate: wanted.rate || !(rank || better), rank, better };
 }
 
 /** A prompt of a dataset, if both exist. */
@@ -57,11 +84,42 @@ export function preloadOutputs(datasetId: string, targets: string[]) {
 }
 
 /** The dataset's outputs for a prompt in this direction, in slot order, or null if it has none. */
-export async function datasetOutputs(datasetId: string, promptId: string, source: string, target: string): Promise<string[] | null> {
+export async function datasetOutputs(datasetId: string, promptId: string, source: string, target: string): Promise<DatasetOutput[] | null> {
   const dataset = getDataset(datasetId);
   if (!dataset || dataset.source !== source) return null;
   const outputs = (await outputsFile(datasetId, target))?.samples[promptId];
-  return outputs?.length ? outputs.map((o) => o.text) : null;
+  return outputs?.length ? outputs : null;
+}
+
+/**
+ * What the speech pages show for a dataset prompt when no real models are
+ * connected: the dataset's recordings (text to speech) or transcripts (speech
+ * recognition) for the first `count` slots, or null if it has too few.
+ */
+export async function demoOutputs(task: "tts" | "asr", datasetId: string, promptId: string, language: string, count: number): Promise<BattleOutput[] | null> {
+  const file = await outputsFile(datasetId, language);
+  const outputs: BattleOutput[] =
+    task === "tts"
+      ? (file?.audio?.[promptId] ?? []).map((path) => ({ kind: "audio", audio: asset(path) }))
+      : (file?.transcripts?.[promptId]?.outputs ?? []).map(({ text }) => ({ kind: "text", text }));
+  return outputs.length < count ? null : outputs.slice(0, count);
+}
+
+/** The dataset's own recording of a prompt for speech recognition (a file in public/), or null. */
+export async function datasetClip(datasetId: string, promptId: string, language: string): Promise<string | null> {
+  const clip = (await outputsFile(datasetId, language))?.transcripts?.[promptId]?.audio;
+  return clip ? asset(clip) : null;
+}
+
+/**
+ * The model behind each output, as an id or a name: the one the dataset gives
+ * (`model`), else a random one from `pool` that isn't already in the round,
+ * else "Sample model N" when the outputs outnumber the models.
+ */
+export function datasetModels(outputs: DatasetOutput[], pool: Model[]): string[] {
+  const named = new Set(outputs.map((o) => o.model));
+  const spare = pool.map((m) => m.id).filter((id) => !named.has(id));
+  return outputs.map((o, i) => o.model ?? spare.shift() ?? `Sample model ${i + 1}`);
 }
 
 /**

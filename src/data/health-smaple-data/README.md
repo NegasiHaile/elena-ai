@@ -32,6 +32,14 @@ Editors that read `"$schema"` check a file as you type.
   "task": "translation",
   "source": "en",                    // language the prompts are written in
   "targets": ["af", "am", …],        // languages with an outputs file
+  "evaluations": {                   // what people are asked for; at least one must be true
+    "rate": true,                    // give each output 1–5 stars
+    "rank": true,                    // put the outputs in order, best to worst
+    "better": false                  // choose the better one; only in rounds with two outputs
+  },
+  "asrPrompts": {                    // optional: the only prompts speech recognition offers in a language
+    "ar": ["amoxicillin-pneumonia"]  // languages not listed offer every prompt
+  },
   "prompts": [
     {
       "id": "amoxicillin-pneumonia", // stable: outputs are keyed by it; never reuse one
@@ -59,11 +67,22 @@ speech pages use these prompts too.
     "date": "2026-12-12",      // optional
     "note": "…"                // optional: anything a reviewer should know
   },
+  "audio": {                   // optional: demo recordings for text to speech, files in public/
+    // key: a prompt id; slot order: Model A, Model B
+    "amoxicillin-pneumonia": ["/demo-audios/ar/health-sample/task-01-mode-A.mp3", "…-B.mp3"]
+  },
+  "transcripts": {             // optional: demo recordings for speech recognition
+    // key: a prompt id; "audio" is played as the clip, "outputs" are the transcripts
+    "amoxicillin-pneumonia": {
+      "audio": "/demo-audios/ar/health-sample/task-01-mode-A.mp3",
+      "outputs": [{ "text": "…", "quality": "good" }, { "text": "…", "quality": "poor", "note": "…" }]
+    }
+  },
   "samples": {
     // key: a prompt id from dataset.json
     "amoxicillin-pneumonia": [
-      // slot order: Model A, Model B, Model C
-      { "text": "…", "quality": "good" },
+      // slot order: Model A, Model B, Model C, … Add as many models as you like (at least 2)
+      { "text": "…", "model": "nllb-200-3.3b", "quality": "good" },
       { "text": "…", "quality": "fair", "note": "Leaves 'pneumonia' in English." },
       { "text": "…", "quality": "poor", "note": "Says twice a day instead of three times." }
     ]
@@ -71,10 +90,18 @@ speech pages use these prompts too.
 }
 ```
 
+- `evaluations` in `dataset.json` applies on all three pages. The speech pages run
+  models on the prompts (two per round), so with one model for a language there
+  is nothing to put in order and it asks for stars.
 - `quality` (`good`, `fair` or `poor`) and `note` document the data. Voters
   never see them, and they don't affect the leaderboard. A `fair` or `poor`
   output needs a `note` saying what is wrong with it.
-- Which model sits behind each slot is random in every round.
+- `model` (optional) says which model wrote the output: an id from
+  `src/constants/models.ts`, or any other name, such as `"Lesan v2"`. It is
+  revealed after the vote. Outputs without it get a random model's name in
+  every round. A model can have only one output per prompt.
+- Every round on a prompt shows all of its outputs. (Live rounds, on custom
+  text, always compare two models.)
 - To add a language: add its outputs file and its code to `targets`.
 
 ## How the app uses it
@@ -92,7 +119,7 @@ Only the API side reads `src/data` (through `src/lib/datasets.ts`); the page cal
 - `POST /api/battles` with `"dataset"` and `"prompt"` ids answers from the
   dataset instead of running models (422 if it has no outputs in that
   direction). Votes on these rounds go to the demo leaderboard, since the
-  models behind the slots didn't write the outputs.
+  outputs were not produced live.
 - Picking a language, on either side, that the selected dataset has no outputs
   for switches to custom text.
 - The static GitHub Pages build has no server: `src/lib/local-arena.ts` does
@@ -111,7 +138,7 @@ npm run check:sample-data -- health  # only these (by id)
 
 The check confirms the dataset's details, that prompt ids are unique and
 domains exist, and that every target language has an outputs file covering
-every prompt with 2–3 outputs (at least one `good`, no line breaks or repeated
+every prompt with at least 2 outputs (at least one `good`, no line breaks or repeated
 spaces, a note on each `fair` or `poor` one). It also confirms the folder is
 registered in `src/data/index.ts`.
 

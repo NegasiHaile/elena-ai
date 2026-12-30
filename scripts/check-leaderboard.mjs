@@ -12,7 +12,7 @@ import { readFile } from "node:fs/promises";
 const { getLanguage } = await import("../src/constants/languages.ts");
 const { DOMAINS } = await import("../src/constants/domains.ts");
 const { SERVICE_LIST } = await import("../src/constants/services.ts");
-const { getModel } = await import("../src/lib/models.ts");
+const { getModel } = await import("../src/constants/models.ts");
 const { inScope } = await import("../src/lib/support.ts");
 
 const dir = new URL("../src/constants/leaderboard/", import.meta.url);
@@ -66,7 +66,7 @@ for (const [serviceId, service] of Object.entries(data.services ?? {})) {
       for (const row of board.rows ?? []) {
         const model = getModel(row.model);
         if (!model) fail(`${where}: unknown model "${row.model}"`);
-        else if (model.task !== info.task) fail(`${where}: "${row.model}" is not a ${info.name} model`);
+        else if (model.service !== info.id) fail(`${where}: "${row.model}" is not a ${info.name} model`);
         if (seen.has(row.model)) fail(`${where}: "${row.model}" listed twice`);
         seen.add(row.model);
         for (const key of ["rating", "votes", "wins", "comparisons", "firstPlace"]) {

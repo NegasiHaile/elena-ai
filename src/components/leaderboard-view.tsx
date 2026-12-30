@@ -185,8 +185,8 @@ export function LeaderboardView({ query: current, data }: { query: LeaderboardQu
       </div>
 
       <p className="text-muted-foreground max-w-3xl text-sm">
-        Each ranking counts as pairwise results between its outputs (2 outputs: one result; 3 outputs: 1st beats 2nd and
-        3rd, 2nd beats 3rd), scored with Elo (start 1000, K=16). Models with fewer than {data.minVotes} votes in this view
+        Each vote compares its outputs in pairs: the one chosen as better wins. Without that choice, more stars win and equal stars are a tie (when a round asks for an
+        order, the order decides). Results are scored with Elo (start 1000, K=16). Models with fewer than {data.minVotes} votes in this view
         are provisional and unranked. Win rate is the share of pairwise comparisons won.
       </p>
     </div>

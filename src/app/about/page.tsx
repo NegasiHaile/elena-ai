@@ -7,7 +7,7 @@ import { AboutHero } from "@/components/about-hero";
 import { APP_NAME } from "@/constants/app";
 import { DOMAINS } from "@/constants/domains";
 import { languagesFor } from "@/constants/languages";
-import { modelsForTask } from "@/lib/models";
+import { modelsFor } from "@/constants/models";
 import { SERVICE_LIST } from "@/constants/services";
 
 export const metadata: Metadata = {
@@ -41,11 +41,11 @@ export default async function AboutPage() {
       {/* Three things we are: one panel, split by lines (vertical side by side, horizontal when stacked). */}
       <section className="grid divide-y divide-(--surface-border) rounded-lg border border-(--surface-border) bg-(--surface) md:grid-cols-3 md:divide-x md:divide-y-0">
         <Pillar icon={Trophy} title="Leaderboard">
-          Models compete in blind rounds. People rank and score their outputs without knowing which model produced
+          Models compete in blind rounds. People score their outputs without knowing which model produced
           them, and the results feed per-domain and per-language rankings.
         </Pillar>
         <Pillar icon={Database} title="Evaluation benchmark">
-          Every round leaves behind a graded example: the input, the anonymous outputs, their ranking, 1–5 scores and the
+          Every round leaves behind a graded example: the input, the anonymous outputs, their 1–5 scores and the
           domain. Together they form a benchmark grounded in native-speaker judgement.
         </Pillar>
         <Pillar icon={Lock} title="Private benchmarking">
@@ -74,7 +74,7 @@ export default async function AboutPage() {
                 <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums sm:mt-4 sm:text-4xl">{languages}</p>
                 <p className="text-muted-foreground text-sm">{note}</p>
                 <p className="text-muted-foreground mt-3 text-sm">
-                  {modelsForTask(service.task).length} models ·{" "}
+                  {modelsFor(service.id).length} models ·{" "}
                   <span className="text-brand group-hover:underline">Evaluate →</span>
                 </p>
               </Link>
@@ -92,14 +92,14 @@ export default async function AboutPage() {
         <SectionHeading title="How the leaderboard works" lead="Blind, human and per domain." />
         <ol className="grid gap-4 md:grid-cols-3">
           <Step n={1} title="Enter or pick an input">
-            Type text, record or upload audio, or use a built-in sample. Two or three models are chosen at random.
+            Type text, record or upload audio, or use a built-in sample. Two models are chosen at random; samples can show more.
           </Step>
           <Step n={2} title="Judge blind">
-            Outputs appear as Model A, B and C. Rank them, give each a 1–5 score, and pick the domain.
+            Outputs appear as Model A and Model B. Choose the better one and pick the domain. Samples ask you to put them in order and score them 1–5 instead.
           </Step>
           <Step n={3} title="Reveal and rank">
             On submit the model names are revealed and the vote updates Elo ratings and average scores. When only one
-            model supports a language, it is scored without a ranking.
+            model supports a language, it is scored without a comparison.
           </Step>
         </ol>
       </section>
@@ -108,7 +108,7 @@ export default async function AboutPage() {
       <section className="grid gap-4 md:grid-cols-2">
         <Panel icon={Database} title="An evaluation benchmark from real judgements">
           <ul className="space-y-2.5">
-            <Bullet>Inputs, outputs, rankings and scores across {DOMAINS.length} domains and dozens of languages.</Bullet>
+            <Bullet>Inputs, outputs and scores across {DOMAINS.length} domains and dozens of languages.</Bullet>
             <Bullet>Comparable over time: models are judged against each other on the same inputs.</Bullet>
           </ul>
         </Panel>

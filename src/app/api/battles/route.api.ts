@@ -28,8 +28,19 @@ const jsonBody = z.discriminatedUnion("task", [
     dataset: z.string().optional(),
     prompt: z.string().optional(),
   }),
-  z.object({ task: z.literal("tts"), text: text(MAX_WORDS.tts), language: z.string() }),
+  z.object({
+    task: z.literal("tts"),
+    text: text(MAX_WORDS.tts),
+    language: z.string(),
+    /** The dataset prompt the text came from: models still run, and the dataset's `evaluations` apply. */
+    dataset: z.string().optional(),
+    prompt: z.string().optional(),
+  }),
 ]);
+
+function datasetRef(dataset: unknown, prompt: unknown): DatasetRef | undefined {
+  return typeof dataset === "string" && typeof prompt === "string" && dataset && prompt ? { dataset, prompt } : undefined;
+}
 
 function language(code: string) {
   const lang = getLanguage(code);
@@ -52,6 +63,7 @@ async function parse(request: Request): Promise<{ req: InferenceRequest; from?: 
         language: language(String(form.get("language"))),
         audio: { bytes: await audio.arrayBuffer(), type: audio.type },
       },
+      from: datasetRef(form.get("dataset"), form.get("prompt")),
     };
   }
 
@@ -63,10 +75,10 @@ async function parse(request: Request): Promise<{ req: InferenceRequest; from?: 
     if (body.source === body.target) throw new BattleError("Choose two different languages.");
     return {
       req: { task: "translation", text: body.text, source: language(body.source), target: language(body.target) },
-      from: body.dataset && body.prompt ? { dataset: body.dataset, prompt: body.prompt } : undefined,
+      from: datasetRef(body.dataset, body.prompt),
     };
   }
-  return { req: { task: "tts", text: body.text, language: language(body.language) } };
+  return { req: { task: "tts", text: body.text, language: language(body.language) }, from: datasetRef(body.dataset, body.prompt) };
 }
 
 export async function POST(request: Request) {

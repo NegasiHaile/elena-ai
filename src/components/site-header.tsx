@@ -1,7 +1,7 @@
 "use client";
 
 import { asset } from "@/lib/static";
-import { Info, Menu, Trophy, X, type LucideIcon } from "lucide-react";
+import { Menu, Trophy, X, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -20,7 +20,7 @@ type NavItem = {
   icon: LucideIcon;
 };
 
-/** Evaluation pages first, then the results and the about page. */
+/** Evaluation pages first, then the results. The guide and About are in the footer. */
 const EVALUATE: NavItem[] = SERVICE_LIST.map((s) => ({
   href: s.href,
   label: s.short,
@@ -28,7 +28,7 @@ const EVALUATE: NavItem[] = SERVICE_LIST.map((s) => ({
   hint: s.hint,
   icon: s.icon,
 }));
-const MORE: NavItem[] = [
+const RESULTS: NavItem[] = [
   {
     href: "/leaderboard",
     label: "Leaderboard",
@@ -36,15 +36,8 @@ const MORE: NavItem[] = [
     hint: "Rankings by task, language and domain",
     icon: Trophy,
   },
-  {
-    href: "/about",
-    label: "About",
-    long: "About",
-    hint: "Leaderboard, benchmark, private evaluation",
-    icon: Info,
-  },
 ];
-const ALL = [...EVALUATE, ...MORE];
+const ALL = [...EVALUATE, ...RESULTS];
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -68,7 +61,7 @@ export function SiteHeader() {
   return (
     <header
       ref={root}
-      className="bg-background/90 sticky top-0 z-40 border-b backdrop-blur-md"
+      className="bg-background/90 sticky top-0 z-40 border-b backdrop-blur-md [view-transition-name:site-header]"
     >
       <div className="mx-auto flex h-14 max-w-[1680px] items-center gap-3 px-4 sm:px-6 md:h-16 lg:px-12">
         <Link
@@ -116,7 +109,7 @@ export function SiteHeader() {
             <TopLink key={item.href} item={item} active={current === item} />
           ))}
           <span aria-hidden className="bg-border mx-3 my-auto h-5 w-px" />
-          {MORE.map((item) => (
+          {RESULTS.map((item) => (
             <TopLink key={item.href} item={item} active={current === item} />
           ))}
         </nav>
@@ -156,7 +149,7 @@ export function SiteHeader() {
             />
             <MenuGroup
               title="Results"
-              items={MORE}
+              items={RESULTS}
               current={current}
               onPick={() => setMenu(false)}
             />

@@ -6,6 +6,86 @@
     "status": "unreviewed",
     "note": "Written for the demo by an AI model in Modern Standard Arabic, not by a professional translator. Fairly confident in the good outputs, but a fluent Arabic speaker with medical vocabulary should check them."
   },
+  "audio": {
+    "amoxicillin-pneumonia": [
+      "/demo-audios/ar/health-sample/task-01-mode-A.mp3",
+      "/demo-audios/ar/health-sample/task-01-mode-B.mp3"
+    ],
+    "malaria-artemether": [
+      "/demo-audios/ar/health-sample/task-02-mode-A.mp3",
+      "/demo-audios/ar/health-sample/task-02-mode-B.mp3"
+    ],
+    "amlodipine-blood-pressure": [
+      "/demo-audios/ar/health-sample/task-03-mode-A.mp3",
+      "/demo-audios/ar/health-sample/task-03-mode-B.mp3"
+    ],
+    "warfarin-ibuprofen": [
+      "/demo-audios/ar/health-sample/task-04-mode-A.mp3",
+      "/demo-audios/ar/health-sample/task-04-mode-B.mp3"
+    ],
+    "ors-zinc-child": [
+      "/demo-audios/ar/health-sample/task-05-mode-A.mp3",
+      "/demo-audios/ar/health-sample/task-05-mode-B.mp3"
+    ]
+  },
+  "transcripts": {
+    "amoxicillin-pneumonia": {
+      "audio": "/demo-audios/ar/health-sample/task-01-mode-A.mp3",
+      "outputs": [
+        {
+          "text": "تناول المضاد الحيوي (أموكسيسيلين 500 ملغ) ثلاث مرات يوميًا لمدة خمسة أيام لعلاج الالتهاب الرئوي، وأكمل العلاج حتى لو شعرت بتحسن. عد إلى المستشفى فورًا إذا وجدت صعوبة في التنفس، أو سعلت دمًا، أو استمرت الحمى بعد ثلاثة أيام.",
+          "quality": "good"
+        },
+        {
+          "text": "تناول المضاد الحيوي أموكسيسيلين خمسمئة ملليغرام ثلاث مرات يوميا لمدة خمس أيام لعلاج التهاب الرئة وأكمل العلاج حتى لو شعرت بالتحسن عد إلى المستشفى فورا إذا وجدت صعوبة في التنفس أو سألت دما أو استمرت الحمى بعد ثلاثة أيام",
+          "quality": "fair",
+          "note": "No punctuation, numbers in words, and hears \"asked\" instead of \"coughed\" blood."
+        }
+      ]
+    },
+    "malaria-artemether": {
+      "audio": "/demo-audios/ar/health-sample/task-02-mode-B.mp3",
+      "outputs": [
+        {
+          "text": "نتيجة اختبار الملاريا السريع لديك ايجابية لطفيلي المتصورة المنجلية بلازموديوم فالسيبارم. تناول ارتيميتر لوميفانترين مرتين يوميا لمدة ثلاث أيام ودائما مع الطعام والحليب.",
+          "quality": "fair",
+          "note": "Misspells the parasite and drug names, and hears \"food and milk\" instead of \"food or milk\"."
+        },
+        {
+          "text": "نتيجة اختبار الملاريا السريع لديك إيجابية لطفيلي المتصورة المنجلية، بلازموديوم فالسيباروم. تناول أرتيميثر لوميفانترين مرتين يوميًا لمدة ثلاثة أيام، ودائمًا مع الطعام أو الحليب.",
+          "quality": "good"
+        }
+      ]
+    },
+    "amlodipine-blood-pressure": {
+      "audio": "/demo-audios/ar/health-sample/task-03-mode-A.mp3",
+      "outputs": [
+        {
+          "text": "ضغط دمك 160 على 100. تناول أملوديبين 5 ملغ كل صباح، وقلل الملح في طعامك، وعد بعد أسبوعين حتى نقيسه مرة أخرى.",
+          "quality": "good"
+        },
+        {
+          "text": "ضغط دمك مئة وستون على مئة تناول املوديبين خمسة مليغرام كل صباح وقلل من الملح في طعامك وعد بعد اسبوعين حتى نقيسه مرة ثانية",
+          "quality": "fair",
+          "note": "No punctuation, numbers in words, and ends with \"a second time\" instead of \"again\"."
+        }
+      ]
+    },
+    "warfarin-ibuprofen": {
+      "audio": "/demo-audios/ar/health-sample/task-04-mode-B.mp3",
+      "outputs": [
+        {
+          "text": "لا تتناول الايبوبروفين أثناء استخدامك الوارفارين لأنه يزيد من خطر النزيف استخدم الباراسيتامول لتسكين الآلام بدلا منه",
+          "quality": "fair",
+          "note": "No punctuation, and small wording changes (\"pains\" instead of \"pain\")."
+        },
+        {
+          "text": "لا تتناول الإيبوبروفين أثناء استخدامك للوارفارين، لأنه يزيد خطر النزيف. استخدم الباراسيتامول لتسكين الألم بدلًا منه.",
+          "quality": "good"
+        }
+      ]
+    }
+  },
   "samples": {
     "amoxicillin-pneumonia": [
       {

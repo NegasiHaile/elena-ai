@@ -14,7 +14,7 @@ export const LEADERBOARD = data as unknown as LeaderboardData;
 export type LeaderboardStatus = "illustrative" | "measured";
 
 export type BoardRow = {
-  /** Model id (src/lib/models.ts). */
+  /** Model id (src/constants/models.ts). */
   model: string;
   rating: number;
   votes: number;

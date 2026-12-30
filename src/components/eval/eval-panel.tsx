@@ -5,18 +5,24 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Check,
   Copy,
+  Download,
   Languages,
+  Lock,
   Mic,
   Volume2,
+  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { DomainId } from "@/constants/domains";
-import { MAX_BATTLE_SIZE } from "@/lib/models";
-import { type Task } from "@/constants/services";
+import { BATTLE_SIZE, slotLabel, WINNERS, type Winner } from "@/lib/models";
+import { serviceForTask, type Evaluations, type Task } from "@/constants/services";
+import { downloadAudio, guardedText, useOutputGuard, type OutputAccess } from "@/lib/output-guard";
 import { cn } from "@/lib/utils";
+import { Tooltip } from "@/components/ui/tooltip";
 import { ActionButton, OutlineButton } from "./buttons";
 import { DomainChips } from "./domain-chips";
 import { StarRating } from "./star-rating";
@@ -25,7 +31,10 @@ import type { BattleOutput } from "@/lib/inference/types";
 import type { Battle } from "./use-battle";
 import { PlayerRow, useAudioPlayer, WaveSlot, WaveView } from "./waveform";
 
-const SLOTS = ["A", "B", "C"];
+/** Cards to show before the first round on a sample dataset, whose number of outputs isn't known yet. */
+const SAMPLE_CARDS = 3;
+/** Side by side, more cards than this keep a readable width and scroll sideways. */
+const MAX_COLUMNS = 3;
 // Audio cards keep the same 132px height as text cards: 8 + 72 + 8 body + 44 bar.
 const AUDIO_BODY = "flex flex-col py-2";
 const AUDIO_WAVE = "h-auto min-h-[72px] flex-1";
@@ -49,20 +58,26 @@ type Props = {
   onDomainChange: (d: DomainId) => void;
   pager?: Pager;
   emptyText: string;
-  outputDir?: "ltr" | "rtl";
+  /** Direction of the outputs, when the language is known; otherwise it follows the text. */
+  outputDir?: "ltr" | "rtl" | "auto";
+  /** The outputs come from a sample dataset, so there can be any number of them. */
+  storedOutputs?: boolean;
+  /** What the next round will ask for: from the dataset, or the service for real-time rounds. A started round has its own. */
+  evaluations: Evaluations;
 };
 
-/** Right-hand column: 1–3 anonymous outputs, ranked by order (↑/↓) and scored with stars (one output: stars only). */
+/** Right-hand column: the anonymous outputs (two in a live round), with the controls that `evaluations` turns on: stars, ordering (↑/↓) and choosing the better one. */
 export function EvalPanel(props: Props) {
   const { state } = props.battle;
   const arrived =
     state.status === "rating" || state.status === "revealed"
       ? state.outputs.length
       : null;
-  // Placeholder cards keep the last round's count (the maximum at first), so the
-  // layout only changes when real outputs arrive.
-  const [placeholders, setPlaceholders] = useState(MAX_BATTLE_SIZE);
-  if (arrived !== null && arrived !== placeholders) setPlaceholders(arrived);
+  // Placeholder cards: live models are compared in twos; stored outputs keep the last
+  // round's count, so the layout only changes when real outputs arrive.
+  const [sampleCards, setSampleCards] = useState(SAMPLE_CARDS);
+  if (props.storedOutputs && arrived !== null && arrived !== sampleCards) setSampleCards(arrived);
+  const placeholders = props.storedOutputs ? sampleCards : BATTLE_SIZE;
   // The last round's outputs stay on screen (dimmed, disabled) while the next round runs.
   // A deliberate "New round" (or a failed run) returns to idle and clears them,
   // and a fresh run (e.g. another language) doesn't show them.
@@ -77,7 +92,7 @@ export function EvalPanel(props: Props) {
   const key =
     state.status === "rating" || state.status === "revealed"
       ? state.token
-      : (stale?.token ?? state.status);
+      : (stale?.token ?? `${state.status}-${placeholders}`);
   return (
     <Panel
       key={key}
@@ -95,12 +110,13 @@ function Panel({
   onDomainChange,
   pager,
   emptyText,
-  outputDir,
+  outputDir = "auto",
+  evaluations: nextEvaluations,
   placeholders,
   stale,
 }: Props & { placeholders: number; stale: BattleOutput[] | null }) {
   const { state, vote, reset } = battle;
-  // Rounds have 1–3 outputs; until they arrive, show the placeholder count.
+  // Until the outputs arrive, show the placeholder count.
   const count =
     state.status === "rating" || state.status === "revealed"
       ? state.outputs.length
@@ -109,16 +125,26 @@ function Panel({
     Array.from({ length: count }, (_, i) => i),
   ); // slot indices, top = best
   const [scores, setScores] = useState<number[]>(() => Array(count).fill(0)); // per slot
+  const [winner, setWinner] = useState<Winner | null>(null); // can change until submitted
 
   const rating = state.status === "rating";
   const revealed = state.status === "revealed";
   const locked = !rating || state.submitting;
-  // Only one model supports the selection: rate it, nothing to rank.
+  // Once a round has started, what the API asked for decides.
+  const asked = rating || revealed ? state.evaluations : nextEvaluations;
+  const { rate, rank: ranked } = asked;
+  const better = asked.better && count === BATTLE_SIZE;
+  const outputName = serviceForTask(task).output;
+  // Only the output chosen as better can be copied or downloaded, once submitted.
+  const guard = useOutputGuard({ guarded: better, choice: winner, submitted: revealed, name: outputName, verb: task === "tts" ? "download" : "copy" });
+  // Only one model supports the selection.
   const solo = (rating || revealed) && count === 1;
-  const missing = scores.some((s) => s === 0)
+  const missing = rate && scores.some((s) => s === 0)
     ? solo
       ? "Rate the output."
       : "Rate every output."
+    : better && !winner
+      ? `Choose the better ${outputName.toLowerCase()}.`
     : !domain
       ? "Pick a domain."
       : null;
@@ -147,10 +173,11 @@ function Panel({
 
   function submit() {
     if (missing || !domain) return toast.error(missing);
-    // The final ranking goes by stars first; equal stars keep their order on screen (top = better).
+    // The final ranking starts with the output chosen as better, then goes by stars (if asked for); equal stars keep their order on screen (top = better).
     // The revealed #1, #2, … and the leaderboard both follow it.
-    const ranking = [...order].sort((a, b) => scores[b] - scores[a]);
-    vote({ ranking, scores, domain });
+    const isBest = (slot: number) => Number(winner === WINNERS[slot]);
+    const ranking = [...order].sort((a, b) => isBest(b) - isBest(a) || scores[b] - scores[a]);
+    vote({ ...(ranked && { ranking }), ...(rate && { scores }), ...(better && winner && { winner }), domain });
   }
 
   return (
@@ -163,9 +190,12 @@ function Panel({
           "min-w-0 gap-3.5",
           "horizontal:flex horizontal:flex-col horizontal:lg:col-start-2 horizontal:lg:row-start-1",
           // One row at every width, even on a phone, so the outputs can be compared side by side.
-          "vertical:grid vertical:flex-1 vertical:auto-cols-[minmax(0,1fr)] vertical:grid-flow-col",
+          "vertical:grid vertical:flex-1 vertical:grid-flow-col",
+          order.length > MAX_COLUMNS
+            ? "vertical:relative vertical:auto-cols-[minmax(13rem,1fr)] vertical:overflow-x-auto vertical:pb-2"
+            : "vertical:auto-cols-[minmax(0,1fr)]",
         )}
-        aria-label="Outputs, best first"
+        aria-label={ranked ? "Outputs, best first" : "Outputs"}
       >
         {order.map((slot, position) => {
           // While the next round runs, the previous outputs stay in place, dimmed.
@@ -181,8 +211,14 @@ function Panel({
               className="bg-foreground/[0.09] text-foreground flex h-7 max-w-[55%] min-w-0 items-center gap-1 self-end rounded-tr-md px-2 font-mono text-xs font-semibold sm:h-8 sm:px-2.5 sm:text-[13px] @max-sm:col-start-1 @max-sm:row-start-1 @max-sm:h-7 @max-sm:max-w-full @max-sm:self-start @max-sm:justify-self-start @max-sm:rounded-tr-none @max-sm:rounded-br-md @max-sm:px-2"
             >
               <Icon className="size-3.5 shrink-0 @max-sm:hidden" />
-              <span className="shrink-0">Model {SLOTS[slot]}</span>
-              {result && (
+              <span className="shrink-0">Model {slotLabel(slot)}</span>
+              {result && !result.model.url && (
+                // A model only the sample dataset names: no page to link to.
+                <span title={result.model.org} className="animate-in fade-in truncate font-sans font-medium duration-300">
+                  · {result.model.name}
+                </span>
+              )}
+              {result && result.model.url && (
                 <a
                   href={result.model.url}
                   target="_blank"
@@ -196,7 +232,7 @@ function Panel({
             </span>
           );
 
-          const rank = solo ? null : result ? (
+          const rank = !ranked ? null : result ? (
             <span className="text-muted-foreground animate-in fade-in zoom-in-75 font-mono text-xs duration-300">
               #{result.rank}
             </span>
@@ -205,7 +241,7 @@ function Panel({
             // Narrow cards: the arrows sit at the card's edges, each on the side it moves the card to.
             <div className="flex w-[58px] justify-end gap-0.5 @max-sm:w-full @max-sm:justify-between">
               <IconButton
-                label={`Move model ${SLOTS[slot]} ${earlier}`}
+                label={`Move model ${slotLabel(slot)} ${earlier}`}
                 disabled={locked}
                 hidden={position === 0}
                 onClick={() => move(position, -1)}
@@ -214,7 +250,7 @@ function Panel({
                 <ArrowLeft className="horizontal:hidden" />
               </IconButton>
               <IconButton
-                label={`Move model ${SLOTS[slot]} ${later}`}
+                label={`Move model ${slotLabel(slot)} ${later}`}
                 disabled={locked}
                 hidden={position === order.length - 1}
                 onClick={() => move(position, 1)}
@@ -225,19 +261,35 @@ function Panel({
             </div>
           );
 
-          const stars = (
-            <StarRating
-              label={`Score for model ${SLOTS[slot]}`}
-              // A finished round's stars clear while the next one loads.
-              value={rating || revealed ? scores[slot] : 0}
-              readOnly={locked}
-              onChange={(v) =>
-                setScores((prev) => prev.map((s, i) => (i === slot ? v : s)))
-              }
-            />
+          const chosen = (rating || revealed) && winner === WINNERS[slot];
+          // A finished round's stars and choice clear while the next one loads.
+          const score = (rate || better) && (
+            <>
+              {better && (
+                <BetterButton
+                  selected={chosen}
+                  disabled={locked}
+                  onClick={() => setWinner(WINNERS[slot])}
+                >
+                  {outputName} {slotLabel(slot)} is better
+                </BetterButton>
+              )}
+              {rate && (
+                <StarRating
+                  label={`Score for model ${slotLabel(slot)}`}
+                  value={rating || revealed ? scores[slot] : 0}
+                  readOnly={locked}
+                  onChange={(v) =>
+                    setScores((prev) => prev.map((s, i) => (i === slot ? v : s)))
+                  }
+                />
+              )}
+            </>
           );
 
-          const highlight = !solo && result?.rank === 1;
+          const highlight = chosen || result?.rank === 1;
+          const access = guard.access(slot);
+          const fileName = `${outputName}-${slotLabel(slot)}`.toLowerCase();
 
           if (output?.kind === "audio") {
             return (
@@ -247,9 +299,18 @@ function Panel({
                 src={output.audio}
                 pill={pill}
                 rank={rank}
-                stars={stars}
+                score={score}
                 highlight={highlight}
                 stale={!!old}
+                center={
+                  <TakeButton
+                    icon={Download}
+                    label="Download"
+                    access={access}
+                    lockedReason={guard.lockedReason}
+                    onClick={() => guard.take(slot, () => downloadAudio(output.audio, fileName), "Downloaded")}
+                  />
+                }
               />
             );
           }
@@ -260,30 +321,25 @@ function Panel({
               slot={slot}
               pill={pill}
               rank={rank}
-              stars={stars}
+              score={score}
               highlight={highlight}
               stale={!!old}
               bodyClassName={task === "tts" ? AUDIO_BODY : undefined}
               center={
                 output?.kind === "text" && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigator.clipboard
-                        .writeText(output.text)
-                        .then(() => toast.success("Copied"))
-                    }
-                    className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-[13px] sm:text-sm"
-                  >
-                    <Copy className="size-3.5" />
-                    {/* Phones and side-by-side cards are narrow: icon only. */}
-                    <span className="max-sm:sr-only vertical:sr-only">Copy</span>
-                  </button>
+                  <TakeButton
+                    icon={Copy}
+                    label="Copy"
+                    access={access}
+                    lockedReason={guard.lockedReason}
+                    onClick={() => guard.take(slot, () => navigator.clipboard.writeText(output.text), "Copied")}
+                  />
                 )
               }
             >
               {output?.kind === "text" ? (
                 <p
+                  {...guardedText(access)}
                   dir={outputDir}
                   className="text-base leading-[1.7] break-words whitespace-pre-wrap sm:text-[17px]"
                 >
@@ -376,11 +432,11 @@ function Panel({
 
         <p className="text-muted-foreground text-xs">
           {revealed
-            ? "Thanks — your evaluation was recorded. Model names are now revealed."
+            ? `Thanks — your evaluation was recorded. Model names are now revealed.${better ? ` You can ${task === "tts" ? "download" : "copy"} the ${outputName.toLowerCase()} you chose.` : ""}`
             : rating && solo
               ? "Only one model supports this language so far: give it a score, pick the domain, then submit. The model is hidden until you submit."
               : rating
-                ? `Order outputs best to worst with ${arrows}, give each a score, pick the domain, then submit. Models are hidden until you submit.`
+                ? `To evaluate: ${[better && `choose the better ${outputName.toLowerCase()}`, ranked && `order the outputs best to worst with ${arrows}`, rate && "give each a score"].filter(Boolean).join(", ")}, pick the domain, then submit. Models are hidden until you submit.`
                 : "Model names stay hidden until you submit your evaluation."}{" "}
           <Link
             href="/guide"
@@ -406,7 +462,7 @@ function CardFrame({
   pill,
   center,
   rank,
-  stars,
+  score,
   highlight,
   stale,
   bodyClassName,
@@ -416,7 +472,8 @@ function CardFrame({
   center?: React.ReactNode;
   /** Ordering arrows, or the revealed rank. */
   rank: React.ReactNode;
-  stars: React.ReactNode;
+  /** The stars, with the "… is better" button on their left. */
+  score: React.ReactNode;
   highlight?: boolean;
   /** Previous round's output, shown while the next round loads. */
   stale?: boolean;
@@ -462,9 +519,12 @@ function CardFrame({
               {rank}
             </div>
           )}
-          <div className="flex h-7 shrink-0 items-center sm:h-8 @max-sm:col-span-2 @max-sm:row-start-3 @max-sm:h-9 @max-sm:justify-center @max-[9rem]:[&_button]:p-0 @max-[9rem]:[&_svg]:size-4">
-            {stars}
-          </div>
+          {score && (
+            // Narrow cards: the button moves above the stars when they don't fit side by side.
+            <div className="flex h-7 shrink-0 items-center gap-2.5 sm:h-8 @max-sm:col-span-2 @max-sm:row-start-3 @max-sm:h-auto @max-sm:min-h-9 @max-sm:flex-wrap @max-sm:justify-center @max-sm:gap-y-1 @max-sm:px-2 @max-sm:pb-1.5 @max-[9rem]:[&_button]:p-0 @max-[9rem]:[&_svg]:size-4">
+              {score}
+            </div>
+          )}
         </div>
       </div>
     </li>
@@ -480,7 +540,8 @@ function AudioCard({
   slot: number;
   pill: React.ReactNode;
   rank: React.ReactNode;
-  stars: React.ReactNode;
+  score: React.ReactNode;
+  center: React.ReactNode;
   highlight?: boolean;
   stale?: boolean;
 }) {
@@ -491,6 +552,66 @@ function AudioCard({
         <WaveView player={player} className="h-auto" />
       </PlayerRow>
     </CardFrame>
+  );
+}
+
+/**
+ * Copies or downloads an output. Dimmed while locked, but still clickable, so a
+ * click says why (see src/lib/output-guard.ts).
+ */
+function TakeButton({ icon: Icon, label, access, lockedReason, onClick }: { icon: LucideIcon; label: "Copy" | "Download"; access: OutputAccess; lockedReason: string; onClick: () => void }) {
+  const available = access === "open";
+  const hint = available ? (
+    label === "Copy" ? "Copy to clipboard" : "Download audio"
+  ) : (
+    <>
+      <Lock className="size-3" />
+      {lockedReason}
+    </>
+  );
+  return (
+    <Tooltip text={hint}>
+      <button
+        type="button"
+        aria-disabled={!available}
+        onClick={onClick}
+        className={cn(
+          "text-muted-foreground inline-flex items-center gap-1 text-[13px] transition-[color,opacity] duration-200 sm:text-sm",
+          available ? "hover:text-foreground" : "cursor-not-allowed opacity-40",
+        )}
+      >
+        <Icon className="size-3.5" />
+        {/* Phones and side-by-side cards are narrow: icon only. */}
+        <span className="max-sm:sr-only vertical:sr-only">{label}</span>
+      </button>
+    </Tooltip>
+  );
+}
+
+/** Chooses this output as the better one: a round check that fills in, like a radio button, in a soft brand pill. */
+function BetterButton({ selected, children, ...props }: { selected: boolean } & React.ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      className={cn(
+        "group focus-visible:ring-brand/40 inline-flex min-h-7 items-center gap-2 rounded-full border py-0.5 pr-3 pl-1.5 text-left text-xs leading-tight font-medium transition-colors duration-200 outline-none focus-visible:ring-[3px] disabled:cursor-default sm:text-[13px]",
+        selected
+          ? "border-brand/60 bg-brand/15 text-foreground"
+          : "border-foreground/40 bg-background text-foreground/75 dark:border-input dark:bg-transparent enabled:hover:border-brand/60 enabled:hover:text-foreground disabled:opacity-50",
+      )}
+      {...props}
+    >
+      <span
+        className={cn(
+          "grid size-4 shrink-0 place-items-center rounded-full border transition-colors duration-200",
+          selected ? "border-brand bg-brand text-brand-foreground" : "border-muted-foreground/60 group-enabled:group-hover:border-brand",
+        )}
+      >
+        <Check className={cn("size-3 stroke-[3] transition-[scale,opacity] duration-200", !selected && "scale-50 opacity-0")} />
+      </span>
+      {children}
+    </button>
   );
 }
 
