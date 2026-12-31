@@ -39,7 +39,7 @@ export type Language = LanguageEntry & {
 /** Kept in alphabetical order by name. */
 const ENTRIES: LanguageEntry[] = [
   {
-    name: "Afaan Oromo",
+    name: "Oromo",
     native: "Afaan Oromoo",
     iso2: "om",
     iso3: "orm",
@@ -364,14 +364,21 @@ const ENTRIES: LanguageEntry[] = [
     native: "isiZulu",
     iso2: "zu",
     iso3: "zul",
-  },];
+  },
+];
 
 export const LANGUAGES: Language[] = ENTRIES.map((l) => {
   const code = l.iso2 ?? l.iso3;
   // Bridge languages are only offered for translation.
   const offered = (service: Service) =>
-    !(l.bridge && service !== "mt") && !l.disabledFor?.includes(service) && modelsForLanguage(service, code).length > 0;
-  return { ...l, code, services: { mt: offered("mt"), asr: offered("asr"), tts: offered("tts") } };
+    !(l.bridge && service !== "mt") &&
+    !l.disabledFor?.includes(service) &&
+    modelsForLanguage(service, code).length > 0;
+  return {
+    ...l,
+    code,
+    services: { mt: offered("mt"), asr: offered("asr"), tts: offered("tts") },
+  };
 }).sort((a, b) => a.name.localeCompare(b.name));
 
 export function getLanguage(code: string) {

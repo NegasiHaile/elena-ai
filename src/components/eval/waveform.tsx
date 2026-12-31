@@ -378,7 +378,7 @@ export function WaveSkeleton({ className, animated = true }: { className?: strin
       {Array.from({ length: count }, (_, i) => (
         <span
           key={i}
-          className="shrink-0 bg-(--wave) opacity-30"
+          className="shrink-0 bg-(--wave) opacity-12 dark:opacity-30"
           style={{ width: LINE, height: `${skeletonHeight(i / (count - 1))}%` }}
         />
       ))}
